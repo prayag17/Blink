@@ -13,6 +13,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { useSnackbar } from "notistack";
 import React, { type MouseEvent, memo } from "react"; // Import memo
 import type PlayResult from "@//utils/types/playResult";
+import { useTranslation } from "@/i18n";
 import { getRuntimeCompact } from "@/utils/date/time";
 import { getNextEpisode, getPlaybackInfo } from "@/utils/methods/playback";
 import { useApiInContext } from "@/utils/store/api";
@@ -77,6 +78,7 @@ const PlayButton = ({
 	playlistItem,
 	playlistItemId = "",
 }: PlayButtonProps) => {
+	const { t } = useTranslation();
 	const api = useApiInContext((s) => s.api);
 	const navigate = useNavigate();
 	// const setPlaybackDataLoading = usePlaybackDataLoadStore(
@@ -110,22 +112,22 @@ const PlayButton = ({
 		onSuccess: async (result: PlayResult | null) => {
 			if (!api) {
 				console.error("API is not available");
-				enqueueSnackbar("API is not available", { variant: "error" });
+				enqueueSnackbar(t("errors.apiUnavailable"), { variant: "error" });
 				return;
 			}
 			if (!userId) {
 				console.error("User ID is not available");
-				enqueueSnackbar("User ID is not available", { variant: "error" });
+				enqueueSnackbar(t("errors.userIdUnavailable"), { variant: "error" });
 				return;
 			}
 			if (!result?.item?.Items?.length) {
 				console.error("No items found");
-				enqueueSnackbar("No items found", { variant: "error" });
+				enqueueSnackbar(t("errors.noItemsFound"), { variant: "error" });
 				return;
 			}
 			if (!result?.item?.Items?.[0]?.Id) {
 				console.error("No item ID found");
-				enqueueSnackbar("No item ID found", { variant: "error" });
+				enqueueSnackbar(t("errors.noItemId"), { variant: "error" });
 				return;
 			}
 
@@ -149,7 +151,7 @@ const PlayButton = ({
 			} else {
 				if (!result?.mediaSource?.MediaSources?.[0]?.Id) {
 					console.error("No media source ID found");
-					enqueueSnackbar("No media source ID found", { variant: "error" });
+					enqueueSnackbar(t("errors.noMediaSourceId"), { variant: "error" });
 					return;
 				}
 				const episodeIndex = result.episodeIndex;
@@ -242,7 +244,7 @@ const PlayButton = ({
 			//@ts-expect-error
 			<Fab
 				color="primary"
-				aria-label="Play"
+				aria-label={t("common.play")}
 				className={className}
 				onClick={(e) => {
 					if (item.Type === "Episode") {
@@ -322,11 +324,11 @@ const PlayButton = ({
 					}
 				>
 					{currentEpisode.isPending ? (
-						"Loading..."
+						t("common.loading")
 					) : !currentEpisode.data ||
 						!currentEpisode.data.Items ||
 						currentEpisode.data.Items.length === 0 ? (
-						"No episodes to watch found"
+						t("errors.noEpisodes")
 					) : (
 						<>
 							Watch S{currentEpisode.data.Items[0].ParentIndexNumber ?? 1}E
@@ -404,14 +406,14 @@ const PlayButton = ({
 				size={size}
 			>
 				{item.UserData?.PlaybackPositionTicks
-					? "Continue Watching"
+					? t("home.continueWatching")
 					: item?.Type === "MusicAlbum" ||
 							item?.Type === "Audio" ||
 							item?.Type === "AudioBook" ||
 							item?.Type === "Playlist" ||
 							audio
-						? "Play Now"
-						: "Watch Now"}
+						? t("player.playNow")
+						: t("player.watchNow")}
 				<MemoizedLinearProgress
 					//@ts-expect-error
 					value={

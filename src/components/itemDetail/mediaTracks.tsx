@@ -6,6 +6,7 @@ import {
 import MenuItem from "@mui/material/MenuItem";
 import TextField from "@mui/material/TextField";
 import React, { useMemo, useState } from "react";
+import { useTranslation } from "@/i18n";
 import type MediaQualityInfo from "@/utils/types/mediaQualityInfo";
 
 const titleIncludes = (stream: MediaStream, ...needles: string[]) => {
@@ -114,59 +115,62 @@ export const TrackSelectors = ({
 	tracks,
 	selection,
 	setSelection,
-}: TrackSelectorsProps) => (
-	<>
-		{tracks.video.length > 0 && (
-			<TextField
-				label="Video"
-				select
-				style={{ width: "100%", marginBottom: "1em" }}
-				value={selection.video}
-				variant="filled"
-				onChange={(e) => setSelection({ video: Number(e.target.value) })}
-			>
-				{tracks.video.map((track) => (
-					<MenuItem key={track.Index} value={track.Index}>
-						{track.DisplayTitle}
+}: TrackSelectorsProps) => {
+	const { t } = useTranslation();
+	return (
+		<>
+			{tracks.video.length > 0 && (
+				<TextField
+					label={t("item.tracks.video")}
+					select
+					style={{ width: "100%", marginBottom: "1em" }}
+					value={selection.video}
+					variant="filled"
+					onChange={(e) => setSelection({ video: Number(e.target.value) })}
+				>
+					{tracks.video.map((track) => (
+						<MenuItem key={track.Index} value={track.Index}>
+							{track.DisplayTitle}
+						</MenuItem>
+					))}
+				</TextField>
+			)}
+			{tracks.audio.length > 0 && (
+				<TextField
+					label={t("item.tracks.audio")}
+					select
+					style={{ width: "100%", marginBottom: "1em" }}
+					value={selection.audio}
+					variant="filled"
+					onChange={(e) => setSelection({ audio: Number(e.target.value) })}
+				>
+					{tracks.audio.map((track) => (
+						<MenuItem key={track.Index} value={track.Index}>
+							{track.DisplayTitle}
+						</MenuItem>
+					))}
+				</TextField>
+			)}
+			{tracks.subtitle.length > 0 && (
+				<TextField
+					label={t("item.tracks.subtitle")}
+					select
+					style={{ width: "100%" }}
+					value={selection.subtitle}
+					variant="filled"
+					slotProps={{ select: { MenuProps: { disablePortal: true } } }}
+					onChange={(e) => setSelection({ subtitle: Number(e.target.value) })}
+				>
+					<MenuItem key={-1} value={-1}>
+						{t("item.tracks.noSubtitle")}
 					</MenuItem>
-				))}
-			</TextField>
-		)}
-		{tracks.audio.length > 0 && (
-			<TextField
-				label="Audio"
-				select
-				style={{ width: "100%", marginBottom: "1em" }}
-				value={selection.audio}
-				variant="filled"
-				onChange={(e) => setSelection({ audio: Number(e.target.value) })}
-			>
-				{tracks.audio.map((track) => (
-					<MenuItem key={track.Index} value={track.Index}>
-						{track.DisplayTitle}
-					</MenuItem>
-				))}
-			</TextField>
-		)}
-		{tracks.subtitle.length > 0 && (
-			<TextField
-				label="Subtitle"
-				select
-				style={{ width: "100%" }}
-				value={selection.subtitle}
-				variant="filled"
-				slotProps={{ select: { MenuProps: { disablePortal: true } } }}
-				onChange={(e) => setSelection({ subtitle: Number(e.target.value) })}
-			>
-				<MenuItem key={-1} value={-1}>
-					No Subtitle
-				</MenuItem>
-				{tracks.subtitle.map((track) => (
-					<MenuItem key={track.Index} value={track.Index}>
-						{track.DisplayTitle}
-					</MenuItem>
-				))}
-			</TextField>
-		)}
-	</>
-);
+					{tracks.subtitle.map((track) => (
+						<MenuItem key={track.Index} value={track.Index}>
+							{track.DisplayTitle}
+						</MenuItem>
+					))}
+				</TextField>
+			)}
+		</>
+	);
+};

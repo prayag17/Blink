@@ -3,6 +3,7 @@ import type { UserDto } from "@jellyfin/sdk/lib/generated-client";
 import { getUserApi } from "@jellyfin/sdk/lib/utils/api/user-api";
 import { queryOptions } from "@tanstack/react-query";
 import React, { useState } from "react";
+import { useTranslation } from "@/i18n";
 import { useApiInContext } from "@/utils/store/api";
 
 /** Public (listed) users of the current server; shared by the login pages. */
@@ -29,6 +30,7 @@ export const ProfileAvatar = ({
 	imageTag,
 	locked,
 }: ProfileAvatarProps) => {
+	const { t } = useTranslation();
 	const api = useApiInContext((s) => s.api);
 	const [failed, setFailed] = useState(false);
 	const showImage = api && imageTag && !failed;
@@ -47,7 +49,7 @@ export const ProfileAvatar = ({
 				</span>
 			)}
 			{locked && (
-				<span className="profile-lock" title="Password protected">
+				<span className="profile-lock" title={t("login.passwordProtected")}>
 					<span className="material-symbols-rounded">lock</span>
 				</span>
 			)}

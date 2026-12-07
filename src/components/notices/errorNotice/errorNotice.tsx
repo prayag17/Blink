@@ -1,9 +1,11 @@
 import Box from "@mui/material/Box";
-import Typography from "@mui/material/Typography";
 import { red } from "@mui/material/colors";
+import Typography from "@mui/material/Typography";
 import React from "react";
+import { useTranslation } from "@/i18n";
 
 export const ErrorNotice = ({ error }: { error?: Error }) => {
+	const { t } = useTranslation();
 	console.error(error);
 	return (
 		<Box
@@ -36,7 +38,7 @@ export const ErrorNotice = ({ error }: { error?: Error }) => {
 					fontWeight: 300,
 				}}
 			>
-				Something went wrong.
+				{t("common.somethingWentWrongDot")}
 			</Typography>
 			<Typography
 				variant="body2"
@@ -59,7 +61,7 @@ export const ErrorNotice = ({ error }: { error?: Error }) => {
 			>
 				{error
 					? error.stack || `${error.name}: ${error.message}`
-					: "Unknown error"}
+					: t("common.unknownError")}
 			</Typography>
 		</Box>
 	);

@@ -3,39 +3,40 @@ import {
 	CollectionType,
 	ItemSortBy,
 } from "@jellyfin/sdk/lib/generated-client";
+import type { TranslationKey } from "@/i18n";
 
 export const AVAILABLE_VIEWS: Array<{
-	title: string;
+	titleKey: TranslationKey;
 	value: BaseItemKind | "Artist";
 	compatibleCollectionTypes: CollectionType[];
 }> = [
 	{
-		title: "Movies",
+		titleKey: "library.view.movies",
 		value: BaseItemKind.Movie,
 		compatibleCollectionTypes: [CollectionType.Movies],
 	},
 	{
-		title: "Shows",
+		titleKey: "library.view.shows",
 		value: BaseItemKind.Series,
 		compatibleCollectionTypes: [CollectionType.Tvshows],
 	},
 	{
-		title: "Albums",
+		titleKey: "library.view.albums",
 		value: BaseItemKind.MusicAlbum,
 		compatibleCollectionTypes: [CollectionType.Music],
 	},
 	{
-		title: "Collections",
+		titleKey: "library.view.collections",
 		value: BaseItemKind.CollectionFolder,
 		compatibleCollectionTypes: [CollectionType.Movies, CollectionType.Boxsets],
 	},
 	{
-		title: "Books",
+		titleKey: "library.view.books",
 		value: BaseItemKind.Book,
 		compatibleCollectionTypes: [CollectionType.Books],
 	},
 	{
-		title: "Genres",
+		titleKey: "library.view.genres",
 		compatibleCollectionTypes: [
 			CollectionType.Movies,
 			CollectionType.Tvshows,
@@ -44,45 +45,45 @@ export const AVAILABLE_VIEWS: Array<{
 		value: BaseItemKind.Genre,
 	},
 	{
-		title: "Trailers",
+		titleKey: "library.view.trailers",
 		value: BaseItemKind.Trailer,
 		compatibleCollectionTypes: [CollectionType.Movies],
 	},
 	{
-		title: "TV Networks",
+		titleKey: "library.view.tvNetworks",
 		value: BaseItemKind.Studio,
 		compatibleCollectionTypes: [CollectionType.Tvshows],
 	},
 	{
-		title: "Album Artist",
+		titleKey: "library.view.albumArtist",
 		value: BaseItemKind.MusicArtist,
 		compatibleCollectionTypes: [CollectionType.Music],
 	},
 	{
-		title: "Artist",
+		titleKey: "library.view.artist",
 		value: "Artist",
 		compatibleCollectionTypes: [CollectionType.Music],
 	},
 	{
-		title: "Playlist",
+		titleKey: "library.view.playlist",
 		value: BaseItemKind.Playlist,
 		compatibleCollectionTypes: [CollectionType.Music, CollectionType.Playlists],
 	},
 	{
-		title: "Songs",
+		titleKey: "library.view.songs",
 		value: BaseItemKind.Audio,
 		compatibleCollectionTypes: [CollectionType.Music],
 	},
 ];
 
 export const SORT_BY_OPTIONS: Array<{
-	title: string;
+	titleKey: TranslationKey;
 	value: ItemSortBy | ItemSortBy[];
 	compatibleCollectionTypes?: CollectionType[];
 	compatibleViewTypes?: BaseItemKind[];
 }> = [
 	{
-		title: "Name",
+		titleKey: "library.sort.name",
 		value: ItemSortBy.SortName,
 		compatibleCollectionTypes: [
 			CollectionType.Movies,
@@ -92,7 +93,7 @@ export const SORT_BY_OPTIONS: Array<{
 		],
 	},
 	{
-		title: "Track Name",
+		titleKey: "library.sort.trackName",
 		value: ItemSortBy.Name,
 		compatibleViewTypes: [
 			BaseItemKind.Audio,
@@ -101,22 +102,22 @@ export const SORT_BY_OPTIONS: Array<{
 		],
 	},
 	{
-		title: "Album",
+		titleKey: "library.sort.album",
 		value: ItemSortBy.Album,
 		compatibleViewTypes: [BaseItemKind.Audio],
 	},
 	{
-		title: "Album Artist",
+		titleKey: "library.sort.albumArtist",
 		value: ItemSortBy.AlbumArtist,
 		compatibleViewTypes: [BaseItemKind.Audio, BaseItemKind.MusicAlbum],
 	},
 	{
-		title: "Artist",
+		titleKey: "library.sort.artist",
 		value: ItemSortBy.Artist,
 		compatibleViewTypes: [BaseItemKind.Audio],
 	},
 	{
-		title: "Date Added",
+		titleKey: "library.sort.dateAdded",
 		value: ItemSortBy.DateCreated,
 		compatibleViewTypes: [
 			BaseItemKind.MusicAlbum,
@@ -130,7 +131,7 @@ export const SORT_BY_OPTIONS: Array<{
 		],
 	},
 	{
-		title: "Date Played",
+		titleKey: "library.sort.datePlayed",
 		value: ItemSortBy.DatePlayed,
 		compatibleViewTypes: [BaseItemKind.Audio, BaseItemKind.Playlist],
 		compatibleCollectionTypes: [
@@ -140,13 +141,13 @@ export const SORT_BY_OPTIONS: Array<{
 		],
 	},
 	{
-		title: "Play Count",
+		titleKey: "library.sort.playCount",
 		value: ItemSortBy.PlayCount,
 		compatibleViewTypes: [BaseItemKind.Audio, BaseItemKind.Playlist],
 		compatibleCollectionTypes: [CollectionType.Movies, CollectionType.Boxsets],
 	},
 	{
-		title: "Release Date",
+		titleKey: "library.sort.releaseDate",
 		value: ItemSortBy.PremiereDate,
 		compatibleViewTypes: [
 			BaseItemKind.MusicAlbum,
@@ -160,7 +161,7 @@ export const SORT_BY_OPTIONS: Array<{
 		],
 	},
 	{
-		title: "Runtime",
+		titleKey: "library.sort.runtime",
 		value: ItemSortBy.Runtime,
 		compatibleViewTypes: [
 			BaseItemKind.MusicAlbum,
@@ -170,7 +171,7 @@ export const SORT_BY_OPTIONS: Array<{
 		compatibleCollectionTypes: [CollectionType.Movies, CollectionType.Boxsets],
 	},
 	{
-		title: "Random",
+		titleKey: "library.sort.random",
 		value: ItemSortBy.Random,
 		compatibleViewTypes: [
 			// BaseItemKind.MusicAlbum,
@@ -184,7 +185,7 @@ export const SORT_BY_OPTIONS: Array<{
 		],
 	},
 	{
-		title: "Community Rating",
+		titleKey: "library.sort.communityRating",
 		value: ItemSortBy.CommunityRating,
 		compatibleViewTypes: [
 			BaseItemKind.MusicAlbum,
@@ -198,7 +199,7 @@ export const SORT_BY_OPTIONS: Array<{
 		],
 	},
 	{
-		title: "Critics Rating",
+		titleKey: "library.sort.criticsRating",
 		value: ItemSortBy.CriticRating,
 		compatibleViewTypes: [
 			BaseItemKind.MusicAlbum,
@@ -208,12 +209,12 @@ export const SORT_BY_OPTIONS: Array<{
 		compatibleCollectionTypes: [CollectionType.Movies, CollectionType.Boxsets],
 	},
 	{
-		title: "Folder",
+		titleKey: "library.sort.folder",
 		value: [ItemSortBy.IsFolder, ItemSortBy.SortName],
 		compatibleViewTypes: [BaseItemKind.Playlist],
 	},
 	{
-		title: "Parental Rating",
+		titleKey: "library.sort.parentalRating",
 		value: ItemSortBy.OfficialRating,
 		compatibleViewTypes: [BaseItemKind.Playlist],
 		compatibleCollectionTypes: [
@@ -223,7 +224,7 @@ export const SORT_BY_OPTIONS: Array<{
 		],
 	},
 	{
-		title: "Release Date",
+		titleKey: "library.sort.releaseDate",
 		value: [
 			ItemSortBy.ProductionYear,
 			ItemSortBy.PremiereDate,
@@ -236,7 +237,7 @@ export const SORT_BY_OPTIONS: Array<{
 		],
 	},
 	{
-		title: "Date Episode Added",
+		titleKey: "library.sort.dateEpisodeAdded",
 		value: ItemSortBy.DateLastContentAdded,
 		compatibleCollectionTypes: [CollectionType.Tvshows],
 	},
@@ -252,7 +253,6 @@ export const getDefaultSortByForCollectionType = (
 		? option.value[0]
 		: option?.value || ItemSortBy.SortName;
 };
-
 
 export type FILTERS =
 	| "isPlayed"

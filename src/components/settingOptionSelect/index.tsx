@@ -6,6 +6,7 @@ import {
 	Typography,
 } from "@mui/material";
 import React, { useState } from "react";
+import { useTranslation } from "@/i18n";
 
 const SettingOptionSelect = ({
 	setting,
@@ -16,6 +17,7 @@ const SettingOptionSelect = ({
 	options: CultureDto[];
 	userValue: string | null;
 }) => {
+	const { t } = useTranslation();
 	const [value, setValue] = useState(
 		userValue === "" ? "anyLanguage" : userValue,
 	);
@@ -25,7 +27,7 @@ const SettingOptionSelect = ({
 			control={
 				<TextField select onChange={(e) => setValue(e.target.value)}>
 					<MenuItem key={"anyLanguage"} value={"anyLanguage"}>
-						Any Language
+						{t("settings.anyLanguage")}
 					</MenuItem>
 					{options.map((option) => (
 						<MenuItem

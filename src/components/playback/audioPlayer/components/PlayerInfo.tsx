@@ -5,6 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import React from "react";
 import LikeButton from "@/components/buttons/likeButton";
+import { useTranslation } from "@/i18n";
 import getImageUrlsApi from "@/utils/methods/getImageUrlsApi";
 import { getItemQueryOptions } from "@/utils/queries/items";
 import { useCentralStore } from "@/utils/store/central";
@@ -17,6 +18,7 @@ interface PlayerInfoProps {
 }
 
 const PlayerInfo = ({ item, api, onOpen }: PlayerInfoProps) => {
+	const { t } = useTranslation();
 	const user = useCentralStore((s) => s.currentUser);
 	// Fresh user data so the like button reflects changes immediately.
 	const itemDetails = useQuery({
@@ -36,7 +38,7 @@ const PlayerInfo = ({ item, api, onOpen }: PlayerInfoProps) => {
 				type="button"
 				className="audio-player-image-container"
 				onClick={onOpen}
-				aria-label="Open player"
+				aria-label={t("player.open")}
 			>
 				<span className="material-symbols-rounded audio-player-image-icon">
 					music_note

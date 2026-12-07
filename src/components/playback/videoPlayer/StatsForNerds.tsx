@@ -1,6 +1,7 @@
 import { IconButton, Paper, Typography } from "@mui/material";
 import React, { type RefObject, useEffect, useState } from "react";
 import { useShallow } from "zustand/shallow";
+import { useTranslation } from "@/i18n";
 import { usePlaybackStore } from "@/utils/store/playback";
 
 interface StatsForNerdsProps {
@@ -8,6 +9,7 @@ interface StatsForNerdsProps {
 }
 
 const StatsForNerds = ({ playerRef }: StatsForNerdsProps) => {
+	const { t } = useTranslation();
 	const {
 		showStatsForNerds,
 		toggleShowStatsForNerds,
@@ -115,7 +117,7 @@ const StatsForNerds = ({ playerRef }: StatsForNerdsProps) => {
 						fontWeight: "bold",
 					}}
 				>
-					Stats for Nerds
+					{t("player.stats.title")}
 				</Typography>
 				<IconButton
 					size="small"
@@ -138,29 +140,39 @@ const StatsForNerds = ({ playerRef }: StatsForNerdsProps) => {
 					gap: "0.5em 1em",
 				}}
 			>
-				<span>Video ID:</span> <span>{itemId}</span>
-				<span>Media Source ID:</span> <span>{mediaSourceId}</span>
-				<span>Play Session ID:</span> <span>{playsessionId}</span>
-				<span>Playback Method:</span> <span>{mediaSource.playMethod}</span>
-				<span>Container:</span> <span>{mediaSource.container}</span>
-				<span>Video Codec:</span> <span>{mediaSource.videoCodec}</span>
-				<span>Audio Codec:</span> <span>{mediaSource.audioCodec}</span>
-				<span>Bitrate:</span>{" "}
+				<span>{t("player.stats.videoId")}</span> <span>{itemId}</span>
+				<span>{t("player.stats.mediaSourceId")}</span>{" "}
+				<span>{mediaSourceId}</span>
+				<span>{t("player.stats.playSessionId")}</span>{" "}
+				<span>{playsessionId}</span>
+				<span>{t("player.stats.playbackMethod")}</span>{" "}
+				<span>{mediaSource.playMethod}</span>
+				<span>{t("player.stats.containerColon")}</span>{" "}
+				<span>{mediaSource.container}</span>
+				<span>{t("player.stats.videoCodec")}</span>{" "}
+				<span>{mediaSource.videoCodec}</span>
+				<span>{t("player.stats.audioCodec")}</span>{" "}
+				<span>{mediaSource.audioCodec}</span>
+				<span>{t("player.stats.bitrateColon")}</span>{" "}
 				<span>
 					{mediaSource.bitrate
 						? `${(mediaSource.bitrate / 1000000).toFixed(2)} Mbps`
 						: "-"}
 				</span>
-				<span>Stream URL:</span>{" "}
+				<span>{t("player.stats.streamUrl")}</span>{" "}
 				<span style={{ wordBreak: "break-all" }}>{playbackStream}</span>
-				<span>Resolution:</span> <span>{videoStats.resolution}</span>
-				<span>Volume:</span> <span>{Math.round(volume * 100)}%</span>
-				<span>Buffer Health:</span> <span>{videoStats.buffered}</span>
-				<span>Dropped Frames:</span>{" "}
+				<span>{t("player.stats.resolution")}</span>{" "}
+				<span>{videoStats.resolution}</span>
+				<span>{t("player.stats.volumeColon")}</span>{" "}
+				<span>{Math.round(volume * 100)}%</span>
+				<span>{t("player.stats.bufferHealth")}</span>{" "}
+				<span>{videoStats.buffered}</span>
+				<span>{t("player.stats.droppedFrames")}</span>{" "}
 				<span>
 					{videoStats.droppedFrames} / {videoStats.totalFrames}
 				</span>
-				<span>Is Buffering:</span> <span>{isBuffering ? "Yes" : "No"}</span>
+				<span>{t("player.stats.isBuffering")}</span>{" "}
+				<span>{isBuffering ? t("common.yes") : t("common.no")}</span>
 			</div>
 		</Paper>
 	);

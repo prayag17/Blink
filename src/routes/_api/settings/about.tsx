@@ -2,6 +2,7 @@ import { Fab, Link, Typography } from "@mui/material";
 import { createFileRoute } from "@tanstack/react-router";
 import React from "react";
 import blinkLogo from "@/assets/logoBlackTransparent.png";
+import { useTranslation } from "@/i18n";
 import { version } from "../../../../package.json";
 
 import "./about.scss";
@@ -21,6 +22,7 @@ export const Route = createFileRoute("/_api/settings/about")({
 });
 
 function RouteComponent() {
+	const { t } = useTranslation();
 	const api = useApiInContext((s) => s.api);
 	const systemInfo = useSuspenseQuery(getSystemInfoQueryOptions(api));
 	const updateInfo = useSuspenseQuery(getUpdateQueryOptions);
@@ -34,27 +36,31 @@ function RouteComponent() {
 			</Typography>
 			<div className="settings-about-table">
 				<div className="settings-about-table-row">
-					<Typography variant="subtitle1">Server Name</Typography>
+					<Typography variant="subtitle1">{t("about.serverName")}</Typography>
 					<Typography variant="subtitle1">
 						{systemInfo.data.ServerName}
 					</Typography>
 				</div>
 				<div className="settings-about-table-row">
-					<Typography variant="subtitle1">Jellyfin Version</Typography>
+					<Typography variant="subtitle1">
+						{t("about.jellyfinVersion")}
+					</Typography>
 					<Typography variant="subtitle1">{systemInfo.data.Version}</Typography>
 				</div>
 				<div className="settings-about-table-row">
-					<Typography variant="subtitle1">Update Available</Typography>
+					<Typography variant="subtitle1">
+						{t("about.updateAvailable")}
+					</Typography>
 					<Typography variant="subtitle1">
 						{updateInfo.data
 							? `v${updateInfo.data.version}`
-							: "No update available."}
+							: t("about.noUpdate")}
 					</Typography>
 				</div>
 			</div>
 			<div className="settings-about-links">
 				<Typography variant="h6" style={{ marginBottom: "0.5em" }}>
-					Links
+					{t("common.links")}
 				</Typography>
 				<Link href="https://github.com/prayag17/Blink">
 					https://github.com/prayag17/Blink
@@ -81,7 +87,7 @@ function RouteComponent() {
 				>
 					volunteer_activism
 				</span>
-				Support
+				{t("common.support")}
 			</Fab>
 		</div>
 	);

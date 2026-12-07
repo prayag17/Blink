@@ -20,26 +20,28 @@ import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { getRouteApi } from "@tanstack/react-router";
 import React, { useMemo, useRef, useState } from "react";
 import { useShallow } from "zustand/shallow";
+import type { TranslationKey } from "@/i18n";
+import { useTranslation } from "@/i18n";
 import type { FILTERS } from "@/utils/constants/library";
 import { getLibraryQueryOptions } from "@/utils/queries/library";
 import { useLibraryStateStore } from "@/utils/store/libraryState";
 
 const route = getRouteApi("/_api/library/$id");
 
-const FILTER_LABELS: Record<FILTERS, string> = {
-	isPlayed: "Played",
-	isUnPlayed: "Unplayed",
-	isResumable: "Resumable",
-	isFavorite: "Favorite",
-	hasSubtitles: "Has Subtitles",
-	hasTrailer: "Has Trailer",
-	hasSpecialFeature: "Special Feature",
-	hasThemeSong: "Theme Song",
-	hasThemeVideo: "Theme Video",
-	isSD: "SD",
-	isHD: "HD",
-	is4K: "4K",
-	is3D: "3D",
+const FILTER_LABELS: Record<FILTERS, TranslationKey> = {
+	isPlayed: "library.filters.played",
+	isUnPlayed: "library.filters.unplayed",
+	isResumable: "library.filters.resumable",
+	isFavorite: "library.filters.favorite",
+	hasSubtitles: "library.filters.hasSubtitles",
+	hasTrailer: "library.filters.hasTrailer",
+	hasSpecialFeature: "library.filters.specialFeature",
+	hasThemeSong: "library.filters.themeSong",
+	hasThemeVideo: "library.filters.themeVideo",
+	isSD: "library.filters.sd",
+	isHD: "library.filters.hd",
+	is4K: "library.filters.4k",
+	is3D: "library.filters.3d",
 };
 
 interface FiltersDialogProps {
@@ -49,6 +51,7 @@ interface FiltersDialogProps {
 
 export const FiltersDialog: React.FC<FiltersDialogProps> = React.memo(
 	({ open, onClose }) => {
+		const { t } = useTranslation();
 		const { id: currentLibraryId } = route.useParams();
 		const { api, user } = route.useRouteContext();
 		const { routeFilters, routeVideoTypes, routeGenreIds } =
@@ -173,7 +176,7 @@ export const FiltersDialog: React.FC<FiltersDialogProps> = React.memo(
 					paper: { className: "glass-dialog-paper" },
 				}}
 			>
-				<DialogTitle>Filters</DialogTitle>
+				<DialogTitle>{t("library.filters.title")}</DialogTitle>
 				<DialogContent
 					dividers
 					sx={{ borderColor: "rgba(255, 255, 255, 0.1)" }}
@@ -200,7 +203,9 @@ export const FiltersDialog: React.FC<FiltersDialogProps> = React.memo(
 									<span className="material-symbols-rounded">expand_more</span>
 								}
 							>
-								<Typography variant="subtitle2">General</Typography>
+								<Typography variant="subtitle2">
+									{t("common.general")}
+								</Typography>
 							</AccordionSummary>
 							<AccordionDetails sx={{ px: 1.5, py: 1.25 }}>
 								<FormGroup>
@@ -221,7 +226,7 @@ export const FiltersDialog: React.FC<FiltersDialogProps> = React.memo(
 													size="small"
 												/>
 											}
-											label={FILTER_LABELS[k]}
+											label={t(FILTER_LABELS[k])}
 										/>
 									))}
 								</FormGroup>
@@ -252,7 +257,9 @@ export const FiltersDialog: React.FC<FiltersDialogProps> = React.memo(
 										</span>
 									}
 								>
-									<Typography variant="subtitle2">Video features</Typography>
+									<Typography variant="subtitle2">
+										{t("library.filters.videoFeatures")}
+									</Typography>
 								</AccordionSummary>
 								<AccordionDetails sx={{ px: 1.5, py: 1.25 }}>
 									<FormGroup>
@@ -274,7 +281,7 @@ export const FiltersDialog: React.FC<FiltersDialogProps> = React.memo(
 														size="small"
 													/>
 												}
-												label={FILTER_LABELS[k]}
+												label={t(FILTER_LABELS[k])}
 											/>
 										))}
 									</FormGroup>
@@ -306,7 +313,9 @@ export const FiltersDialog: React.FC<FiltersDialogProps> = React.memo(
 										</span>
 									}
 								>
-									<Typography variant="subtitle2">Resolution</Typography>
+									<Typography variant="subtitle2">
+										{t("library.filters.resolution")}
+									</Typography>
 								</AccordionSummary>
 								<AccordionDetails sx={{ px: 1.5, py: 1.25 }}>
 									<FormGroup>
@@ -321,7 +330,7 @@ export const FiltersDialog: React.FC<FiltersDialogProps> = React.memo(
 															size="small"
 														/>
 													}
-													label={FILTER_LABELS[k]}
+													label={t(FILTER_LABELS[k])}
 												/>
 											),
 										)}
@@ -354,7 +363,9 @@ export const FiltersDialog: React.FC<FiltersDialogProps> = React.memo(
 										</span>
 									}
 								>
-									<Typography variant="subtitle2">Media type</Typography>
+									<Typography variant="subtitle2">
+										{t("library.filters.mediaType")}
+									</Typography>
 								</AccordionSummary>
 								<AccordionDetails sx={{ px: 1.5, py: 1.25 }}>
 									<FormGroup>
@@ -405,7 +416,9 @@ export const FiltersDialog: React.FC<FiltersDialogProps> = React.memo(
 										</span>
 									}
 								>
-									<Typography variant="subtitle2">Genres</Typography>
+									<Typography variant="subtitle2">
+										{t("library.view.genres")}
+									</Typography>
 								</AccordionSummary>
 								<AccordionDetails sx={{ px: 1.5, py: 1.25 }}>
 									<FormGroup>
@@ -440,7 +453,7 @@ export const FiltersDialog: React.FC<FiltersDialogProps> = React.memo(
 						color="inherit"
 						disabled={Object.keys(localFilters).length === 0}
 					>
-						Clear
+						{t("common.clear")}
 					</Button>
 					<Button
 						onClick={() => {
@@ -451,11 +464,11 @@ export const FiltersDialog: React.FC<FiltersDialogProps> = React.memo(
 						color="inherit"
 						disabled={!dirty}
 					>
-						Reset
+						{t("common.reset")}
 					</Button>
-					<Button onClick={onClose}>Cancel</Button>
+					<Button onClick={onClose}>{t("common.cancel")}</Button>
 					<Button onClick={apply} disabled={!dirty} variant="contained">
-						Apply
+						{t("common.apply")}
 					</Button>
 				</DialogActions>
 			</Dialog>
@@ -465,6 +478,7 @@ export const FiltersDialog: React.FC<FiltersDialogProps> = React.memo(
 (FiltersDialog as any).displayName = "FiltersDialog";
 
 export const FiltersDialogTrigger: React.FC = () => {
+	const { t } = useTranslation();
 	const [open, setOpen] = React.useState(false);
 	const { id: currentLibraryId } = route.useParams();
 	const { filters, videoTypesState, genreIds } = useLibraryStateStore(
@@ -492,7 +506,7 @@ export const FiltersDialogTrigger: React.FC = () => {
 			>
 				<IconButton
 					onClick={() => setOpen(true)}
-					aria-label="Open filters dialog"
+					aria-label={t("library.filters.open")}
 				>
 					<span
 						className="material-symbols-rounded"

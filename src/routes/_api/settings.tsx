@@ -1,5 +1,6 @@
 import { createFileRoute, Outlet, useNavigate } from "@tanstack/react-router";
 import React, { useCallback, useEffect } from "react";
+import { useTranslation } from "@/i18n";
 import { useBackdropStore } from "@/utils/store/backdrop";
 
 import "./settings.scss";
@@ -15,6 +16,7 @@ export const Route = createFileRoute("/_api/settings")({
 });
 
 function SettingsRoute() {
+	const { t } = useTranslation();
 	const setBackdrop = useBackdropStore(useShallow((s) => s.setBackdrop));
 	const api = useApiInContext((s) => s.api);
 	const user = useCentralStore((s) => s.currentUser);
@@ -57,14 +59,16 @@ function SettingsRoute() {
 							{user?.Name}
 						</Typography>
 						<Typography variant="body2" sx={{ opacity: 0.5 }}>
-							{user?.Policy?.IsAdministrator ? "Administrator" : "User"}
+							{user?.Policy?.IsAdministrator
+								? t("common.administrator")
+								: t("common.user")}
 						</Typography>
 					</div>
 				</div>
 
 				<List
 					component="nav"
-					aria-label="settings navigation"
+					aria-label={t("nav.settingsNavigation")}
 					className="settings-sidebar-list"
 					sx={{
 						width: "100%",
@@ -81,18 +85,18 @@ function SettingsRoute() {
 							letterSpacing: "0.1em",
 						}}
 					>
-						General
+						{t("common.general")}
 					</Typography>
 					<ListItemLink
 						to="/settings/preferences"
 						icon="tune"
-						primary="Preferences"
+						primary={t("settings.preferences")}
 						className="settings-sidebar-list-item"
 					/>
 					<ListItemLink
 						to="/settings/changeServer"
 						icon="dns"
-						primary="Servers"
+						primary={t("server.title")}
 						className="settings-sidebar-list-item"
 					/>
 
@@ -107,12 +111,12 @@ function SettingsRoute() {
 							letterSpacing: "0.1em",
 						}}
 					>
-						System
+						{t("common.system")}
 					</Typography>
 					<ListItemLink
 						to="/settings/about"
 						icon="info"
-						primary="About"
+						primary={t("nav.about")}
 						className="settings-sidebar-list-item"
 					/>
 				</List>

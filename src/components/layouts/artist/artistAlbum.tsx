@@ -1,22 +1,21 @@
-import React from "react";
-
-import Typography from "@mui/material/Typography";
-
-import { getLibraryApi } from "@jellyfin/sdk/lib/utils/api/library-api";
-import { useQuery } from "@tanstack/react-query";
-
 import {
 	type BaseItemDto,
 	SortOrder,
 	type UserDto,
 } from "@jellyfin/sdk/lib/generated-client";
+import { getLibraryApi } from "@jellyfin/sdk/lib/utils/api/library-api";
+
+import Typography from "@mui/material/Typography";
+import { useQuery } from "@tanstack/react-query";
+import React from "react";
+import { useTranslation } from "@/i18n";
 import LikeButton from "../../buttons/likeButton";
 import PlayButton from "../../buttons/playButton";
 
 import "./albumArtist.scss";
+import { Link } from "@tanstack/react-router";
 import AlbumMusicTrack from "@/components/albumMusicTrack";
 import { useApiInContext } from "@/utils/store/api";
-import { Link } from "@tanstack/react-router";
 
 type ArtistAlbumProps = {
 	user: UserDto;
@@ -25,6 +24,7 @@ type ArtistAlbumProps = {
 };
 
 export const ArtistAlbum = ({ user, album, boxProps }: ArtistAlbumProps) => {
+	const { t } = useTranslation();
 	const api = useApiInContext((s) => s.api);
 	const albumTracks = useQuery({
 		queryKey: ["artist", "album", album.Id],
@@ -55,7 +55,7 @@ export const ArtistAlbum = ({ user, album, boxProps }: ArtistAlbumProps) => {
 				{!!album.ImageTags?.Primary && (
 					<div className="album-image">
 						<img
-							alt={album.Name ?? "Album Image"}
+							alt={album.Name ?? t("common.albumImage")}
 							src={`${api?.basePath}/Items/${album.Id}/Images/Primary?fillHeight=532&fillWidth=532&quality=96`}
 							style={{
 								width: "100%",
@@ -150,8 +150,8 @@ export const ArtistAlbum = ({ user, album, boxProps }: ArtistAlbumProps) => {
 				<div>
 					<div className="item-info-track header">
 						<span className="material-symbols-rounded index">tag</span>
-						<Typography variant="subtitle1">Title</Typography>
-						<Typography variant="subtitle1">Duration</Typography>
+						<Typography variant="subtitle1">{t("common.title")}</Typography>
+						<Typography variant="subtitle1">{t("common.duration")}</Typography>
 					</div>
 					{albumTracks.data?.Items?.map((track, index) => (
 						<AlbumMusicTrack

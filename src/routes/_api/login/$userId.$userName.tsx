@@ -18,6 +18,7 @@ import {
 	isPasswordProtected,
 	ProfileAvatar,
 } from "@/components/loginShell/profileAvatar";
+import { useTranslation } from "@/i18n";
 import { saveUser } from "@/utils/storage/user";
 import { useApiInContext } from "@/utils/store/api";
 
@@ -26,6 +27,7 @@ export const Route = createFileRoute("/_api/login/$userId/$userName")({
 });
 
 function LoginUser() {
+	const { t } = useTranslation();
 	const { userName, userId } = Route.useParams();
 	const router = useRouter();
 	const navigate = useNavigate({ from: "/login/$userId/$userName" });
@@ -68,9 +70,7 @@ function LoginUser() {
 		onError: (err) => {
 			console.error(err);
 			setError(
-				needsPassword
-					? "Incorrect password. Please try again."
-					: "Couldn't sign in. Please try again.",
+				needsPassword ? t("login.incorrectPassword") : t("login.couldntSignIn"),
 			);
 			setPassword("");
 		},
@@ -84,16 +84,14 @@ function LoginUser() {
 
 	return (
 		<LoginShell
-			title={`Welcome back, ${userName}`}
+			title={t("login.welcomeBack", { name: userName })}
 			subtitle={
-				needsPassword
-					? "Enter your password to continue"
-					: "This profile doesn't need a password"
+				needsPassword ? t("login.enterPassword") : t("login.noPasswordNeeded")
 			}
 			footer={
 				<Link to="/login/list" className="login-link">
 					<span className="material-symbols-rounded">switch_account</span>
-					Not you? Switch user
+					{t("login.notYouSwitchUser")}
 				</Link>
 			}
 		>
@@ -110,7 +108,7 @@ function LoginUser() {
 					<TextField
 						fullWidth
 						autoFocus
-						label="Password"
+						label={t("login.password")}
 						variant="outlined"
 						type={showPassword ? "text" : "password"}
 						autoComplete="current-password"
@@ -129,7 +127,9 @@ function LoginUser() {
 											onClick={() => setShowPassword((show) => !show)}
 											edge="end"
 											aria-label={
-												showPassword ? "Hide password" : "Show password"
+												showPassword
+													? t("login.hidePassword")
+													: t("login.showPassword")
 											}
 										>
 											<span className="material-symbols-rounded">
@@ -156,7 +156,7 @@ function LoginUser() {
 								onChange={(_, checked) => setRememberMe(checked)}
 							/>
 						}
-						label="Keep me signed in"
+						label={t("login.keepSignedIn")}
 					/>
 				</div>
 
@@ -168,7 +168,7 @@ function LoginUser() {
 					fullWidth
 					loading={handleLogin.isPending || handleLogin.isSuccess}
 				>
-					Sign in
+					{t("login.signIn")}
 				</Button>
 			</form>
 		</LoginShell>

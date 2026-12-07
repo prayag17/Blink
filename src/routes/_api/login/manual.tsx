@@ -13,6 +13,7 @@ import {
 } from "@tanstack/react-router";
 import React, { type FormEvent, useState } from "react";
 import LoginShell from "@/components/loginShell";
+import { useTranslation } from "@/i18n";
 import { saveUser } from "@/utils/storage/user";
 import { useApiInContext } from "@/utils/store/api";
 
@@ -24,6 +25,7 @@ export const Route = createFileRoute("/_api/login/manual")({
 });
 
 function UserLoginManual() {
+	const { t } = useTranslation();
 	const api = useApiInContext((s) => s.api);
 	const createApi = useApiInContext((s) => s.createApi);
 	const router = useRouter();
@@ -63,7 +65,7 @@ function UserLoginManual() {
 		},
 		onError: (err) => {
 			console.error(err);
-			setError("Incorrect username or password.");
+			setError(t("login.incorrectCredentials"));
 			setPassword("");
 		},
 	});
@@ -71,7 +73,7 @@ function UserLoginManual() {
 	const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
 		event.preventDefault();
 		if (!username.trim()) {
-			setError("Enter your username.");
+			setError(t("login.enterUsername"));
 			return;
 		}
 		setError(null);
@@ -80,12 +82,12 @@ function UserLoginManual() {
 
 	return (
 		<LoginShell
-			title="Sign in"
-			subtitle="Use your username and password"
+			title={t("login.signIn")}
+			subtitle={t("login.useUsernameAndPassword")}
 			footer={
 				<Link to="/login/list" className="login-link">
 					<span className="material-symbols-rounded">group</span>
-					Choose a profile instead
+					{t("login.chooseProfileInstead")}
 				</Link>
 			}
 		>
@@ -93,7 +95,7 @@ function UserLoginManual() {
 				<TextField
 					fullWidth
 					autoFocus
-					label="Username"
+					label={t("login.username")}
 					variant="outlined"
 					autoComplete="username"
 					value={username}
@@ -105,7 +107,7 @@ function UserLoginManual() {
 				/>
 				<TextField
 					fullWidth
-					label="Password"
+					label={t("login.password")}
 					variant="outlined"
 					type={showPassword ? "text" : "password"}
 					autoComplete="current-password"
@@ -115,7 +117,7 @@ function UserLoginManual() {
 						setError(null);
 					}}
 					error={Boolean(error) && Boolean(username.trim())}
-					helperText={error ?? "Leave blank if your account has no password"}
+					helperText={error ?? t("login.leaveBlankNoPassword")}
 					slotProps={{
 						input: {
 							endAdornment: (
@@ -124,7 +126,9 @@ function UserLoginManual() {
 										onClick={() => setShowPassword((show) => !show)}
 										edge="end"
 										aria-label={
-											showPassword ? "Hide password" : "Show password"
+											showPassword
+												? t("login.hidePassword")
+												: t("login.showPassword")
 										}
 									>
 										<span className="material-symbols-rounded">
@@ -145,7 +149,7 @@ function UserLoginManual() {
 								onChange={(_, checked) => setRememberMe(checked)}
 							/>
 						}
-						label="Keep me signed in"
+						label={t("login.keepSignedIn")}
 					/>
 				</div>
 
@@ -157,7 +161,7 @@ function UserLoginManual() {
 					fullWidth
 					loading={handleLogin.isPending || handleLogin.isSuccess}
 				>
-					Sign in
+					{t("login.signIn")}
 				</Button>
 			</form>
 		</LoginShell>

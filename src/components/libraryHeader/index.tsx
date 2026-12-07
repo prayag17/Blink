@@ -15,6 +15,7 @@ import { getRouteApi, useNavigate } from "@tanstack/react-router";
 import type { ChangeEvent } from "react";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { useShallow } from "zustand/shallow";
+import { useTranslation } from "@/i18n";
 import { AVAILABLE_VIEWS, SORT_BY_OPTIONS } from "@/utils/constants/library";
 import { getLibraryQueryOptions } from "@/utils/queries/library";
 // import removed: header reads name/count from Zustand slice
@@ -31,6 +32,7 @@ const route = getRouteApi("/_api/library/$id");
 const MemoizeBackButton = React.memo(BackButton);
 
 export const LibraryHeader = () => {
+	const { t } = useTranslation();
 	const { id: currentLibraryId } = route.useParams();
 	const { api, user } = route.useRouteContext();
 	const navigate = useNavigate();
@@ -314,18 +316,18 @@ export const LibraryHeader = () => {
 					>
 						<MenuItem disabled value="">
 							<Typography variant="overline" color="textSecondary">
-								View
+								{t("common.view")}
 							</Typography>
 						</MenuItem>
 						{compatibleViews.map((v) => (
 							<MenuItem key={String(v.value)} value={String(v.value)}>
-								{v.title}
+								{t(v.titleKey)}
 							</MenuItem>
 						))}
 					</TextField>
 					<IconButton
 						onClick={handleSortAscendingToggle}
-						aria-label="Toggle sort order"
+						aria-label={t("library.sort.toggleOrder")}
 					>
 						<div
 							className="material-symbols-rounded"
@@ -352,7 +354,7 @@ export const LibraryHeader = () => {
 					>
 						<MenuItem disabled value="">
 							<Typography variant="overline" color="textSecondary">
-								Sort By
+								{t("common.sortBy")}
 							</Typography>
 						</MenuItem>
 						{SORT_BY_OPTIONS.map((option) => {
@@ -377,7 +379,7 @@ export const LibraryHeader = () => {
 										prefetchItems(String(valueStr), sortAscending)
 									}
 								>
-									{option.title}
+									{t(option.titleKey)}
 								</MenuItem>
 							);
 						})}

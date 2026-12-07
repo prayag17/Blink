@@ -22,6 +22,7 @@ import { Card } from "@/components/card/card";
 import CardScroller from "@/components/cardScroller/cardScroller";
 import EpisodeSkeleton from "@/components/skeleton/episode";
 import { SeasonSelectorSkeleton } from "@/components/skeleton/seasonSelector";
+import { useTranslation } from "@/i18n";
 import { getRuntimeCompact, getRuntimeMusic } from "@/utils/date/time";
 import useDefaultSeason from "@/utils/hooks/useDefaultSeason";
 import getImageUrlsApi from "@/utils/methods/getImageUrlsApi";
@@ -41,6 +42,7 @@ const getEpisodeDateString = (date: Date) =>
 	}).format(date);
 
 const SeriesView = ({ item }: { item: BaseItemDto }) => {
+	const { t } = useTranslation();
 	const api = useApiInContext((s) => s.api);
 	const user = useCentralStore((s) => s.currentUser);
 	const navigate = useNavigate();
@@ -339,7 +341,7 @@ const SeriesView = ({ item }: { item: BaseItemDto }) => {
 			<CastAndCrew people={item.People} api={api} />
 			{(specialFeatures.data?.length ?? 0) > 0 && (
 				<CardScroller
-					title="Special Features"
+					title={t("item.specialFeatures")}
 					displayCards={7}
 					disableDecoration
 				>

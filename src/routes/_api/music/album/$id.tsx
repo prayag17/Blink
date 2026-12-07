@@ -11,6 +11,7 @@ import { Card } from "@/components/card/card";
 import CardScroller from "@/components/cardScroller/cardScroller";
 import { ErrorNotice } from "@/components/notices/errorNotice/errorNotice";
 import { getTypeIcon } from "@/components/utils/iconsCollection";
+import { useTranslation } from "@/i18n";
 import { getRuntimeCompact } from "@/utils/date/time";
 import { useBackdropStore } from "@/utils/store/backdrop";
 import "./album.scss";
@@ -30,6 +31,7 @@ export const Route = createFileRoute("/_api/music/album/$id")({
 });
 
 function MusicAlbumTitlePage() {
+	const { t } = useTranslation();
 	const { id } = Route.useParams();
 	const api = useApiInContext((s) => s.api);
 
@@ -212,8 +214,12 @@ function MusicAlbumTitlePage() {
 									</div>
 									<div className="item-info-track header">
 										<span className="material-symbols-rounded index">tag</span>
-										<Typography variant="subtitle1">Title</Typography>
-										<Typography variant="subtitle1">Duration</Typography>
+										<Typography variant="subtitle1">
+											{t("common.title")}
+										</Typography>
+										<Typography variant="subtitle1">
+											{t("common.duration")}
+										</Typography>
 									</div>
 									{musicTracks.data?.Items?.map(
 										(track, index) =>
@@ -232,8 +238,12 @@ function MusicAlbumTitlePage() {
 							<div>
 								<div className="item-info-track header">
 									<span className="material-symbols-rounded index">tag</span>
-									<Typography variant="subtitle1">Title</Typography>
-									<Typography variant="subtitle1">Duration</Typography>
+									<Typography variant="subtitle1">
+										{t("common.title")}
+									</Typography>
+									<Typography variant="subtitle1">
+										{t("common.duration")}
+									</Typography>
 								</div>
 								{musicTracks.data?.Items?.map((track, index) => (
 									<AlbumMusicTrack
@@ -291,7 +301,7 @@ function MusicAlbumTitlePage() {
 				)}
 				{(similarItems.data?.TotalRecordCount ?? 0) > 0 && (
 					<CardScroller
-						title="You might also like"
+						title={t("item.youMightAlsoLike")}
 						displayCards={5}
 						disableDecoration
 					>

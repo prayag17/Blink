@@ -1,16 +1,18 @@
+import { Button, Typography } from "@mui/material";
+import React from "react";
+import { useTranslation } from "@/i18n";
 import { useApiInContext } from "@/utils/store/api";
 import { playItemFromQueue } from "@/utils/store/playback";
 import useQueue from "@/utils/store/queue";
-import { Button, Typography } from "@mui/material";
-import React from "react";
 import { getTypeIcon } from "../utils/iconsCollection";
 
 import "./outroCard.scss";
+import { useMutation } from "@tanstack/react-query";
 import getImageUrlsApi from "@/utils/methods/getImageUrlsApi";
 import { useCentralStore } from "@/utils/store/central";
-import { useMutation } from "@tanstack/react-query";
 
 const OutroCard = (props: { handleShowCredits: () => void }) => {
+	const { t } = useTranslation();
 	const api = useApiInContext((s) => s.api);
 	const [nextItemIndex, queueItems] = useQueue((s) => [
 		s.currentItemIndex,
@@ -26,7 +28,7 @@ const OutroCard = (props: { handleShowCredits: () => void }) => {
 	if (!item || !item.Type) return null;
 	return (
 		<div className="outro-card">
-			<Typography variant="h4">Up Next</Typography>
+			<Typography variant="h4">{t("home.upNext")}</Typography>
 			<div className="outro-card-content">
 				{item?.ImageTags?.Primary ? (
 					<img
@@ -73,7 +75,7 @@ const OutroCard = (props: { handleShowCredits: () => void }) => {
 							</div>
 						}
 					>
-						Play Now
+						{t("player.playNow")}
 					</Button>
 					<Button
 						onClick={props.handleShowCredits}
@@ -81,7 +83,7 @@ const OutroCard = (props: { handleShowCredits: () => void }) => {
 						color="white"
 						variant="outlined"
 					>
-						Watch Credits
+						{t("common.watchCredits")}
 					</Button>
 				</div>
 			</div>

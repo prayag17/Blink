@@ -16,6 +16,7 @@ import { useSnackbar } from "notistack";
 import React, { useState } from "react";
 import AddServerDialog from "@/components/addServerDialog";
 import CircularPageLoadingAnimation from "@/components/circularPageLoadingAnimation";
+import { useTranslation } from "@/i18n";
 import {
 	delServer,
 	getAllServers,
@@ -30,6 +31,7 @@ export const Route = createFileRoute("/_api/settings/changeServer/")({
 });
 
 function ChangeServerRoute() {
+	const { t } = useTranslation();
 	const _theme = useTheme();
 	const queryClient = useQueryClient();
 	const createApi = useApiInContext((s) => s.createApi);
@@ -67,7 +69,7 @@ function ChangeServerRoute() {
 			window.location.href = "/";
 		} catch (error) {
 			console.error("Failed to switch server", error);
-			enqueueSnackbar("Failed to switch server", { variant: "error" });
+			enqueueSnackbar(t("server.failedToSwitch"), { variant: "error" });
 		}
 	};
 
@@ -75,10 +77,10 @@ function ChangeServerRoute() {
 		try {
 			await delServer(serverId);
 			queryClient.invalidateQueries({ queryKey: ["servers"] });
-			enqueueSnackbar("Server removed", { variant: "success" });
+			enqueueSnackbar(t("server.removed"), { variant: "success" });
 		} catch (error) {
 			console.error("Failed to delete server", error);
-			enqueueSnackbar("Failed to delete server", { variant: "error" });
+			enqueueSnackbar(t("server.failedToDelete"), { variant: "error" });
 		}
 	};
 
@@ -93,7 +95,7 @@ function ChangeServerRoute() {
 					marginBottom: "2em",
 				}}
 			>
-				<Typography variant="h4">Servers</Typography>
+				<Typography variant="h4">{t("server.title")}</Typography>
 			</div>
 
 			<Grid container spacing={3}>
@@ -146,7 +148,9 @@ function ChangeServerRoute() {
 									}}
 								>
 									<img
-										alt={server.systemInfo?.ServerName || "Unknown Server"}
+										alt={
+											server.systemInfo?.ServerName || t("common.unknownServer")
+										}
 										src={spalshUrl}
 										style={{
 											height: "100%",
@@ -158,7 +162,7 @@ function ChangeServerRoute() {
 
 								{isActive && (
 									<Chip
-										label="Active"
+										label={t("common.active")}
 										size="small"
 										color="primary"
 										sx={{
@@ -218,14 +222,16 @@ function ChangeServerRoute() {
 										variant="h5"
 										component="div"
 										noWrap
-										title={server.systemInfo?.ServerName || "Unknown Server"}
+										title={
+											server.systemInfo?.ServerName || t("common.unknownServer")
+										}
 										sx={{
 											fontWeight: "bold",
 											mb: 0.5,
 											letterSpacing: "-0.02em",
 										}}
 									>
-										{server.systemInfo?.ServerName || "Unknown Server"}
+										{server.systemInfo?.ServerName || t("common.unknownServer")}
 									</Typography>
 									<Typography
 										variant="body2"
@@ -283,7 +289,7 @@ function ChangeServerRoute() {
 												px: 3,
 											}}
 										>
-											Connect
+											{t("common.connect")}
 										</Button>
 									) : (
 										<Button
@@ -302,7 +308,7 @@ function ChangeServerRoute() {
 												},
 											}}
 										>
-											Connected
+											{t("common.connected")}
 										</Button>
 									)}
 								</CardActions>
@@ -367,7 +373,7 @@ function ChangeServerRoute() {
 								fontWeight: "bold",
 							}}
 						>
-							Add Server
+							{t("server.add")}
 						</Typography>
 						<Typography
 							variant="body2"
@@ -376,7 +382,7 @@ function ChangeServerRoute() {
 								mt: 1,
 							}}
 						>
-							Connect to a new Jellyfin server
+							{t("server.connectToNew")}
 						</Typography>
 					</Card>
 				</Grid>

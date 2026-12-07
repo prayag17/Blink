@@ -6,6 +6,8 @@ import { useQuery } from "@tanstack/react-query";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { Card } from "@/components/card/card";
 import CardScroller from "@/components/cardScroller/cardScroller";
+import type { TranslationKey } from "@/i18n";
+import { useTranslation } from "@/i18n";
 import { useBackdropStore } from "@/utils/store/backdrop";
 import "./search.scss";
 import {
@@ -40,16 +42,45 @@ export const Route = createFileRoute("/_api/search/")({
 });
 
 const CATEGORIES = [
-	{ label: "Movies", value: "Movie", kind: BaseItemKind.Movie },
-	{ label: "TV Shows", value: "Series", kind: BaseItemKind.Series },
-	{ label: "Episodes", value: "Episode", kind: "Episode" },
-	{ label: "Music", value: "MusicAlbum", kind: BaseItemKind.MusicAlbum },
-	{ label: "Artists", value: "MusicArtist", kind: BaseItemKind.MusicArtist },
-	{ label: "People", value: "Person", kind: "Person" },
-	{ label: "Books", value: "Book", kind: BaseItemKind.Book },
+	{
+		labelKey: "library.view.movies" as TranslationKey,
+		value: "Movie",
+		kind: BaseItemKind.Movie,
+	},
+	{
+		labelKey: "library.kind.tvShows" as TranslationKey,
+		value: "Series",
+		kind: BaseItemKind.Series,
+	},
+	{
+		labelKey: "library.kind.episodes" as TranslationKey,
+		value: "Episode",
+		kind: "Episode",
+	},
+	{
+		labelKey: "library.kind.music" as TranslationKey,
+		value: "MusicAlbum",
+		kind: BaseItemKind.MusicAlbum,
+	},
+	{
+		labelKey: "library.kind.artists" as TranslationKey,
+		value: "MusicArtist",
+		kind: BaseItemKind.MusicArtist,
+	},
+	{
+		labelKey: "library.kind.people" as TranslationKey,
+		value: "Person",
+		kind: "Person",
+	},
+	{
+		labelKey: "library.view.books" as TranslationKey,
+		value: "Book",
+		kind: BaseItemKind.Book,
+	},
 ];
 
 function SearchPage() {
+	const { t } = useTranslation();
 	const api = Route.useRouteContext().api;
 	const navigate = useNavigate();
 	const { query } = Route.useSearch();
@@ -136,10 +167,10 @@ function SearchPage() {
 									fontWeight: 600,
 								}}
 							>
-								Explore your library
+								{t("search.explore")}
 							</Typography>
 							<Typography variant="body1" sx={{ opacity: 0.6, maxWidth: 400 }}>
-								Search for movies, tv shows, music, people and more.
+								{t("search.exploreHint")}
 							</Typography>
 						</Box>
 					</Fade>
@@ -165,6 +196,7 @@ function SearchAppBar({
 	handleCategoryChange,
 	handleClearCategories,
 }: SearchAppBarProps) {
+	const { t } = useTranslation();
 	const scrollTrigger = useScrollTrigger({
 		disableHysteresis: true,
 		threshold: 20,
@@ -221,7 +253,7 @@ function SearchAppBar({
 					<span className="material-symbols-rounded search-icon">search</span>
 					<InputBase
 						className="search-input"
-						placeholder="Search library..."
+						placeholder={t("search.placeholder")}
 						fullWidth
 						autoFocus
 						value={searchTerm}
@@ -293,7 +325,7 @@ function SearchAppBar({
 											color="textSecondary"
 											sx={{ opacity: 0.7 }}
 										>
-											Types
+											{t("common.types")}
 										</Typography>
 									);
 								return (
@@ -309,9 +341,10 @@ function SearchAppBar({
 										}}
 									>
 										{selected.map((value) => {
-											const label =
-												CATEGORIES.find((c) => c.value === value)?.label ||
-												value;
+											const labelKey = CATEGORIES.find(
+												(c) => c.value === value,
+											)?.labelKey;
+											const label = labelKey ? t(labelKey) : value;
 											return (
 												<Chip
 													key={value}
@@ -332,12 +365,12 @@ function SearchAppBar({
 						>
 							<MenuItem disabled value="">
 								<Typography variant="overline" color="textSecondary">
-									Filter by Type
+									{t("search.filterByType")}
 								</Typography>
 							</MenuItem>
 							{CATEGORIES.map((cat) => (
 								<MenuItem key={cat.value} value={cat.value}>
-									{cat.label}
+									{t(cat.labelKey)}
 								</MenuItem>
 							))}
 						</Select>
@@ -414,6 +447,7 @@ function SearchResultsList({ categories, query, api, user }: any) {
 }
 
 function NoResultsDetector({ categories, resultsStatus }: any) {
+	const { t } = useTranslation();
 	// Wait for all categories to report status
 	const allReported = categories.every(
 		(c: any) => resultsStatus[c.value] !== undefined,
@@ -424,9 +458,9 @@ function NoResultsDetector({ categories, resultsStatus }: any) {
 		return (
 			<Fade in>
 				<Box className="search-no-results">
-					<Typography variant="h6">No results found</Typography>
+					<Typography variant="h6">{t("search.noResults")}</Typography>
 					<Typography variant="body2" sx={{ opacity: 0.6 }}>
-						Try adjusting your search or filters.
+						{t("search.noResultsHint")}
 					</Typography>
 				</Box>
 			</Fade>
@@ -436,6 +470,7 @@ function NoResultsDetector({ categories, resultsStatus }: any) {
 }
 
 function CategorySection({ category, query, api, user, onResult }: any) {
+	const { t } = useTranslation();
 	const limit = 20;
 
 	const { data, isLoading } = useQuery({
@@ -493,7 +528,7 @@ function CategorySection({ category, query, api, user, onResult }: any) {
 		<Grow in>
 			<div>
 				<CardScroller
-					title={category.label}
+					title={t(category.labelKey)}
 					displayCards={category.value === "Episode" ? 4 : 7}
 					disableDecoration
 				>

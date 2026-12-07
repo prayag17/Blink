@@ -1,9 +1,11 @@
 import Box from "@mui/material/Box";
-import Typography from "@mui/material/Typography";
 import { yellow } from "@mui/material/colors";
+import Typography from "@mui/material/Typography";
 import React from "react";
+import { useTranslation } from "@/i18n";
 
 export const EmptyNotice = ({ extraMsg }: { extraMsg?: string }) => {
+	const { t } = useTranslation();
 	return (
 		<Box
 			sx={{
@@ -34,7 +36,7 @@ export const EmptyNotice = ({ extraMsg }: { extraMsg?: string }) => {
 					fontWeight: 300,
 				}}
 			>
-				No results found
+				{t("search.noResults")}
 			</Typography>
 			<Typography
 				variant="subtitle1"

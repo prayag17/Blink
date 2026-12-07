@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import React, { type SyntheticEvent, useEffect, useState } from "react";
+import { useTranslation } from "@/i18n";
 import { useBackdropStore } from "@/utils/store/backdrop";
 import "./favorite.scss";
 
@@ -20,6 +21,7 @@ export const Route = createFileRoute("/_api/favorite/")({
 });
 
 function FavoritePage() {
+	const { t } = useTranslation();
 	const api = Route.useRouteContext().api;
 	const [setBackdrop] = useBackdropStore(
 		useShallow((state) => [state.setBackdrop]),
@@ -152,7 +154,7 @@ function FavoritePage() {
 	const sections = [
 		{
 			id: "movies",
-			title: "Movies",
+			title: t("library.view.movies"),
 			query: movies,
 			renderCard: (item: BaseItemDto) => (
 				<Card
@@ -169,7 +171,7 @@ function FavoritePage() {
 		},
 		{
 			id: "series",
-			title: "TV Shows",
+			title: t("library.kind.tvShows"),
 			query: series,
 			renderCard: (item: BaseItemDto) => (
 				<Card
@@ -177,7 +179,7 @@ function FavoritePage() {
 					item={item}
 					cardTitle={item.Name}
 					imageType={"Primary"}
-					cardCaption={`${item.ProductionYear} - ${item.EndDate ? new Date(item.EndDate).getFullYear() : "Present"}`}
+					cardCaption={`${item.ProductionYear} - ${item.EndDate ? new Date(item.EndDate).getFullYear() : t("common.present")}`}
 					cardType="portrait"
 					queryKey={["favorite", "series"]}
 					userId={user?.Id}
@@ -186,7 +188,7 @@ function FavoritePage() {
 		},
 		{
 			id: "albums",
-			title: "Albums",
+			title: t("library.view.albums"),
 			query: musicAlbum,
 			renderCard: (item: BaseItemDto) => (
 				<Card
@@ -204,7 +206,7 @@ function FavoritePage() {
 		},
 		{
 			id: "artists",
-			title: "Artists",
+			title: t("library.kind.artists"),
 			query: musicArtists,
 			renderCard: (item: BaseItemDto) => (
 				<Card
@@ -221,7 +223,7 @@ function FavoritePage() {
 		},
 		{
 			id: "audio",
-			title: "Songs",
+			title: t("library.view.songs"),
 			query: audio,
 			renderCard: (item: BaseItemDto) => (
 				<Card
@@ -238,7 +240,7 @@ function FavoritePage() {
 		},
 		{
 			id: "books",
-			title: "Books",
+			title: t("library.view.books"),
 			query: book,
 			renderCard: (item: BaseItemDto) => (
 				<Card
@@ -256,7 +258,7 @@ function FavoritePage() {
 		},
 		{
 			id: "person",
-			title: "People",
+			title: t("library.kind.people"),
 			query: person,
 			renderCard: (item: BaseItemDto) => (
 				<Card
@@ -282,7 +284,7 @@ function FavoritePage() {
 			<div className="favorite-header">
 				<div className="header-content">
 					<Typography variant="h1" component="h1">
-						Your Favorites
+						{t("favorite.title")}
 					</Typography>
 				</div>
 				<Tabs
@@ -290,9 +292,9 @@ function FavoritePage() {
 					onChange={handleTabChange}
 					variant="scrollable"
 					scrollButtons="auto"
-					aria-label="favorite sections"
+					aria-label={t("nav.favoriteSections")}
 				>
-					<Tab label="Overview" value="overview" />
+					<Tab label={t("common.overview")} value="overview" />
 					{availableSections.map((section) => (
 						<Tab key={section.id} label={section.title} value={section.id} />
 					))}
@@ -315,9 +317,11 @@ function FavoritePage() {
 							))}
 							{availableSections.length === 0 && (
 								<div className="empty-state">
-									<Typography variant="h5">No favorites yet</Typography>
+									<Typography variant="h5">
+										{t("favorite.noFavorites")}
+									</Typography>
 									<Typography variant="body1">
-										Mark items as favorite to see them here.
+										{t("favorite.noFavoritesHint")}
 									</Typography>
 								</div>
 							)}

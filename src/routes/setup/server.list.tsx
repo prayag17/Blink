@@ -11,6 +11,7 @@ import {
 import { useSnackbar } from "notistack";
 import React, { useLayoutEffect, useState } from "react";
 import AppBarBackOnly from "@/components/appBar/backOnly";
+import { useTranslation } from "@/i18n";
 import {
 	delServer,
 	getAllServers,
@@ -30,6 +31,7 @@ export const Route = createFileRoute("/setup/server/list")({
 });
 
 function ServerList() {
+	const { t } = useTranslation();
 	const navigate = useNavigate();
 	const { enqueueSnackbar } = useSnackbar();
 	const router = useRouter();
@@ -62,7 +64,7 @@ function ServerList() {
 		},
 		onError: (error) => {
 			console.error(error);
-			enqueueSnackbar("Error changing the server", {
+			enqueueSnackbar(t("server.errorChanging"), {
 				variant: "error",
 			});
 		},
@@ -87,7 +89,7 @@ function ServerList() {
 			queryClient.removeQueries();
 			navigate({ to: "/" });
 		}
-		enqueueSnackbar("Server deleted successfully!", { variant: "success" });
+		enqueueSnackbar(t("server.deleted"), { variant: "success" });
 
 		await servers.refetch();
 		await defaultServer.refetch();
@@ -137,7 +139,7 @@ function ServerList() {
 							fontWeight: "bold",
 						}}
 					>
-						Servers
+						{t("server.title")}
 					</Typography>
 					<IconButton
 						onClick={() => setAddServerDialog(true)}
@@ -185,7 +187,7 @@ function ServerList() {
 										{server.systemInfo?.ServerName}
 										{server.id === defaultServer.data && (
 											<Chip
-												label="Current"
+												label={t("common.current")}
 												color="primary"
 												size="small"
 												sx={{ height: 20, fontSize: "0.7rem", fontWeight: 700 }}

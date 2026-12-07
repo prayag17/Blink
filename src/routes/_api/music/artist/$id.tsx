@@ -19,7 +19,6 @@ import React, {
 	useRef,
 	useState,
 } from "react";
-
 import LikeButton from "@/components/buttons/likeButton";
 import PlayButton from "@/components/buttons/playButton";
 import { Card } from "@/components/card/card";
@@ -28,6 +27,8 @@ import { ArtistAlbum } from "@/components/layouts/artist/artistAlbum";
 import MusicTrack from "@/components/musicTrack";
 import { ErrorNotice } from "@/components/notices/errorNotice/errorNotice";
 import ShowMoreText from "@/components/showMoreText";
+import type { TranslationKey } from "@/i18n";
+import { useTranslation } from "@/i18n";
 import { useBackdropStore } from "@/utils/store/backdrop";
 import "./artist.scss";
 
@@ -84,6 +85,7 @@ export const Route = createFileRoute("/_api/music/artist/$id")({
 });
 
 function ArtistTitlePage() {
+	const { t } = useTranslation();
 	const { id } = Route.useParams();
 	const api = Route.useRouteContext().api;
 
@@ -157,9 +159,15 @@ function ArtistTitlePage() {
 	});
 
 	const artistTabs = [
-		{ title: "Discography", data: artistDiscography },
-		{ title: "Songs", data: artistSongs },
-		{ title: "Appearances", data: artistAppearances },
+		{
+			titleKey: "artist.discography" as TranslationKey,
+			data: artistDiscography,
+		},
+		{ titleKey: "library.view.songs" as TranslationKey, data: artistSongs },
+		{
+			titleKey: "artist.appearances" as TranslationKey,
+			data: artistAppearances,
+		},
 	];
 	const [activeArtistTab, setActiveArtistTab] = useState(0);
 
@@ -259,10 +267,10 @@ function ArtistTitlePage() {
 							/>
 						</div>
 						<div className="flex flex-row" style={{ gap: "1em" }}>
-							<Tooltip title="Shuffle">
+							<Tooltip title={t("common.shuffle")}>
 								<span>
 									<IconButton
-										aria-label="Shuffle"
+										aria-label={t("common.shuffle")}
 										disabled={!artistSongs.data?.Items?.length}
 										onClick={() =>
 											shuffleAndPlay(
@@ -321,7 +329,7 @@ function ArtistTitlePage() {
 					>
 						{item.data.PremiereDate && (
 							<div>
-								<Typography variant="h5">Born</Typography>
+								<Typography variant="h5">{t("common.born")}</Typography>
 								<Typography sx={{ opacity: 0.8 }}>
 									{new Date(item.data.PremiereDate).toDateString()}
 								</Typography>
@@ -335,7 +343,7 @@ function ArtistTitlePage() {
 										mt: 2,
 									}}
 								>
-									Death
+									{t("common.death")}
 								</Typography>
 								<Typography sx={{ opacity: 0.8 }}>
 									{new Date(item.data.EndDate).toDateString()}
@@ -361,8 +369,8 @@ function ArtistTitlePage() {
 							{artistTabs.map((tab) => {
 								return (
 									<Tab
-										key={tab.title}
-										label={tab.title}
+										key={tab.titleKey}
+										label={t(tab.titleKey)}
 										disabled={tab.data.data?.TotalRecordCount === 0}
 									/>
 								);

@@ -1,13 +1,15 @@
 import { Button, Typography } from "@mui/material";
-import { Link, createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { relaunch } from "@tauri-apps/plugin-process";
 import React from "react";
+import { useTranslation } from "@/i18n";
 
 export const Route = createFileRoute("/error/$code")({
 	component: ErrorRoute,
 });
 
 function ErrorRoute() {
+	const { t } = useTranslation();
 	const errorCode = Route.useParams({ select: (s) => s.code });
 	switch (errorCode) {
 		case "101":
@@ -28,10 +30,10 @@ function ErrorRoute() {
 							fontWeight: 500,
 						}}
 					>
-						Error connecting server.
+						{t("server.errorConnecting")}
 					</Typography>
 					<Typography variant="subtitle2" style={{ opacity: 0.6 }}>
-						Check your internet connection or contact your server administrator
+						{t("server.checkConnection")}
 					</Typography>
 					<div
 						className="flex flex-center"
@@ -42,16 +44,16 @@ function ErrorRoute() {
 							to="/setup/server/list"
 							variant="contained"
 						>
-							Change Server
+							{t("nav.changeServer")}
 						</Button>
 						<Button variant="contained" onClick={async () => await relaunch()}>
-							Restart Blink
+							{t("server.restartBlink")}
 						</Button>
 					</div>
 				</div>
 			);
 
 		default:
-			return <div>Error</div>;
+			return <div>{t("common.error")}</div>;
 	}
 }

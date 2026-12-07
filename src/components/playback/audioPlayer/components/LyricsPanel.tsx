@@ -4,6 +4,7 @@ import { getLyricApi } from "@jellyfin/sdk/lib/utils/api/lyric-api";
 import { Typography } from "@mui/material";
 import { queryOptions, useQuery } from "@tanstack/react-query";
 import React, { useEffect, useRef } from "react";
+import { useTranslation } from "@/i18n";
 import { secToTicks } from "@/utils/date/time";
 
 export const getLyricsQueryOptions = (
@@ -38,6 +39,7 @@ interface LyricsPanelProps {
 }
 
 const LyricsPanel = ({ item, api, currentTime, onSeek }: LyricsPanelProps) => {
+	const { t } = useTranslation();
 	const lyricsContainer = useRef<HTMLDivElement | null>(null);
 
 	const lyrics = useQuery(getLyricsQueryOptions(item, api));
@@ -60,7 +62,7 @@ const LyricsPanel = ({ item, api, currentTime, onSeek }: LyricsPanelProps) => {
 	if (lyrics.isLoading) {
 		return (
 			<div className="audio-lyrics-status">
-				<Typography>Loading lyrics...</Typography>
+				<Typography>{t("player.lyricsLoading")}</Typography>
 			</div>
 		);
 	}
@@ -68,7 +70,7 @@ const LyricsPanel = ({ item, api, currentTime, onSeek }: LyricsPanelProps) => {
 	if (lyrics.isError || !lyrics.data || !lyrics.data.Lyrics?.length) {
 		return (
 			<div className="audio-lyrics-status">
-				<Typography>No lyrics available</Typography>
+				<Typography>{t("player.noLyrics")}</Typography>
 			</div>
 		);
 	}
@@ -119,7 +121,9 @@ const LyricsPanel = ({ item, api, currentTime, onSeek }: LyricsPanelProps) => {
 			{!hasSyncedLyrics && (
 				<div className="audio-lyrics-unsynced-notice">
 					<span className="material-symbols-rounded">info</span>
-					<Typography variant="caption">Synced lyrics not available</Typography>
+					<Typography variant="caption">
+						{t("player.noSyncedLyrics")}
+					</Typography>
 				</div>
 			)}
 		</div>

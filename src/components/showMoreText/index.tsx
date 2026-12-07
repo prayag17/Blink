@@ -1,7 +1,7 @@
 import Button from "@mui/material/Button";
 import Typography from "@mui/material/Typography";
-import React from "react";
-import { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
+import { useTranslation } from "@/i18n";
 
 const ShowMoreText = ({
 	content,
@@ -12,6 +12,7 @@ const ShowMoreText = ({
 	collapsedLines: number;
 	extraProps?: Record<string, any>;
 }) => {
+	const { t } = useTranslation();
 	const [displayFull, setDisplayFull] = useState(false);
 	const [isOverflowing, setIsOverflowing] = useState(false);
 	const textRef = useRef<HTMLDivElement>(null);
@@ -62,7 +63,7 @@ const ShowMoreText = ({
 					onClick={() => setDisplayFull((state) => !state)}
 					// key={displayFull}
 				>
-					{displayFull ? "Show less" : "Show more"}
+					{displayFull ? t("common.showLess") : t("common.showMore")}
 				</Button>
 			)}
 		</div>

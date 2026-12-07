@@ -3,15 +3,17 @@ import IconButton from "@mui/material/IconButton";
 import Tooltip from "@mui/material/Tooltip";
 import React, { useState } from "react";
 import QueueView from "@/components/queue/queueView";
+import { useTranslation } from "@/i18n";
 
 /** Opens the play queue in a side drawer. */
 const QueueButton = () => {
+	const { t } = useTranslation();
 	const [open, setOpen] = useState(false);
 
 	return (
 		<>
-			<Tooltip title="Queue">
-				<IconButton onClick={() => setOpen(true)} aria-label="Open queue">
+			<Tooltip title={t("common.queue")}>
+				<IconButton onClick={() => setOpen(true)} aria-label={t("queue.open")}>
 					<span className="material-symbols-rounded">queue_music</span>
 				</IconButton>
 			</Tooltip>

@@ -4,13 +4,15 @@ import Typography from "@mui/material/Typography";
 import { Link } from "@tanstack/react-router";
 import React, { useMemo } from "react";
 import { getTypeIcon } from "@/components/utils/iconsCollection";
+import type { TranslationKey } from "@/i18n";
+import { useTranslation } from "@/i18n";
 import getImageUrlsApi from "@/utils/methods/getImageUrlsApi";
 
 const groups = [
-	{ type: "Actor", title: "Actors" },
-	{ type: "Writer", title: "Writers" },
-	{ type: "Director", title: "Directors" },
-	{ type: "Producer", title: "Producers" },
+	{ type: "Actor", titleKey: "item.cast.actors" as TranslationKey },
+	{ type: "Writer", titleKey: "item.cast.writers" as TranslationKey },
+	{ type: "Director", titleKey: "item.cast.directors" as TranslationKey },
+	{ type: "Producer", titleKey: "item.cast.producers" as TranslationKey },
 ] as const;
 
 type CastAndCrewProps = {
@@ -19,6 +21,7 @@ type CastAndCrewProps = {
 };
 
 const CastAndCrew = ({ people, api }: CastAndCrewProps) => {
+	const { t } = useTranslation();
 	const grouped = useMemo(
 		() =>
 			groups.map((group) => ({
@@ -33,14 +36,14 @@ const CastAndCrew = ({ people, api }: CastAndCrewProps) => {
 	return (
 		<div className="item-detail-cast">
 			<Typography variant="h5" sx={{ mb: 2 }}>
-				Cast & Crew
+				{t("common.castAndCrew")}
 			</Typography>
 			{grouped.map(
 				(group) =>
 					group.people.length > 0 && (
 						<div className="item-detail-cast-container" key={group.type}>
 							<Typography variant="h6" className="item-detail-cast-title">
-								{group.title}
+								{t(group.titleKey)}
 							</Typography>
 							<div className="item-detail-cast-grid">
 								{group.people.map((person) => (

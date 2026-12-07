@@ -18,6 +18,7 @@ import { useNavigate, useRouter } from "@tanstack/react-router";
 import { writeText } from "@tauri-apps/plugin-clipboard-manager";
 import { useSnackbar } from "notistack";
 import React, { useCallback, useState } from "react";
+import { useTranslation } from "@/i18n";
 import useInterval from "@/utils/hooks/useInterval";
 import { saveUser } from "@/utils/storage/user";
 import { useApiInContext } from "@/utils/store/api";
@@ -41,6 +42,7 @@ const Transition = React.forwardRef(function Transition(
 });
 
 const QuickConnectButton = (props: LoadingButtonProps) => {
+	const { t } = useTranslation();
 	const api = useApiInContext((s) => s.api);
 	const createApi = useApiInContext((s) => s.createApi);
 	// if (!api) {
@@ -97,7 +99,7 @@ const QuickConnectButton = (props: LoadingButtonProps) => {
 			}
 		},
 		onError: (error) => {
-			enqueueSnackbar("Error authenticating user.", { variant: "error" });
+			enqueueSnackbar(t("quickConnect.authError"), { variant: "error" });
 			console.error(error);
 		},
 	});
@@ -124,7 +126,7 @@ const QuickConnectButton = (props: LoadingButtonProps) => {
 		mutationKey: ["quick-connect-button", "initiate-connection"],
 		mutationFn: async () => {
 			if (!quickConnectEnabled.data?.data) {
-				enqueueSnackbar("Quick Connect is not enabled on server.", {
+				enqueueSnackbar(t("quickConnect.notEnabled"), {
 					variant: "error",
 				});
 			}
@@ -140,7 +142,7 @@ const QuickConnectButton = (props: LoadingButtonProps) => {
 			setCheckForQuickConnect(true);
 		},
 		onError: (error) => {
-			enqueueSnackbar("Error initiating Quick Connect.", { variant: "error" });
+			enqueueSnackbar(t("quickConnect.initError"), { variant: "error" });
 			console.error(error);
 		},
 	});
@@ -180,8 +182,8 @@ const QuickConnectButton = (props: LoadingButtonProps) => {
 				onClick={() => initQuickConnect.mutate()}
 			>
 				{quickConnectEnabled.data?.data
-					? "Use Quick Connect"
-					: "Quick Connect Disabled"}
+					? t("quickConnect.use")
+					: t("quickConnect.disabled")}
 			</LoadingButton>
 			<Dialog
 				open={Boolean(quickConnectCode)}
@@ -211,22 +213,26 @@ const QuickConnectButton = (props: LoadingButtonProps) => {
 							mb: 2,
 						}}
 					>
-						Quick Connect Code:
+						{t("quickConnect.code")}
 					</Typography>
 					<DialogContentText>
-						Use this code in the Quick Connect tab in your server to login.
+						{t("quickConnect.instructions")}
 					</DialogContentText>
 					<div
 						className="flex flex-row"
 						style={{ gap: "1em", alignItems: "center", marginTop: "1em" }}
 					>
-						<Tooltip title="Click to copy" arrow placement="top">
+						<Tooltip
+							title={t("quickConnect.clickToCopy")}
+							arrow
+							placement="top"
+						>
 							<Typography
 								variant="h3"
 								color="textPrimary"
 								onClick={async () => {
 									quickConnectCode && (await writeText(quickConnectCode));
-									enqueueSnackbar("Quick Connect Code copied!", {
+									enqueueSnackbar(t("quickConnect.copied"), {
 										variant: "info",
 										key: "copiedText",
 									});
@@ -259,10 +265,10 @@ const QuickConnectButton = (props: LoadingButtonProps) => {
 								onChange={(e) => setRememberUser(e.target.checked)}
 							/>
 						}
-						label="Remember device"
+						label={t("quickConnect.rememberDevice")}
 					/>
 					<Button variant="contained" onClick={handleQuickConnectClose}>
-						Close
+						{t("common.close")}
 					</Button>
 				</DialogActions>
 			</Dialog>

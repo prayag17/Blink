@@ -1,5 +1,6 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import React, { useCallback, useMemo } from "react";
+import { useTranslation } from "@/i18n";
 
 import "./home.scss";
 
@@ -50,6 +51,7 @@ function Home() {
 }
 
 function HomeContent({ api, user }: { api: Api; user: UserDto }) {
+	const { t } = useTranslation();
 	const libraries = useSuspenseQuery({
 		queryKey: ["libraries"],
 		queryFn: async () => {
@@ -184,11 +186,11 @@ function HomeContent({ api, user }: { api: Api; user: UserDto }) {
 			<ErrorBoundary
 				fallback={
 					<div className="error">
-						<Typography>Error with Carousel</Typography>
+						<Typography>{t("home.carouselError")}</Typography>
 					</div>
 				}
 			>
-				<CardScroller displayCards={4} title="Libraries">
+				<CardScroller displayCards={4} title={t("home.libraries")}>
 					{libraries.data?.Items?.map((item) => {
 						return (
 							<Card
@@ -212,12 +214,12 @@ function HomeContent({ api, user }: { api: Api; user: UserDto }) {
 			<ErrorBoundary
 				fallback={
 					<div className="error">
-						<Typography>Error with Libraries</Typography>
+						<Typography>{t("home.librariesError")}</Typography>
 					</div>
 				}
 			>
 				{upNextItems.isSuccess && upNextItems.data?.TotalRecordCount && (
-					<CardScroller displayCards={4} title="Up Next">
+					<CardScroller displayCards={4} title={t("home.upNext")}>
 						{upNextItems.data?.Items?.map((item) => {
 							return (
 								<Card
@@ -264,7 +266,7 @@ function HomeContent({ api, user }: { api: Api; user: UserDto }) {
 			<ErrorBoundary
 				fallback={
 					<div className="error">
-						<Typography>Error with resumeItemsVideo</Typography>
+						<Typography>{t("home.resumeVideoError")}</Typography>
 					</div>
 				}
 			>
@@ -272,7 +274,7 @@ function HomeContent({ api, user }: { api: Api; user: UserDto }) {
 				!resumeItemsVideo.data?.TotalRecordCount ? (
 					<></>
 				) : (
-					<CardScroller displayCards={4} title="Continue Watching">
+					<CardScroller displayCards={4} title={t("home.continueWatching")}>
 						{resumeItemsVideo.data?.Items?.map((item) => {
 							return (
 								<Card
@@ -315,7 +317,7 @@ function HomeContent({ api, user }: { api: Api; user: UserDto }) {
 			<ErrorBoundary
 				fallback={
 					<div className="error">
-						<Typography>Error with resumeItemsAudio</Typography>
+						<Typography>{t("home.resumeAudioError")}</Typography>
 					</div>
 				}
 			>
@@ -323,7 +325,7 @@ function HomeContent({ api, user }: { api: Api; user: UserDto }) {
 				!resumeItemsAudio.data?.TotalRecordCount ? (
 					<></>
 				) : (
-					<CardScroller displayCards={4} title="Continue Listening">
+					<CardScroller displayCards={4} title={t("home.continueListening")}>
 						{resumeItemsAudio.data?.Items?.map((item) => {
 							return (
 								<Card
@@ -344,7 +346,7 @@ function HomeContent({ api, user }: { api: Api; user: UserDto }) {
 			<ErrorBoundary
 				fallback={
 					<div className="error">
-						<Typography>Error with LatestMediaSections</Typography>
+						<Typography>{t("home.latestMediaError")}</Typography>
 					</div>
 				}
 			>

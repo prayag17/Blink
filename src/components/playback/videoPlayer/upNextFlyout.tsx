@@ -2,6 +2,7 @@ import { Box, Button, IconButton, Typography } from "@mui/material";
 import { AnimatePresence, motion } from "motion/react";
 import React, { useEffect, useMemo, useState } from "react";
 import { useShallow } from "zustand/shallow";
+import { useTranslation } from "@/i18n";
 import getImageUrlsApi from "@/utils/methods/getImageUrlsApi";
 import { useApiInContext } from "@/utils/store/api";
 import { usePlaybackStore } from "@/utils/store/playback";
@@ -10,6 +11,7 @@ import useQueue from "@/utils/store/queue";
 import "./upNextFlyout.scss";
 
 const UpNextFlyout = () => {
+	const { t } = useTranslation();
 	const {
 		activeSegmentId,
 		currentSegmemtIndex,
@@ -106,7 +108,7 @@ const UpNextFlyout = () => {
 							quality: 90,
 							fillWidth: 320,
 						})}
-						alt="next item thumbnail"
+						alt={t("player.nextItemThumbnail")}
 						style={{
 							width: "100%",
 							height: "100%",
@@ -142,7 +144,7 @@ const UpNextFlyout = () => {
 							letterSpacing: 1.2,
 						}}
 					>
-						UP NEXT
+						{t("player.upNext")}
 					</Typography>
 					<Typography
 						variant="h6"
@@ -192,7 +194,7 @@ const UpNextFlyout = () => {
 								flex: 1,
 							}}
 						>
-							Play Now
+							{t("player.playNow")}
 						</Button>
 						<IconButton
 							onClick={() => setIsHidden(true)}

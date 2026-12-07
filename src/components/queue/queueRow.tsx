@@ -4,6 +4,7 @@ import type { BaseItemDto } from "@jellyfin/sdk/lib/generated-client";
 import IconButton from "@mui/material/IconButton";
 import Tooltip from "@mui/material/Tooltip";
 import React from "react";
+import { t, useTranslation } from "@/i18n";
 import { getRuntimeMusic } from "@/utils/date/time";
 import getImageUrlsApi from "@/utils/methods/getImageUrlsApi";
 import { useApiInContext } from "@/utils/store/api";
@@ -14,14 +15,14 @@ export const getQueueItemText = (item: BaseItemDto) => {
 			? `E${item.IndexNumber}-${item.IndexNumberEnd}`
 			: `E${item.IndexNumber}`;
 		return {
-			title: item.Name ?? "Unknown episode",
+			title: item.Name ?? t("common.unknownEpisode"),
 			subtitle: [item.SeriesName, `S${item.ParentIndexNumber}:${episode}`]
 				.filter(Boolean)
 				.join(" · "),
 		};
 	}
 	return {
-		title: item.Name ?? "Unknown track",
+		title: item.Name ?? t("common.unknownTrack"),
 		subtitle: item.Artists?.join(", ") || item.AlbumArtist || "",
 	};
 };
@@ -59,6 +60,7 @@ export const QueueRow = React.forwardRef<
 	HTMLDivElement,
 	QueueRowProps & { style?: React.CSSProperties }
 >(({ item, variant, onPlay, onRemove, dragHandle, isDragging, style }, ref) => {
+	const { t } = useTranslation();
 	const imageUrl = useQueueItemImage(item);
 	const { title, subtitle } = getQueueItemText(item);
 	const isCurrent = variant === "current";
@@ -71,7 +73,7 @@ export const QueueRow = React.forwardRef<
 			{...(onPlay && {
 				role: "button",
 				tabIndex: 0,
-				"aria-label": `Play ${title}`,
+				"aria-label": t("queue.playItem", { title }),
 			})}
 			onClick={onPlay}
 			onKeyDown={(e) => {
@@ -122,7 +124,7 @@ export const QueueRow = React.forwardRef<
 				{item.RunTimeTicks ? getRuntimeMusic(item.RunTimeTicks) : ""}
 			</span>
 			{onRemove && (
-				<Tooltip title="Remove from queue">
+				<Tooltip title={t("queue.remove")}>
 					<IconButton
 						size="small"
 						className="queue-row-remove"

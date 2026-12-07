@@ -10,8 +10,9 @@ import Typography from "@mui/material/Typography";
 import { useNavigate } from "@tanstack/react-router";
 import { motion, type Variants } from "motion/react";
 import React from "react";
+import { useTranslation } from "@/i18n";
 import { endsAt, getRuntime } from "@/utils/date/time";
-
+import { getItemLinkOptions } from "@/utils/navigation/itemLink";
 import { useApiInContext } from "@/utils/store/api";
 import { useCarouselStore } from "@/utils/store/carousel";
 import { useCentralStore } from "@/utils/store/central";
@@ -19,7 +20,6 @@ import LikeButton from "../buttons/likeButton";
 import MarkPlayedButton from "../buttons/markPlayedButton";
 import PlayButton from "../buttons/playButton";
 import { getTypeIcon } from "../utils/iconsCollection";
-import { getItemLinkOptions } from "@/utils/navigation/itemLink";
 
 const MotionTypography = motion.create(Typography);
 const MotionStack = motion.create(Stack);
@@ -48,6 +48,7 @@ const textVariants: Variants = {
 };
 
 const CarouselSlide = ({ item }: { item: BaseItemDto }) => {
+	const { t } = useTranslation();
 	const api = useApiInContext((s) => s.api);
 	const navigate = useNavigate();
 
@@ -293,7 +294,7 @@ const CarouselSlide = ({ item }: { item: BaseItemDto }) => {
 						}
 						onClick={handleMoreInfo}
 					>
-						More info
+						{t("common.moreInfo")}
 					</Button>
 					<Stack
 						direction="row"

@@ -26,6 +26,7 @@ import React, {
 	useState,
 } from "react";
 import { useShallow } from "zustand/shallow";
+import { useTranslation } from "@/i18n";
 import useDebounce from "@/utils/hooks/useDebounce";
 import getImageUrlsApi from "@/utils/methods/getImageUrlsApi";
 import { useApiInContext } from "@/utils/store/api";
@@ -43,6 +44,7 @@ const Transition = React.forwardRef(function Transition(
 });
 
 const Search = () => {
+	const { t } = useTranslation();
 	const theme = useTheme();
 	const { isOpen, handleClose, toggleSearchDialog } = useSearchStore(
 		useShallow((s) => ({
@@ -184,7 +186,7 @@ const Search = () => {
 					</span>
 					<InputBase
 						inputRef={inputRef}
-						placeholder="Search movies, shows, and more..."
+						placeholder={t("search.placeholderLong")}
 						onChange={handleSearchChange}
 						value={searchTerm}
 						fullWidth
@@ -282,7 +284,7 @@ const Search = () => {
 									display: "block",
 								}}
 							>
-								Results
+								{t("common.results")}
 							</Typography>
 							<Stack spacing={0.5} sx={{ px: 1 }}>
 								{searchResults.data.SearchHints.map((item) => (
@@ -325,7 +327,7 @@ const Search = () => {
 								display: "block",
 							}}
 						>
-							Suggestions
+							{t("common.suggestions")}
 						</Typography>
 						<Stack spacing={0.5} sx={{ px: 1 }}>
 							{suggestions.data?.Items?.map((item) => (
@@ -411,7 +413,7 @@ const Search = () => {
 						},
 					}}
 				>
-					Advanced Search
+					{t("search.advanced")}
 				</Button>
 			</Stack>
 		</Dialog>

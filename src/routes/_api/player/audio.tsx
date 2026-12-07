@@ -22,6 +22,8 @@ import PlayerProgress from "@/components/playback/audioPlayer/components/PlayerP
 import PlayerVolume from "@/components/playback/audioPlayer/components/PlayerVolume";
 import StatsPanel from "@/components/playback/audioPlayer/components/StatsPanel";
 import QueueView from "@/components/queue/queueView";
+import type { TranslationKey } from "@/i18n";
+import { useTranslation } from "@/i18n";
 import { secToTicks, ticksToSec } from "@/utils/date/time";
 import getImageUrlsApi from "@/utils/methods/getImageUrlsApi";
 import { getItemQueryOptions } from "@/utils/queries/items";
@@ -44,10 +46,10 @@ export const Route = createFileRoute("/_api/player/audio")({
 	component: AudioPlayerRoute,
 });
 
-const repeatLabels: Record<RepeatMode, string> = {
-	off: "Repeat off",
-	all: "Repeat all",
-	one: "Repeat one",
+const repeatLabels: Record<RepeatMode, TranslationKey> = {
+	off: "player.repeat.off",
+	all: "player.repeat.all",
+	one: "player.repeat.one",
 };
 
 /** Artists (linked) and album (linked) for the current track. */
@@ -90,6 +92,7 @@ const TrackSubtitle = ({ item }: { item: BaseItemDto }) => {
 };
 
 function AudioPlayerRoute() {
+	const { t } = useTranslation();
 	const api = useApiInContext((s) => s.api);
 	const user = useCentralStore((s) => s.currentUser);
 	const navigate = useNavigate();
@@ -222,12 +225,12 @@ function AudioPlayerRoute() {
 					/>
 
 					<div className="audio-now-playing-transport">
-						<Tooltip title="Shuffle upcoming">
+						<Tooltip title={t("player.shuffleUpcoming")}>
 							<span>
 								<IconButton
 									onClick={shuffleUpcoming}
 									disabled={!hasUpcoming}
-									aria-label="Shuffle upcoming"
+									aria-label={t("player.shuffleUpcoming")}
 								>
 									<span className="material-symbols-rounded">shuffle</span>
 								</IconButton>
@@ -238,10 +241,10 @@ function AudioPlayerRoute() {
 							onPlayPause={handlePlayPause}
 							size="large"
 						/>
-						<Tooltip title={repeatLabels[repeatMode]}>
+						<Tooltip title={t(repeatLabels[repeatMode])}>
 							<IconButton
 								onClick={cycleRepeatMode}
-								aria-label={repeatLabels[repeatMode]}
+								aria-label={t(repeatLabels[repeatMode])}
 								className={repeatMode !== "off" ? "is-active" : undefined}
 							>
 								<span className="material-symbols-rounded">
@@ -262,7 +265,7 @@ function AudioPlayerRoute() {
 						</div>
 						<IconButton
 							onClick={(e) => setMenuAnchor(e.currentTarget)}
-							aria-label="More options"
+							aria-label={t("player.moreOptions")}
 						>
 							<span className="material-symbols-rounded">more_horiz</span>
 						</IconButton>
@@ -288,7 +291,7 @@ function AudioPlayerRoute() {
 								<ListItemIcon>
 									<span className="material-symbols-rounded">album</span>
 								</ListItemIcon>
-								Go to album
+								{t("player.goToAlbum")}
 							</MenuItem>
 							<MenuItem
 								disabled={!artistId}
@@ -305,7 +308,7 @@ function AudioPlayerRoute() {
 								<ListItemIcon>
 									<span className="material-symbols-rounded">person</span>
 								</ListItemIcon>
-								Go to artist
+								{t("player.goToArtist")}
 							</MenuItem>
 							<MenuItem
 								onClick={() => {
@@ -316,7 +319,7 @@ function AudioPlayerRoute() {
 								<ListItemIcon>
 									<span className="material-symbols-rounded">query_stats</span>
 								</ListItemIcon>
-								Stats for nerds
+								{t("player.stats.titleLower")}
 							</MenuItem>
 						</Menu>
 					</div>
@@ -324,7 +327,7 @@ function AudioPlayerRoute() {
 
 				<aside
 					className={`audio-side ${hasLyrics ? "has-lyrics" : ""}`}
-					aria-label="Lyrics and queue"
+					aria-label={t("player.lyricsAndQueue")}
 				>
 					{hasLyrics && (
 						<div className="audio-side-lyrics">
@@ -348,7 +351,7 @@ function AudioPlayerRoute() {
 				maxWidth="sm"
 				fullWidth
 			>
-				<DialogTitle>Stats for nerds</DialogTitle>
+				<DialogTitle>{t("player.stats.titleLower")}</DialogTitle>
 				<DialogContent>
 					<StatsPanel item={item} audioRef={audioPlayerRef} />
 				</DialogContent>

@@ -1,6 +1,7 @@
 import Slider from "@mui/material/Slider";
 import Typography from "@mui/material/Typography";
 import React, { useEffect, useState } from "react";
+import { useTranslation } from "@/i18n";
 import { getRuntimeMusic } from "@/utils/date/time";
 
 interface PlayerProgressProps {
@@ -24,6 +25,7 @@ const PlayerProgress = ({
 	layout = "inline",
 	className,
 }: PlayerProgressProps) => {
+	const { t } = useTranslation();
 	const [isScrubbing, setIsScrubbing] = useState(false);
 	const [sliderValue, setSliderValue] = useState(progress);
 
@@ -56,7 +58,7 @@ const PlayerProgress = ({
 				max={duration}
 				onChange={handleChange}
 				onChangeCommitted={handleChangeCommitted}
-				aria-label="Seek"
+				aria-label={t("player.seek")}
 			/>
 		);
 	}
@@ -71,7 +73,7 @@ const PlayerProgress = ({
 					max={duration}
 					onChange={handleChange}
 					onChangeCommitted={handleChangeCommitted}
-					aria-label="Seek"
+					aria-label={t("player.seek")}
 				/>
 				<div className="player-progress-stacked-times">
 					<span>{getRuntimeMusic(sliderValue)}</span>

@@ -14,8 +14,10 @@ import { open } from "@tauri-apps/plugin-shell";
 import { check, type Update } from "@tauri-apps/plugin-updater";
 import { useSnackbar } from "notistack";
 import React, { useCallback, useLayoutEffect, useState } from "react";
+import { useTranslation } from "@/i18n";
 
 export default function Updater() {
+	const { t } = useTranslation();
 	const [updateDialog, setUpdateDialog] = useState(false);
 	const [updateDialogButton, setUpdateDialogButton] = useState(false);
 	const [updateInfo, setUpdateInfo] = useState<Update | undefined>(undefined);
@@ -56,16 +58,15 @@ export default function Updater() {
 						break;
 				}
 			});
-			enqueueSnackbar(
-				"Update has been installed! You need to relaunch Blink.",
-				{
-					variant: "success",
-				},
-			);
+			enqueueSnackbar(t("updater.installed"), {
+				variant: "success",
+			});
 			await relaunch();
 		} catch (error) {
 			console.error(error);
-			enqueueSnackbar(`Failed to update Blink. ${error}`, { variant: "error" });
+			enqueueSnackbar(t("updater.failed", { error: String(error) }), {
+				variant: "error",
+			});
 		}
 		setUpdateDialogButton(false);
 	}, [enqueueSnackbar, updateInfo, downloadSize]);
@@ -160,7 +161,7 @@ export default function Updater() {
 								color: "transparent",
 							}}
 						>
-							Update Available
+							{t("about.updateAvailable")}
 						</Typography>
 						<Typography
 							variant="body2"
@@ -169,7 +170,7 @@ export default function Updater() {
 								maxWidth: "25ch",
 							}}
 						>
-							A new version of Blink is ready for you.
+							{t("updater.ready")}
 						</Typography>
 					</Stack>
 
@@ -193,7 +194,7 @@ export default function Updater() {
 									mb: 0.5,
 								}}
 							>
-								Current
+								{t("common.current")}
 							</Typography>
 							<Typography
 								variant="subtitle1"
@@ -239,7 +240,7 @@ export default function Updater() {
 									mb: 0.5,
 								}}
 							>
-								New Version
+								{t("updater.newVersion")}
 							</Typography>
 							<Typography
 								variant="subtitle1"
@@ -280,7 +281,7 @@ export default function Updater() {
 							</span>
 						}
 					>
-						See what's new
+						{t("updater.seeWhatsNew")}
 					</Button>
 				</Stack>
 			</DialogContent>
@@ -308,7 +309,7 @@ export default function Updater() {
 						},
 					}}
 				>
-					Later
+					{t("updater.later")}
 				</Button>
 				<Button
 					size="large"
@@ -340,7 +341,7 @@ export default function Updater() {
 						},
 					}}
 				>
-					Update
+					{t("updater.update")}
 				</Button>
 			</DialogActions>
 		</Dialog>

@@ -1,14 +1,15 @@
 import Typography from "@mui/material/Typography";
 import React from "react";
+import { useTranslation } from "@/i18n";
 import { getRuntimeMusic } from "../../utils/date/time";
 import { useAudioPlayback } from "../../utils/store/audioPlayback";
 import LikeButton from "../buttons/likeButton";
 import PlayButton from "../buttons/playButton";
 import "./musicTrack.scss";
-import getImageUrlsApi from "@/utils/methods/getImageUrlsApi";
-import { useApiInContext } from "@/utils/store/api";
 import type { BaseItemDto } from "@jellyfin/sdk/lib/generated-client";
 import { Link } from "@tanstack/react-router";
+import getImageUrlsApi from "@/utils/methods/getImageUrlsApi";
+import { useApiInContext } from "@/utils/store/api";
 import lyrics_icon from "../../assets/icons/lyrics.svg";
 
 /**
@@ -31,6 +32,7 @@ const MusicTrack = ({
 	trackIndex?: number;
 	className?: string;
 }) => {
+	const { t } = useTranslation();
 	const api = useApiInContext((s) => s.api);
 	const [currentTrackItem] = useAudioPlayback((state) => [state.item]);
 
@@ -105,7 +107,7 @@ const MusicTrack = ({
 					{item.HasLyrics && (
 						<img
 							src={lyrics_icon}
-							alt="Lyrics"
+							alt={t("common.lyrics")}
 							className="music-track-info-lyrics"
 						/>
 					)}

@@ -1,6 +1,7 @@
 import type { BaseItemDto } from "@jellyfin/sdk/lib/generated-client";
 import { Box, Paper, Typography } from "@mui/material";
 import React, { useEffect, useState } from "react";
+import { useTranslation } from "@/i18n";
 
 interface StatsPanelProps {
 	item: BaseItemDto | undefined | null;
@@ -36,6 +37,7 @@ const StatRow = ({
 );
 
 const StatsPanel: React.FC<StatsPanelProps> = ({ item, audioRef }) => {
+	const { t } = useTranslation();
 	const [buffered, setBuffered] = useState<string>("0%");
 
 	useEffect(() => {
@@ -64,7 +66,7 @@ const StatsPanel: React.FC<StatsPanelProps> = ({ item, audioRef }) => {
 	return (
 		<Box sx={{ p: 2 }}>
 			<Typography variant="h6" sx={{ mb: 2 }}>
-				Stats for Nerds
+				{t("player.stats.title")}
 			</Typography>
 
 			<Paper
@@ -78,11 +80,14 @@ const StatsPanel: React.FC<StatsPanelProps> = ({ item, audioRef }) => {
 					variant="subtitle2"
 					sx={{ mb: 1, opacity: 0.5, textTransform: "uppercase" }}
 				>
-					Media Source
+					{t("player.stats.mediaSource")}
 				</Typography>
-				<StatRow label="Container" value={mediaSource?.Container} />
 				<StatRow
-					label="Bitrate"
+					label={t("player.stats.container")}
+					value={mediaSource?.Container}
+				/>
+				<StatRow
+					label={t("player.stats.bitrate")}
 					value={
 						mediaSource?.Bitrate
 							? `${Math.round(mediaSource.Bitrate / 1000)} kbps`
@@ -90,34 +95,43 @@ const StatsPanel: React.FC<StatsPanelProps> = ({ item, audioRef }) => {
 					}
 				/>
 				<StatRow
-					label="Size"
+					label={t("player.stats.size")}
 					value={
 						mediaSource?.Size
 							? `${(mediaSource.Size / 1024 / 1024).toFixed(2)} MB`
 							: undefined
 					}
 				/>
-				<StatRow label="Path" value={mediaSource?.Path} />
+				<StatRow label={t("player.stats.path")} value={mediaSource?.Path} />
 
 				<Box sx={{ mt: 3 }}>
 					<Typography
 						variant="subtitle2"
 						sx={{ mb: 1, opacity: 0.5, textTransform: "uppercase" }}
 					>
-						Audio Stream
+						{t("player.stats.audioStream")}
 					</Typography>
-					<StatRow label="Codec" value={mediaStream?.Codec} />
-					<StatRow label="Channels" value={mediaStream?.Channels} />
+					<StatRow label={t("player.stats.codec")} value={mediaStream?.Codec} />
 					<StatRow
-						label="Sample Rate"
+						label={t("player.stats.channels")}
+						value={mediaStream?.Channels}
+					/>
+					<StatRow
+						label={t("player.stats.sampleRate")}
 						value={
 							mediaStream?.SampleRate
 								? `${mediaStream.SampleRate} Hz`
 								: undefined
 						}
 					/>
-					<StatRow label="Bit Depth" value={mediaStream?.BitDepth} />
-					<StatRow label="Language" value={mediaStream?.Language} />
+					<StatRow
+						label={t("player.stats.bitDepth")}
+						value={mediaStream?.BitDepth}
+					/>
+					<StatRow
+						label={t("player.stats.language")}
+						value={mediaStream?.Language}
+					/>
 				</Box>
 
 				<Box sx={{ mt: 3 }}>
@@ -125,11 +139,11 @@ const StatsPanel: React.FC<StatsPanelProps> = ({ item, audioRef }) => {
 						variant="subtitle2"
 						sx={{ mb: 1, opacity: 0.5, textTransform: "uppercase" }}
 					>
-						Player
+						{t("player.stats.player")}
 					</Typography>
-					<StatRow label="Buffered" value={buffered} />
+					<StatRow label={t("player.stats.buffered")} value={buffered} />
 					<StatRow
-						label="Volume"
+						label={t("player.stats.volume")}
 						value={
 							audioRef?.current
 								? `${Math.round(audioRef.current.volume * 100)}%`
@@ -137,7 +151,7 @@ const StatsPanel: React.FC<StatsPanelProps> = ({ item, audioRef }) => {
 						}
 					/>
 					<StatRow
-						label="Playback Rate"
+						label={t("player.stats.playbackRate")}
 						value={audioRef?.current?.playbackRate}
 					/>
 				</Box>

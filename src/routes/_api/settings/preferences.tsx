@@ -8,6 +8,8 @@ import {
 } from "@mui/material";
 import { createFileRoute } from "@tanstack/react-router";
 import React from "react";
+import type { LanguageCode } from "@/i18n";
+import { setLanguage, supportedLanguages, useTranslation } from "@/i18n";
 
 import "../settings.scss";
 import { getLocalizationApi } from "@jellyfin/sdk/lib/utils/api/localization-api";
@@ -26,6 +28,7 @@ export const Route = createFileRoute("/_api/settings/preferences")({
 });
 
 function RouteComponent() {
+	const { t, language } = useTranslation();
 	const api = useApiInContext((s) => s.api);
 	const user = useCentralStore((s) => s.currentUser);
 	const cultures = useSuspenseQuery({
@@ -72,7 +75,7 @@ function RouteComponent() {
 			// 		},
 			// 	},
 			// });
-			enqueueSnackbar("Settings saved", {
+			enqueueSnackbar(t("settings.saved"), {
 				variant: "success",
 			});
 		},
@@ -80,7 +83,48 @@ function RouteComponent() {
 
 	return (
 		<div className="settings-page-scrollY">
-			<Typography variant="h4">Preferences</Typography>
+			<Typography variant="h4">{t("settings.preferences")}</Typography>
+
+			<FormControlLabel
+				control={
+					<TextField
+						value={language}
+						select
+						hiddenLabel
+						variant="filled"
+						onChange={(e) => setLanguage(e.target.value as LanguageCode)}
+						style={{
+							width: "18em",
+						}}
+					>
+						{supportedLanguages.map((option) => (
+							<MenuItem key={option.code} value={option.code}>
+								{option.label}
+							</MenuItem>
+						))}
+					</TextField>
+				}
+				label={
+					<div className="settings-option-info">
+						<Typography
+							variant="subtitle1"
+							sx={{
+								fontWeight: 400,
+							}}
+						>
+							{t("settings.language")}
+						</Typography>
+						<Typography
+							variant="caption"
+							className="settings-option-info-caption"
+						>
+							{t("settings.languageDescription")}
+						</Typography>
+					</div>
+				}
+				labelPlacement="start"
+				className="settings-option"
+			/>
 			{/* <form.Pro */}
 			<form
 				onSubmit={(e) => {
@@ -89,7 +133,7 @@ function RouteComponent() {
 					form.handleSubmit();
 				}}
 				onError={() =>
-					enqueueSnackbar("Error saving settings", { variant: "error" })
+					enqueueSnackbar(t("settings.saveError"), { variant: "error" })
 				}
 				className="settings-form"
 			>
@@ -113,7 +157,7 @@ function RouteComponent() {
 										}}
 									>
 										<MenuItem key={"anyLanguage"} value={"anyLanguage"}>
-											Any Language
+											{t("settings.anyLanguage")}
 										</MenuItem>
 										{cultures.data?.map((option) => (
 											<MenuItem
@@ -133,13 +177,13 @@ function RouteComponent() {
 												fontWeight: 400,
 											}}
 										>
-											Preferred Audio Language
+											{t("settings.audioLanguage")}
 										</Typography>
 										<Typography
 											variant="caption"
 											className="settings-option-info-caption"
 										>
-											Choose your preferred audio language.
+											{t("settings.audioLanguageDescription")}
 										</Typography>
 									</div>
 								}
@@ -171,14 +215,13 @@ function RouteComponent() {
 												fontWeight: 400,
 											}}
 										>
-											Play default audio track regardless of language
+											{t("settings.playDefaultAudio")}
 										</Typography>
 										<Typography
 											variant="caption"
 											className="settings-option-info-caption"
 										>
-											Play the default audio track of the media item, even if it
-											does not match your preferred audio language.
+											{t("settings.playDefaultAudioDescription")}
 										</Typography>
 									</div>
 								}
@@ -208,7 +251,7 @@ function RouteComponent() {
 										}}
 									>
 										<MenuItem key={"anyLanguage"} value={"anyLanguage"}>
-											Any Language
+											{t("settings.anyLanguage")}
 										</MenuItem>
 										{cultures.data?.map((option) => (
 											<MenuItem
@@ -228,13 +271,13 @@ function RouteComponent() {
 												fontWeight: 400,
 											}}
 										>
-											Preferred Subtitle Language
+											{t("settings.subtitleLanguage")}
 										</Typography>
 										<Typography
 											variant="caption"
 											className="settings-option-info-caption"
 										>
-											Choose your preferred subtitle language.
+											{t("settings.subtitleLanguageDescription")}
 										</Typography>
 									</div>
 								}
@@ -266,14 +309,13 @@ function RouteComponent() {
 												fontWeight: 400,
 											}}
 										>
-											Set subtitle track based on previous item
+											{t("settings.rememberSubtitles")}
 										</Typography>
 										<Typography
 											variant="caption"
 											className="settings-option-info-caption"
 										>
-											Try to set the subtitle track to the closest match to the
-											last video.
+											{t("settings.rememberSubtitlesDescription")}
 										</Typography>
 									</div>
 								}
@@ -284,7 +326,7 @@ function RouteComponent() {
 					}}
 				</form.Field>
 				<Button type="submit" size="large" variant="contained">
-					Save
+					{t("common.save")}
 				</Button>
 			</form>
 		</div>

@@ -1,19 +1,19 @@
-import React, { useEffect } from "react";
-
-import Box from "@mui/material/Box";
-import CircularProgress from "@mui/material/CircularProgress";
-
 import { BaseItemKind } from "@jellyfin/sdk/lib/generated-client";
 import { getLibraryApi } from "@jellyfin/sdk/lib/utils/api/library-api";
 import { getPlaylistApi } from "@jellyfin/sdk/lib/utils/api/playlist-api";
-
+import Box from "@mui/material/Box";
+import CircularProgress from "@mui/material/CircularProgress";
 import { useQuery } from "@tanstack/react-query";
-
+import React, { useEffect } from "react";
 import { Card } from "@/components/card/card";
 import CardScroller from "@/components/cardScroller/cardScroller";
 import { ErrorNotice } from "@/components/notices/errorNotice/errorNotice";
+import { useTranslation } from "@/i18n";
 import { useBackdropStore } from "@/utils/store/backdrop";
 import "./playlist.scss";
+import { Typography } from "@mui/material";
+import { createFileRoute } from "@tanstack/react-router";
+import { createPortal } from "react-dom";
 import AlbumMusicTrack from "@/components/albumMusicTrack";
 import LikeButton from "@/components/buttons/likeButton";
 import PlayButton from "@/components/buttons/playButton";
@@ -23,15 +23,13 @@ import { getTypeIcon } from "@/components/utils/iconsCollection";
 import { getRuntimeCompact } from "@/utils/date/time";
 import getImageUrlsApi from "@/utils/methods/getImageUrlsApi";
 import { useCentralStore } from "@/utils/store/central";
-import { Typography } from "@mui/material";
-import { createFileRoute } from "@tanstack/react-router";
-import { createPortal } from "react-dom";
 
 export const Route = createFileRoute("/_api/music/playlist/$id")({
 	component: PlaylistTitlePage,
 });
 
 function PlaylistTitlePage() {
+	const { t } = useTranslation();
 	const { id } = Route.useParams();
 	const api = Route.useRouteContext().api;
 
@@ -143,8 +141,10 @@ function PlaylistTitlePage() {
 						<div>
 							<div className="item-info-track header">
 								<span className="material-symbols-rounded index">tag</span>
-								<Typography variant="subtitle1">Title</Typography>
-								<Typography variant="subtitle1">Duration</Typography>
+								<Typography variant="subtitle1">{t("common.title")}</Typography>
+								<Typography variant="subtitle1">
+									{t("common.duration")}
+								</Typography>
 							</div>
 							{musicTracks.data?.Items?.map((track, index) => (
 								<AlbumMusicTrack
@@ -201,7 +201,7 @@ function PlaylistTitlePage() {
 				)}
 				{(similarItems.data?.TotalRecordCount ?? 0) > 0 && (
 					<CardScroller
-						title="You might also like"
+						title={t("item.youMightAlsoLike")}
 						displayCards={5}
 						disableDecoration
 					>

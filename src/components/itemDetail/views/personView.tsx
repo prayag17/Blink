@@ -10,6 +10,7 @@ import { useQueries } from "@tanstack/react-query";
 import { AnimatePresence, motion } from "motion/react";
 import React, { useState } from "react";
 import { Card } from "@/components/card/card";
+import { useTranslation } from "@/i18n";
 import {
 	getPersonItemsQueryOptions,
 	personTabs,
@@ -20,6 +21,7 @@ import ItemDetailLayout, { ExternalLinks } from "../itemDetailLayout";
 import { getItemCardCaption, getItemCardTitle } from "../similarItems";
 
 const PersonView = ({ item }: { item: BaseItemDto }) => {
+	const { t } = useTranslation();
 	const api = useApiInContext((s) => s.api);
 	const user = useCentralStore((s) => s.currentUser);
 	const id = item.Id ?? "";
@@ -53,7 +55,7 @@ const PersonView = ({ item }: { item: BaseItemDto }) => {
 				<>
 					{item.PremiereDate && (
 						<div>
-							<Typography variant="h6">Birth</Typography>
+							<Typography variant="h6">{t("common.birth")}</Typography>
 							<Typography variant="subtitle1" sx={{ opacity: 0.8 }}>
 								{new Date(item.PremiereDate).toDateString()}
 							</Typography>
@@ -62,7 +64,7 @@ const PersonView = ({ item }: { item: BaseItemDto }) => {
 					{item.EndDate && (
 						<div>
 							<Typography variant="h6" sx={{ mt: 2 }}>
-								Death
+								{t("common.death")}
 							</Typography>
 							<Typography variant="subtitle2" sx={{ opacity: 0.8 }}>
 								{new Date(item.EndDate).toDateString()}
@@ -87,7 +89,7 @@ const PersonView = ({ item }: { item: BaseItemDto }) => {
 						{personTabs.map((tab, index) => (
 							<Tab
 								key={tab.key}
-								label={tab.title}
+								label={t(tab.titleKey)}
 								disabled={tabQueries[index].data?.TotalRecordCount === 0}
 							/>
 						))}

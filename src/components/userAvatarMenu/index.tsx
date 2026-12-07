@@ -14,11 +14,13 @@ import React, {
 	useMemo,
 	useState,
 } from "react";
+import { useTranslation } from "@/i18n";
 import { delUser } from "@/utils/storage/user";
 import { useApiInContext } from "@/utils/store/api";
 import { useCentralStore } from "@/utils/store/central";
 
 export const UserAvatarMenu = () => {
+	const { t } = useTranslation();
 	const api = useApiInContext((s) => s.api);
 	const createApi = useApiInContext((s) => s.createApi);
 	const [user, resetCurrentUser] = useCentralStore((s) => [
@@ -98,7 +100,7 @@ export const UserAvatarMenu = () => {
 					<ListItemIcon>
 						<span className="material-symbols-rounded">logout</span>
 					</ListItemIcon>
-					Logout
+					{t("common.logout")}
 				</MenuItem>
 				<Divider />
 				<MenuItem
@@ -110,7 +112,7 @@ export const UserAvatarMenu = () => {
 					<ListItemIcon>
 						<span className="material-symbols-rounded">tune</span>
 					</ListItemIcon>
-					Preferences
+					{t("settings.preferences")}
 				</MenuItem>
 				<MenuItem
 					onClick={() => {
@@ -121,7 +123,7 @@ export const UserAvatarMenu = () => {
 					<ListItemIcon>
 						<span className="material-symbols-rounded">info</span>
 					</ListItemIcon>
-					About
+					{t("nav.about")}
 				</MenuItem>
 			</Menu>
 		</div>

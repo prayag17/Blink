@@ -1,5 +1,6 @@
 import { Button, Typography } from "@mui/material";
 import React from "react";
+import { useTranslation } from "@/i18n";
 
 interface ErrorDisplayProps {
 	error: any;
@@ -8,6 +9,7 @@ interface ErrorDisplayProps {
 }
 
 const ErrorDisplay = ({ error, onRetry, onExit }: ErrorDisplayProps) => {
+	const { t } = useTranslation();
 	if (!error) return null;
 
 	return (
@@ -29,20 +31,20 @@ const ErrorDisplay = ({ error, onRetry, onExit }: ErrorDisplayProps) => {
 			}}
 		>
 			<Typography variant="h5" color="error">
-				Playback Error
+				{t("player.playbackError")}
 			</Typography>
 			<Typography variant="body1">
-				{error.message || "An unknown error occurred during playback."}
+				{error.message || t("player.playbackErrorUnknown")}
 			</Typography>
 			<div style={{ display: "flex", gap: "1rem" }}>
 				{onRetry && (
 					<Button variant="contained" color="primary" onClick={onRetry}>
-						Retry
+						{t("common.retry")}
 					</Button>
 				)}
 				{onExit && (
 					<Button variant="outlined" color="secondary" onClick={onExit}>
-						Exit
+						{t("common.exit")}
 					</Button>
 				)}
 			</div>

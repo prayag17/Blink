@@ -2,6 +2,7 @@ import { getUserViewApi } from "@jellyfin/sdk/lib/utils/api/user-view-api";
 import { Divider, Drawer, List, ListItem, ListItemButton } from "@mui/material";
 import { useQuery } from "@tanstack/react-query";
 import React, { useMemo } from "react";
+import { useTranslation } from "@/i18n";
 import { useApiInContext } from "@/utils/store/api";
 import { useCentralStore } from "@/utils/store/central";
 import ListItemLink from "../listItemLink";
@@ -13,6 +14,7 @@ interface NavigationDrawerProps {
 }
 
 export const NavigationDrawer = ({ open, onClose }: NavigationDrawerProps) => {
+	const { t } = useTranslation();
 	const api = useApiInContext((s) => s.api);
 	const [user] = useCentralStore((s) => [s.currentUser]);
 
@@ -49,7 +51,7 @@ export const NavigationDrawer = ({ open, onClose }: NavigationDrawerProps) => {
 				<ListItem>
 					<ListItemButton onClick={onClose}>
 						<span className="material-symbols-rounded">menu_open</span>
-						<div style={{ marginLeft: "8px" }}>Close</div>
+						<div style={{ marginLeft: "8px" }}>{t("common.close")}</div>
 					</ListItemButton>
 				</ListItem>
 			</List>
@@ -59,7 +61,7 @@ export const NavigationDrawer = ({ open, onClose }: NavigationDrawerProps) => {
 					className="library-drawer-item"
 					to="/home"
 					icon="home"
-					primary="Home"
+					primary={t("nav.home")}
 					onClick={onClose}
 				/>
 				{libraries.isSuccess &&
@@ -82,21 +84,21 @@ export const NavigationDrawer = ({ open, onClose }: NavigationDrawerProps) => {
 				<ListItemLink
 					to="/settings/preferences"
 					icon="settings"
-					primary="Settings"
+					primary={t("nav.settings")}
 					className="library-drawer-item"
 					onClick={onClose}
 				/>
 				<ListItemLink
 					to="/settings/changeServer"
 					icon="dns"
-					primary="Change Server"
+					primary={t("nav.changeServer")}
 					className="library-drawer-item"
 					onClick={onClose}
 				/>
 				<ListItemLink
 					to="/settings/about"
 					icon="info"
-					primary="About"
+					primary={t("nav.about")}
 					className="library-drawer-item"
 					onClick={onClose}
 				/>

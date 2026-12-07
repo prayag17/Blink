@@ -1,16 +1,14 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { save } from "@tauri-apps/plugin-dialog";
+import { AnimatePresence, motion } from "motion/react";
+import React, { type MouseEvent, useCallback, useMemo, useState } from "react";
+import { useTranslation } from "@/i18n";
 import { useApiInContext } from "@/utils/store/api";
 import { usePhotosPlayback } from "@/utils/store/photosPlayback";
-import { createFileRoute } from "@tanstack/react-router";
-import React, { type MouseEvent, useCallback, useMemo, useState } from "react";
-
-import { AnimatePresence, motion } from "motion/react";
 //@ts-ignore
 import brokenImage from "/assetsStatic/broken-image.png?url";
 
-import { save } from "@tauri-apps/plugin-dialog";
-
 import "./photos.scss";
-import getImageUrlsApi from "@/utils/methods/getImageUrlsApi";
 import {
 	IconButton,
 	ListItemIcon,
@@ -20,12 +18,14 @@ import {
 } from "@mui/material";
 import { download } from "@tauri-apps/plugin-upload";
 import { useSnackbar } from "notistack";
+import getImageUrlsApi from "@/utils/methods/getImageUrlsApi";
 
 export const Route = createFileRoute("/_api/player/photos")({
 	component: PhotosPlayer,
 });
 
 function PhotosPlayer() {
+	const { t } = useTranslation();
 	const api = useApiInContext((s) => s.api);
 	const [photos, startIndex] = usePhotosPlayback((s) => [s.photos, s.index]);
 	const [currentIndex, setCurrentIndex] = useState(startIndex);
@@ -63,7 +63,7 @@ function PhotosPlayer() {
 							height: "100%",
 							borderRadius: "2px",
 						}}
-						alt="Item"
+						alt={t("common.item")}
 					/>
 				</div>
 			)),
@@ -97,7 +97,7 @@ function PhotosPlayer() {
 		const pathToSave = await save({
 			filters: [
 				{
-					name: "Image",
+					name: t("common.image"),
 					extensions: ["png", "jpeg"],
 				},
 			],
@@ -108,7 +108,7 @@ function PhotosPlayer() {
 				`${api?.basePath}/Items/${currentPhoto?.Id}/Download?ApiKey=${api?.accessToken}`,
 				pathToSave,
 			);
-			enqueueSnackbar("Image download queued.", { variant: "info" });
+			enqueueSnackbar(t("player.photoDownloadQueued"), { variant: "info" });
 		}
 	}, [currentIndex]);
 
@@ -125,7 +125,7 @@ function PhotosPlayer() {
 							? `${api?.basePath}/Items/${currentPhoto.Id}/Download?ApiKey=${api?.accessToken}`
 							: brokenImage
 					}
-					alt="Item"
+					alt={t("common.item")}
 					transition={{ duration: 0.1 }}
 					className="photos-currentPhoto"
 				/>
@@ -152,7 +152,7 @@ function PhotosPlayer() {
 					<ListItemIcon>
 						<span className="material-symbols-rounded">download</span>
 					</ListItemIcon>
-					<ListItemText>Download</ListItemText>
+					<ListItemText>{t("common.download")}</ListItemText>
 				</MenuItem>
 			</Menu>
 			<div className="photos-overlay">

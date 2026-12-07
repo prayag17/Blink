@@ -14,6 +14,7 @@ import React, {
 	useTransition,
 } from "react";
 import { useShallow } from "zustand/shallow";
+import { useTranslation } from "@/i18n";
 import { useApiInContext } from "@/utils/store/api";
 import {
 	changeAudioTrack,
@@ -30,6 +31,7 @@ const VideoPlayerSettingsMenu = ({
 	settingsMenuRef,
 	handleClose,
 }: VideoPlayerSettingsMenuProps) => {
+	const { t } = useTranslation();
 	const settingsMenuOpen = useMemo(() => {
 		return Boolean(settingsMenuRef);
 	}, [settingsMenuRef]);
@@ -114,7 +116,7 @@ const VideoPlayerSettingsMenu = ({
 		>
 			<TextField
 				select
-				label="Audio"
+				label={t("item.tracks.audio")}
 				variant="outlined"
 				value={mediaSource.audio?.track}
 				onChange={handleAudioTrackChange}
@@ -129,7 +131,7 @@ const VideoPlayerSettingsMenu = ({
 			</TextField>
 			<TextField
 				select
-				label="Subtitles"
+				label={t("player.subtitles")}
 				variant="outlined"
 				value={mediaSource.subtitle?.track}
 				onChange={handleSubtitleChange}
@@ -137,7 +139,7 @@ const VideoPlayerSettingsMenu = ({
 				disabled={mediaSource.subtitle?.track === -2 || subtitleIsChanging}
 			>
 				<MenuItem key={-1} value={-1}>
-					No Subtitle
+					{t("item.tracks.noSubtitle")}
 				</MenuItem>
 				{mediaSource.subtitle?.allTracks?.map((sub) => (
 					<MenuItem key={sub.Index} value={sub.Index}>
@@ -152,7 +154,7 @@ const VideoPlayerSettingsMenu = ({
 							flexGrow: 1,
 						}}
 					>
-						Stats for Nerds
+						{t("player.stats.title")}
 					</Typography>
 					<Switch checked={showStatsForNerds} />
 				</MenuItem>

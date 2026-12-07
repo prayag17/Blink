@@ -4,9 +4,9 @@ import Grid from "@mui/material/Grid";
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 import { useMutation } from "@tanstack/react-query";
-
 import { useSnackbar } from "notistack";
 import React, { type FormEvent, useState } from "react";
+import { useTranslation } from "@/i18n";
 import { setDefaultServer, setServer } from "@/utils/storage/servers";
 import { jellyfin, useApiInContext } from "@/utils/store/api";
 // SCSS
@@ -20,6 +20,7 @@ export const Route = createFileRoute("/setup/server/add")({
 });
 
 function ServerSetup() {
+	const { t } = useTranslation();
 	const [serverIp, setServerIp] = useState("");
 	const createApi = useApiInContext((s) => s.createApi);
 
@@ -42,7 +43,7 @@ function ServerSetup() {
 				setDefaultServer(bestServer.systemInfo?.Id);
 				setServer(bestServer.systemInfo?.Id, bestServer);
 
-				enqueueSnackbar("Client added successfully", {
+				enqueueSnackbar(t("server.clientAdded"), {
 					variant: "success",
 				});
 
@@ -52,12 +53,12 @@ function ServerSetup() {
 		onError: (err) => {
 			console.error(err);
 			enqueueSnackbar(`${JSON.stringify(err)}`, { variant: "error" });
-			enqueueSnackbar("Something went wrong", { variant: "error" });
+			enqueueSnackbar(t("common.somethingWentWrong"), { variant: "error" });
 		},
 		onSettled: (bestServer) => {
 			console.log(bestServer);
 			if (!bestServer) {
-				enqueueSnackbar("Provided server address is not a Jellyfin server.", {
+				enqueueSnackbar(t("server.notJellyfin"), {
 					variant: "error",
 				});
 			}
@@ -107,7 +108,7 @@ function ServerSetup() {
 							lineHeight: 1.5,
 						}}
 					>
-						Enter your Jellyfin server address to get started
+						{t("server.enterAddressToStart")}
 					</Typography>
 
 					<form
@@ -144,7 +145,7 @@ function ServerSetup() {
 							loading={checkServer.isPending}
 							type="submit"
 						>
-							Connect
+							{t("common.connect")}
 						</LoadingButton>
 					</form>
 				</Stack>
@@ -167,7 +168,7 @@ function ServerSetup() {
 					info
 				</span>
 				<Typography variant="subtitle1">
-					Example: https://demo.jellyfin.org/stable
+					{t("server.exampleAddress")}
 				</Typography>
 			</Stack>
 		</div>

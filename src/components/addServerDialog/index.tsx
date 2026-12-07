@@ -10,6 +10,7 @@ import {
 import { useMutation } from "@tanstack/react-query";
 import { enqueueSnackbar } from "notistack";
 import React, { useState } from "react";
+import { useTranslation } from "@/i18n";
 import { setServer } from "@/utils/storage/servers";
 import { jellyfin } from "@/utils/store/api";
 
@@ -21,6 +22,7 @@ type AddServerDialogProps = {
 };
 
 export default function AddServerDialog(props: AddServerDialogProps) {
+	const { t } = useTranslation();
 	const { open, setAddServerDialog, sideEffect, hideBackdrop } = props;
 
 	const [serverIp, setServerIp] = useState("");
@@ -36,12 +38,9 @@ export default function AddServerDialog(props: AddServerDialogProps) {
 			if (bestServer) {
 				await setServer(bestServer.systemInfo?.Id ?? "", bestServer);
 				setAddServerDialog(false);
-				enqueueSnackbar(
-					"Client added successfully. You might need to refresh client list.",
-					{
-						variant: "success",
-					},
-				);
+				enqueueSnackbar(t("server.clientAddedRefresh"), {
+					variant: "success",
+				});
 				if (sideEffect) {
 					await sideEffect();
 				}
@@ -50,11 +49,11 @@ export default function AddServerDialog(props: AddServerDialogProps) {
 		onError: (err) => {
 			console.error(err);
 			enqueueSnackbar(`${err}`, { variant: "error" });
-			enqueueSnackbar("Something went wrong", { variant: "error" });
+			enqueueSnackbar(t("common.somethingWentWrong"), { variant: "error" });
 		},
 		onSettled: async (bestServer) => {
 			if (!bestServer) {
-				enqueueSnackbar("Provided server address is not a Jellyfin server.", {
+				enqueueSnackbar(t("server.notJellyfin"), {
 					variant: "error",
 				});
 			}
@@ -112,7 +111,7 @@ export default function AddServerDialog(props: AddServerDialogProps) {
 							textAlign: "center",
 						}}
 					>
-						Connect to Server
+						{t("server.connectToServer")}
 					</Typography>
 					<Typography
 						variant="body2"
@@ -121,7 +120,7 @@ export default function AddServerDialog(props: AddServerDialogProps) {
 							textAlign: "center",
 						}}
 					>
-						Enter your Jellyfin server address to continue
+						{t("server.enterAddressToContinue")}
 					</Typography>
 				</Stack>
 
@@ -174,7 +173,7 @@ export default function AddServerDialog(props: AddServerDialogProps) {
 						variant="text"
 						sx={{ borderRadius: 2 }}
 					>
-						Cancel
+						{t("common.cancel")}
 					</Button>
 					<LoadingButton
 						loading={addServer.isPending}
@@ -184,7 +183,7 @@ export default function AddServerDialog(props: AddServerDialogProps) {
 						sx={{ borderRadius: 2, px: 3 }}
 						disabled={!serverIp}
 					>
-						Connect
+						{t("common.connect")}
 					</LoadingButton>
 				</Stack>
 			</Stack>
