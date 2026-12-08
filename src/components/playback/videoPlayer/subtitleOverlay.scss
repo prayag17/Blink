@@ -3,6 +3,12 @@
 	z-index: 1; // above the video (0), below the OSD (2)
 	pointer-events: none;
 	user-select: none;
+	// In fullscreen, WebView2 hands a letterboxed video that has nothing drawn
+	// over it to a hardware overlay plane, black bars included, and that plane
+	// covers subtitles drawn in the bars. A practically invisible fill over the
+	// picture counts as content on top of the video, which keeps the page
+	// composited above it (the same thing the visible controls do on hover).
+	background-color: rgb(0 0 0 / 0.004);
 
 	&-region {
 		position: absolute;

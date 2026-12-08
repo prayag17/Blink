@@ -1,6 +1,10 @@
 import type { CSSProperties } from "react";
 import { create } from "zustand";
-import { createJSONStorage, persist } from "zustand/middleware";
+import {
+	getAppearanceSetting,
+	setAppearanceSetting,
+	takeLegacyLocalSetting,
+} from "@/utils/storage/appearance";
 
 export type SubtitleEdgeStyle =
 	| "none"
@@ -95,30 +99,43 @@ type SubtitleStyleStore = {
 	resetStyle: () => void;
 };
 
-export const useSubtitleStyleStore = create<SubtitleStyleStore>()(
-	persist(
-		(set) => ({
-			style: DEFAULT_SUBTITLE_STYLE,
-			setStyle: (partial) =>
-				set((s) => ({ style: { ...s.style, ...partial } })),
-			resetStyle: () => set({ style: DEFAULT_SUBTITLE_STYLE }),
-		}),
-		{
-			name: "blink-subtitle-style",
-			storage: createJSONStorage(() => localStorage),
-			partialize: (state) => ({ style: state.style }),
-			// Fill in fields added in later versions with defaults
-			merge: (persisted, current) => ({
-				...current,
-				style: {
-					...DEFAULT_SUBTITLE_STYLE,
-					...((persisted as Partial<SubtitleStyleStore>)?.style ?? {}),
-				},
-			}),
-			version: 1,
-		},
-	),
-);
+// Fill in fields added in later versions with defaults
+const withDefaults = (
+	saved?: Partial<SubtitleStyle> | null,
+): SubtitleStyle => ({
+	...DEFAULT_SUBTITLE_STYLE,
+	...(saved ?? {}),
+});
+
+async function loadSubtitleStyle(): Promise<SubtitleStyle> {
+	const saved =
+		await getAppearanceSetting<Partial<SubtitleStyle>>("subtitleStyle");
+	if (saved) return withDefaults(saved);
+	const legacy = takeLegacyLocalSetting<{ style?: Partial<SubtitleStyle> }>(
+		"blink-subtitle-style",
+	)?.style;
+	if (legacy) {
+		const style = withDefaults(legacy);
+		await setAppearanceSetting("subtitleStyle", style);
+		return style;
+	}
+	return DEFAULT_SUBTITLE_STYLE;
+}
+
+// Saved in tauri-store; read before the first render.
+const initialStyle = await loadSubtitleStyle();
+
+export const useSubtitleStyleStore = create<SubtitleStyleStore>()((set) => ({
+	style: initialStyle,
+	setStyle: (partial) => set((s) => ({ style: { ...s.style, ...partial } })),
+	resetStyle: () => set({ style: DEFAULT_SUBTITLE_STYLE }),
+}));
+
+useSubtitleStyleStore.subscribe((state, prev) => {
+	if (state.style !== prev.style) {
+		void setAppearanceSetting("subtitleStyle", state.style);
+	}
+});
 
 /** Base font size as a fraction of the layout height (≈48px at 1080p). */
 export const SUBTITLE_BASE_SIZE_RATIO = 0.045;

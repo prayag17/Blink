@@ -249,7 +249,10 @@ const SubtitleOverlay = ({
 		measureControls();
 	}, [measureControls]);
 
-	if (!enabled || cues.length === 0) return null;
+	// Stay mounted between cues: the overlay's fill keeps the video off the
+	// hardware overlay plane (see subtitleOverlay.scss), so it must not come
+	// and go with each line.
+	if (!enabled) return null;
 
 	const lineCss = getSubtitleLineCss(style, sizeBase);
 	const bottomPx = Math.max(
