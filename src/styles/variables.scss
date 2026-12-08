@@ -1,15 +1,17 @@
 
-$clr-accent-default: hsl(337, 96%, 56%);
-$clr-accent-light: hsl(337, 96%, 90%);
-$clr-accent-dark: hsl(337, 96%, 20%);
-$clr-secondary-default: hsl(273, 100%, 36%);
-$clr-secondary-dark: hsl(273, 100%, 12%);
-$clr-background-default: hsl(256, 100%, 6%);
-$clr-background-opacity-0_5: hsl(256, 100%, 6%, 50%);
+// Colors come from the selected app theme (see src/utils/theme/themes.ts),
+// written to :root as CSS custom properties. Fallbacks are the Blink theme.
+$clr-accent-default: var(--clr-accent-default, #fb2376);
+$clr-accent-light: var(--clr-accent-light, #fecde0);
+$clr-accent-dark: var(--clr-accent-dark, #640228);
+$clr-secondary-default: var(--clr-secondary-default, #6500b8);
+$clr-secondary-dark: var(--clr-secondary-dark, #22003d);
+$clr-background-default: var(--clr-background-default, #08001f);
+$clr-background-opacity-0_5: color-mix(in srgb, #{$clr-background-default} 50%, transparent);
 
-$clr-background-dark: hsl(256, 100%, 4%);
-$clr-background-dark-opacity-0_8: hsl(256, 100%, 4%, 94%);
-$clr-background-light: hsl(256, 100%, 16%);
+$clr-background-dark: var(--clr-background-dark, #050014);
+$clr-background-dark-opacity-0_8: color-mix(in srgb, #{$clr-background-dark} 94%, transparent);
+$clr-background-light: var(--clr-background-light, #160052);
 
 $clr-gradient-default: linear-gradient(
 	135deg,

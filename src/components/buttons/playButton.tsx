@@ -11,7 +11,7 @@ import Typography from "@mui/material/Typography";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { useSnackbar } from "notistack";
-import React, { type MouseEvent, memo } from "react"; // Import memo
+import React, { type MouseEvent, memo, useRef } from "react"; // Import memo
 import type PlayResult from "@//utils/types/playResult";
 import { getRuntimeCompact } from "@/utils/date/time";
 import { getNextEpisode, getPlaybackInfo } from "@/utils/methods/playback";
@@ -20,6 +20,7 @@ import { generateAudioStreamUrl, playAudio } from "@/utils/store/audioPlayback";
 import { usePhotosPlayback } from "@/utils/store/photosPlayback";
 import { initializePlayback } from "@/utils/store/playback";
 import { setQueue } from "@/utils/store/queue";
+import { morphIntoPlayer } from "@/utils/viewTransition";
 
 type PlayButtonProps = {
 	item: BaseItemDto;
@@ -79,6 +80,8 @@ const PlayButton = ({
 }: PlayButtonProps) => {
 	const api = useApiInContext((s) => s.api);
 	const navigate = useNavigate();
+	// The button that started playback; it expands into the video player.
+	const sourceButton = useRef<Element | null>(null);
 	// const setPlaybackDataLoading = usePlaybackDataLoadStore(
 	// 	(state) => state.setisPending,
 	// );
@@ -181,6 +184,7 @@ const PlayButton = ({
 					subtitleStreamIndex:
 						currentSubTrack === "nosub" ? -1 : currentSubTrack,
 				});
+				morphIntoPlayer(sourceButton.current);
 				navigate({ to: "/player" });
 			}
 		},
@@ -199,6 +203,7 @@ const PlayButton = ({
 		currentEpisodeId?: string | undefined,
 	) => {
 		e.stopPropagation();
+		sourceButton.current = e.currentTarget as unknown as Element;
 		itemQuery.mutate(currentEpisodeId);
 	};
 	const currentEpisode = useQuery({

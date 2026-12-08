@@ -1,0 +1,309 @@
+// View transitions for route changes.
+//
+// TanStack Router runs each navigation inside document.startViewTransition and
+// tags it with a type (see src/utils/viewTransition.ts):
+//   nav-forward / nav-back  going deeper / coming back (list -> item -> ...)
+//   nav-lateral             between top-level pages (home, search, settings)
+//   player-open / -close    entering or leaving the video player
+// Shared elements get a data-vt-name at runtime; it only becomes a
+// view-transition-name while a transition runs (see "Shared elements").
+
+:root {
+	--vt-ease: cubic-bezier(0.2, 0, 0, 1); // fast start, long gentle settle
+	--vt-ease-in: cubic-bezier(0.3, 0, 0.8, 0.15);
+	--vt-page: 340ms;
+	--vt-morph: 500ms;
+	--vt-offset: 40px;
+}
+
+@keyframes vt-fade-in {
+	from {
+		opacity: 0;
+	}
+}
+@keyframes vt-fade-out {
+	to {
+		opacity: 0;
+	}
+}
+@keyframes vt-slide-in {
+	from {
+		translate: var(--vt-from) 0;
+	}
+}
+@keyframes vt-slide-out {
+	to {
+		translate: var(--vt-to) 0;
+	}
+}
+@keyframes vt-recede {
+	to {
+		opacity: 0;
+		scale: 0.94;
+	}
+}
+@keyframes vt-settle {
+	from {
+		opacity: 0;
+		scale: 0.97;
+	}
+}
+@keyframes vt-zoom-in {
+	from {
+		opacity: 0;
+		scale: 0.9;
+	}
+}
+@keyframes vt-zoom-out {
+	to {
+		opacity: 0;
+		scale: 0.9;
+	}
+}
+@keyframes vt-unround {
+	from {
+		border-radius: var(--vt-player-radius, 28px);
+	}
+	to {
+		border-radius: 0;
+	}
+}
+// The play button's surface takes on the player's black as it grows.
+@keyframes vt-surface {
+	from {
+		background-color: var(--vt-player-from, #fff);
+	}
+	55%,
+	to {
+		background-color: #000;
+	}
+}
+@keyframes vt-dim {
+	to {
+		filter: brightness(0.5);
+	}
+}
+
+// ---------------------------------------------------------------- Pages
+// Old and new fade on the same curve so, with the browser's plus-lighter
+// blending, parts that do not change (the backdrop) keep full brightness.
+
+::view-transition-old(root),
+::view-transition-new(root) {
+	animation-duration: var(--vt-page);
+}
+
+:root:active-view-transition-type(nav-forward) {
+	&::view-transition-old(root) {
+		--vt-to: calc(var(--vt-offset) * -1);
+		animation:
+			var(--vt-page) var(--vt-ease) both vt-fade-out,
+			var(--vt-page) var(--vt-ease) both vt-slide-out;
+	}
+	&::view-transition-new(root) {
+		--vt-from: var(--vt-offset);
+		animation:
+			var(--vt-page) var(--vt-ease) both vt-fade-in,
+			var(--vt-page) var(--vt-ease) both vt-slide-in;
+	}
+}
+
+:root:active-view-transition-type(nav-back) {
+	&::view-transition-old(root) {
+		--vt-to: var(--vt-offset);
+		animation:
+			var(--vt-page) var(--vt-ease) both vt-fade-out,
+			var(--vt-page) var(--vt-ease) both vt-slide-out;
+	}
+	&::view-transition-new(root) {
+		--vt-from: calc(var(--vt-offset) * -1);
+		animation:
+			var(--vt-page) var(--vt-ease) both vt-fade-in,
+			var(--vt-page) var(--vt-ease) both vt-slide-in;
+	}
+}
+
+// The page stays frozen (and dims) under the play button as it grows into
+// the player; the player page's own root is empty, so it is not shown.
+:root:active-view-transition-type(player-open) {
+	&::view-transition-old(*) {
+		animation: none;
+	}
+	&::view-transition-old(root) {
+		animation: var(--vt-morph) ease-in both vt-dim;
+	}
+	&::view-transition-new(root) {
+		display: none;
+	}
+}
+
+// The player shrinks away and the page settles back in.
+:root:active-view-transition-type(player-close) {
+	&::view-transition-old(root) {
+		animation: var(--vt-page) var(--vt-ease-in) both vt-fade-out;
+	}
+	&::view-transition-new(root) {
+		animation: var(--vt-morph) var(--vt-ease) both vt-settle;
+	}
+}
+
+// ----------------------------------------------------- Persistent chrome
+// Lifted out of the page so it stays put while the page slides under it.
+// Named only during a transition: a view-transition-name makes an element a
+// backdrop root, which would flatten the app bar's glass blur.
+
+:root:active-view-transition {
+	.appBar {
+		view-transition-name: app-bar;
+	}
+	.audio-player {
+		view-transition-name: audio-player;
+	}
+}
+
+::view-transition-group(app-bar),
+::view-transition-group(audio-player) {
+	z-index: 20;
+	animation-duration: var(--vt-page);
+	animation-timing-function: var(--vt-ease);
+}
+
+// The snapshot cannot blur what is behind it, so show only the live new
+// state instead of cross-fading two flat copies.
+::view-transition-old(app-bar) {
+	display: none;
+}
+::view-transition-new(app-bar) {
+	animation: none;
+}
+// ...unless the bar is appearing or disappearing (e.g. the video player).
+::view-transition-old(app-bar):only-child {
+	display: block;
+	animation: 160ms ease-out both vt-fade-out;
+}
+::view-transition-new(app-bar):only-child {
+	animation: var(--vt-page) ease-out both vt-fade-in;
+}
+
+// --------------------------------------------------------- Shared elements
+
+:root:active-view-transition {
+	[data-vt-name="item-hero"] {
+		view-transition-name: item-hero;
+	}
+	[data-vt-name="player-surface"] {
+		view-transition-name: player-surface;
+	}
+	// Keep hover controls out of the card snapshot.
+	[data-vt-name] .card-overlay {
+		visibility: hidden;
+	}
+}
+
+// Card poster <-> item page poster. Only one snapshot is shown so it reads as
+// one poster moving, not two images cross-fading: going in, the item page's
+// sharp poster (preloaded on click) flies out of the card's spot; going back,
+// it shrinks into the card, which takes over when the transition ends.
+::view-transition-group(item-hero) {
+	z-index: 10;
+	animation-duration: var(--vt-morph);
+	animation-timing-function: var(--vt-ease);
+}
+::view-transition-old(item-hero),
+::view-transition-new(item-hero) {
+	width: 100%;
+	height: 100%;
+	// Card and page posters differ slightly in aspect ratio: crop, don't stretch.
+	object-fit: cover;
+	mix-blend-mode: normal;
+	animation: none;
+}
+::view-transition-old(item-hero) {
+	display: none;
+}
+:root:active-view-transition-type(nav-back) {
+	&::view-transition-old(item-hero) {
+		display: block;
+	}
+	&::view-transition-new(item-hero) {
+		display: none;
+	}
+}
+
+// No counterpart on the other page (item page -> settings, player -> item
+// page): leave or arrive together with the page.
+::view-transition-old(item-hero):only-child,
+:root:active-view-transition-type(nav-back)::view-transition-old(item-hero):only-child {
+	display: block;
+	animation: var(--vt-page) var(--vt-ease) both vt-fade-out;
+}
+::view-transition-new(item-hero):only-child,
+:root:active-view-transition-type(nav-back)::view-transition-new(item-hero):only-child {
+	display: block;
+	animation: var(--vt-page) var(--vt-ease) both vt-fade-in;
+}
+
+// Play button -> video player. The button's surface (its own colour and
+// corner radius, read on click) grows to fill the screen, darkening to black
+// while the label fades, then the player fades in on top.
+::view-transition-group(player-surface) {
+	z-index: 30;
+	animation-duration: var(--vt-morph);
+	animation-timing-function: var(--vt-ease);
+}
+:root:active-view-transition-type(player-open) {
+	&::view-transition-image-pair(player-surface) {
+		overflow: clip;
+		animation:
+			var(--vt-morph) var(--vt-ease) both vt-unround,
+			var(--vt-morph) ease-in both vt-surface;
+	}
+	// The button keeps its size, centred, instead of being stretched.
+	&::view-transition-old(player-surface) {
+		inset: 0;
+		width: auto;
+		height: auto;
+		margin: auto;
+		mix-blend-mode: normal;
+		animation: 140ms ease-out both vt-fade-out;
+	}
+	&::view-transition-new(player-surface) {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		mix-blend-mode: normal;
+		animation: 180ms ease-out calc(var(--vt-morph) - 180ms) both vt-fade-in;
+	}
+	// Opened without a button to grow from (Up Next, a deep link).
+	&::view-transition-new(player-surface):only-child {
+		animation: var(--vt-morph) var(--vt-ease) both vt-zoom-in;
+	}
+}
+// Leaving the player.
+::view-transition-old(player-surface):only-child {
+	animation: 280ms var(--vt-ease-in) both vt-zoom-out;
+}
+
+// ----------------------------------------------------- Route loading overlay
+// Most loads finish well under this delay, so the dimmed spinner only shows
+// for slow ones. It is also kept out of the "before" snapshot: the router
+// starts the transition while it is still marked as loading.
+
+.router-loading {
+	animation: 200ms ease-out 400ms both vt-fade-in;
+}
+:root:active-view-transition .router-loading {
+	display: none !important;
+}
+
+// ------------------------------------------------------------ Accessibility
+
+@media (prefers-reduced-motion: reduce) {
+	::view-transition-group(*),
+	::view-transition-old(*),
+	::view-transition-new(*),
+	::view-transition-image-pair(*) {
+		animation-duration: 0s !important;
+		animation-delay: 0s !important;
+	}
+}

@@ -9,7 +9,11 @@ export default function BackButton() {
 	};
 
 	return (
-		<IconButton onClick={handleClick} disabled={history.length === 0}>
+		<IconButton
+			onClick={handleClick}
+			disabled={history.length === 0}
+			aria-label="Back"
+		>
 			<span className="material-symbols-rounded">arrow_back</span>
 		</IconButton>
 	);

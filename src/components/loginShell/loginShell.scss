@@ -10,8 +10,8 @@
 	color: white;
 	// Soft accent glow instead of a boxed card
 	background:
-		radial-gradient(ellipse 60% 45% at 50% 0%, rgb(255 41 128 / 0.14), transparent 70%),
-		radial-gradient(ellipse 50% 40% at 50% 100%, rgb(110 0 184 / 0.18), transparent 70%);
+		radial-gradient(ellipse 60% 45% at 50% 0%, color-mix(in srgb, var(--clr-accent-default, #fb2376) 14%, transparent), transparent 70%),
+		radial-gradient(ellipse 50% 40% at 50% 100%, color-mix(in srgb, var(--clr-secondary-default, #6500b8) 18%, transparent), transparent 70%);
 
 	&-content {
 		display: flex;

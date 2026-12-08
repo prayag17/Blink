@@ -13,7 +13,9 @@ import {
 	prefetchItemDetail,
 } from "@/utils/queries/itemDetail";
 import { getItemQueryOptions } from "@/utils/queries/items";
+import getPosterUrl from "@/utils/methods/getPosterUrl";
 import { useCentralStore } from "@/utils/store/central";
+import { preloadImage } from "@/utils/viewTransition";
 
 type ItemSearch = {
 	/** Item type hint from the link, used to prefetch type-specific data in parallel. */
@@ -51,6 +53,12 @@ export const Route = createFileRoute("/_api/item/$id")({
 			queryClient.prefetchQuery(
 				getUpcomingEpisodesQueryOptions(api, user.Id, item),
 			);
+		}
+		// Give the poster a moment to arrive so the card morphs into the
+		// real image rather than its blurhash.
+		const posterTag = item.ImageTags?.Primary;
+		if (item.Id && posterTag) {
+			await preloadImage(getPosterUrl(api, item.Id, posterTag), 250);
 		}
 	},
 	component: ItemPage,

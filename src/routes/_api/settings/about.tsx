@@ -1,88 +1,217 @@
-import { Fab, Link, Typography } from "@mui/material";
+import { Box, Button, CircularProgress, Typography } from "@mui/material";
+import { useMutation, useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
-import React from "react";
-import blinkLogo from "@/assets/logoBlackTransparent.png";
-import { version } from "../../../../package.json";
-
-import "./about.scss";
-import { useSuspenseQuery } from "@tanstack/react-query";
+import { relaunch } from "@tauri-apps/plugin-process";
+import { open } from "@tauri-apps/plugin-shell";
+import { useSnackbar } from "notistack";
+import React, { type ReactNode } from "react";
+import blinkIcon from "@/assets/icon.svg";
+import {
+	SettingsGroup,
+	SettingsPage,
+	SettingsRow,
+	SettingsSection,
+} from "@/components/settings";
 import {
 	getSystemInfoQueryOptions,
 	getUpdateQueryOptions,
 } from "@/utils/queries/about";
 import { useApiInContext } from "@/utils/store/api";
+import { version } from "../../../../package.json";
 
 export const Route = createFileRoute("/_api/settings/about")({
 	component: RouteComponent,
 	loader: async ({ context: { queryClient, api } }) => {
 		await queryClient.ensureQueryData(getSystemInfoQueryOptions(api));
-		await queryClient.ensureQueryData(getUpdateQueryOptions);
+		// Don't block (or fail) the page on the update check
+		queryClient.prefetchQuery(getUpdateQueryOptions);
 	},
 });
+
+const LINKS = [
+	{
+		icon: "code",
+		title: "Source code",
+		description: "github.com/prayag17/Blink",
+		url: "https://github.com/prayag17/Blink",
+	},
+	{
+		icon: "bug_report",
+		title: "Report a problem",
+		description: "Open an issue on GitHub",
+		url: "https://github.com/prayag17/Blink/issues",
+	},
+	{
+		icon: "volunteer_activism",
+		title: "Sponsor Blink",
+		description: "Support development on GitHub Sponsors",
+		url: "https://github.com/sponsors/prayag17",
+	},
+	{
+		icon: "public",
+		title: "Jellyfin",
+		description: "jellyfin.org",
+		url: "https://jellyfin.org",
+	},
+] as const;
+
+function Value({ children }: { children: ReactNode }) {
+	return (
+		<Typography
+			variant="body2"
+			noWrap
+			sx={{ color: "text.secondary", fontVariantNumeric: "tabular-nums" }}
+		>
+			{children}
+		</Typography>
+	);
+}
+
+function UpdateRow() {
+	const { enqueueSnackbar } = useSnackbar();
+	const update = useQuery({ ...getUpdateQueryOptions, retry: false });
+	const install = useMutation({
+		mutationFn: async () => {
+			await update.data?.downloadAndInstall();
+			await relaunch();
+		},
+		onError: (error) =>
+			enqueueSnackbar(`The update couldn't be installed. ${error}`, {
+				variant: "error",
+			}),
+	});
+
+	if (update.isPending || update.isFetching) {
+		return (
+			<SettingsRow
+				icon="update"
+				title="Checking for updates…"
+				control={<CircularProgress size={20} />}
+			/>
+		);
+	}
+
+	if (update.isError) {
+		return (
+			<SettingsRow
+				icon="sync_problem"
+				title="Couldn't check for updates"
+				description="Check your internet connection, then try again."
+				control={
+					<Button
+						size="small"
+						color="inherit"
+						variant="outlined"
+						onClick={() => update.refetch()}
+						sx={{
+							textTransform: "none",
+							borderColor: "rgb(255 255 255 / 0.2)",
+						}}
+					>
+						Try again
+					</Button>
+				}
+			/>
+		);
+	}
+
+	if (update.data) {
+		return (
+			<SettingsRow
+				icon="new_releases"
+				title={`Version ${update.data.version} is available`}
+				description="Blink restarts to finish installing."
+				control={
+					<Button
+						size="small"
+						variant="contained"
+						loading={install.isPending}
+						onClick={() => install.mutate()}
+						sx={{ textTransform: "none" }}
+					>
+						Install and restart
+					</Button>
+				}
+			/>
+		);
+	}
+
+	return (
+		<SettingsRow
+			icon="verified"
+			title="Blink is up to date"
+			control={
+				<Button
+					size="small"
+					color="inherit"
+					variant="outlined"
+					onClick={() => update.refetch()}
+					sx={{ textTransform: "none", borderColor: "rgb(255 255 255 / 0.2)" }}
+				>
+					Check again
+				</Button>
+			}
+		/>
+	);
+}
 
 function RouteComponent() {
 	const api = useApiInContext((s) => s.api);
 	const systemInfo = useSuspenseQuery(getSystemInfoQueryOptions(api));
-	const updateInfo = useSuspenseQuery(getUpdateQueryOptions);
 
 	return (
-		<div className="settings-page-scrollY settings-about-container">
-			{/* <Typography variant="h4">About</Typography> */}
-			<img src={blinkLogo} alt="Blink" className="settings-about-logo" />
-			<Typography sx={{ opacity: 0.8, marginTop: "-4em" }}>
-				v{version}
-			</Typography>
-			<div className="settings-about-table">
-				<div className="settings-about-table-row">
-					<Typography variant="subtitle1">Server Name</Typography>
-					<Typography variant="subtitle1">
-						{systemInfo.data.ServerName}
-					</Typography>
-				</div>
-				<div className="settings-about-table-row">
-					<Typography variant="subtitle1">Jellyfin Version</Typography>
-					<Typography variant="subtitle1">{systemInfo.data.Version}</Typography>
-				</div>
-				<div className="settings-about-table-row">
-					<Typography variant="subtitle1">Update Available</Typography>
-					<Typography variant="subtitle1">
-						{updateInfo.data
-							? `v${updateInfo.data.version}`
-							: "No update available."}
-					</Typography>
-				</div>
-			</div>
-			<div className="settings-about-links">
-				<Typography variant="h6" style={{ marginBottom: "0.5em" }}>
-					Links
-				</Typography>
-				<Link href="https://github.com/prayag17/Blink">
-					https://github.com/prayag17/Blink
-				</Link>
-				<Link href="https://jellyfin.org">https://jellyfin.org</Link>
-			</div>
-			<Fab
-				LinkComponent={Link}
-				href="https://github.com/sponsors/prayag17"
-				variant="extended"
-				target="_blank"
-				color="primary"
-				sx={{
-					position: "fixed",
-					bottom: "2em",
-					right: "2em",
-				}}
-			>
-				<span
-					className="material-symbols-rounded fill"
-					style={{
-						marginRight: "0.25em",
-					}}
-				>
-					volunteer_activism
-				</span>
-				Support
-			</Fab>
-		</div>
+		<SettingsPage
+			title="Blink"
+			description={`Version ${version}`}
+			media={
+				<Box
+					component="img"
+					src={blinkIcon}
+					alt=""
+					sx={{ width: 56, height: 56, flexShrink: 0 }}
+				/>
+			}
+		>
+			<SettingsSection title="Updates">
+				<SettingsGroup>
+					<UpdateRow />
+				</SettingsGroup>
+			</SettingsSection>
+
+			<SettingsSection title="Server">
+				<SettingsGroup>
+					<SettingsRow
+						icon="dns"
+						title="Name"
+						control={<Value>{systemInfo.data.ServerName}</Value>}
+					/>
+					<SettingsRow
+						icon="deployed_code"
+						title="Jellyfin version"
+						control={<Value>{systemInfo.data.Version}</Value>}
+					/>
+					<SettingsRow
+						icon="link"
+						title="Address"
+						control={<Value>{api?.basePath}</Value>}
+					/>
+				</SettingsGroup>
+			</SettingsSection>
+
+			<SettingsSection title="Links">
+				<SettingsGroup>
+					{LINKS.map((link) => (
+						<SettingsRow
+							key={link.url}
+							icon={link.icon}
+							title={link.title}
+							description={link.description}
+							trailingIcon="open_in_new"
+							onClick={() => open(link.url)}
+						/>
+					))}
+				</SettingsGroup>
+			</SettingsSection>
+		</SettingsPage>
 	);
 }

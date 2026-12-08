@@ -1,0 +1,185 @@
+import type { CSSProperties } from "react";
+import { create } from "zustand";
+import { createJSONStorage, persist } from "zustand/middleware";
+
+export type SubtitleEdgeStyle =
+	| "none"
+	| "shadow"
+	| "outline"
+	| "raised"
+	| "depressed";
+
+export type SubtitleFontKey =
+	| "default"
+	| "jakarta"
+	| "system"
+	| "serif"
+	| "mono"
+	| "casual";
+
+export interface SubtitleStyle {
+	fontFamily: SubtitleFontKey;
+	/** Percentage of the base size (100 = default). */
+	fontSize: number;
+	fontWeight: 400 | 500 | 700;
+	textColor: string;
+	/** 0 - 100 */
+	textOpacity: number;
+	edgeStyle: SubtitleEdgeStyle;
+	edgeColor: string;
+	backgroundColor: string;
+	/** 0 - 100 */
+	backgroundOpacity: number;
+	/** Distance from the bottom of the picture, in % of the picture height. */
+	bottomOffset: number;
+	/** Move subtitles above the player controls while they are visible. */
+	liftWithControls: boolean;
+}
+
+export const SUBTITLE_FONTS: Record<
+	SubtitleFontKey,
+	{ label: string; css: string }
+> = {
+	default: {
+		label: "Noto Sans",
+		css: '"Noto Sans Variable", "Noto Sans", sans-serif',
+	},
+	jakarta: {
+		label: "Plus Jakarta Sans",
+		css: '"Plus Jakarta Sans Variable", "Plus Jakarta Sans", sans-serif',
+	},
+	system: {
+		label: "System",
+		css: 'system-ui, "Segoe UI", Roboto, Arial, sans-serif',
+	},
+	serif: {
+		label: "Serif",
+		css: 'Georgia, "Times New Roman", serif',
+	},
+	mono: {
+		label: "Monospace",
+		css: '"JetBrains Mono Variable", "JetBrains Mono", Consolas, monospace',
+	},
+	casual: {
+		label: "Casual",
+		css: '"Comic Sans MS", "Comic Neue", cursive',
+	},
+};
+
+export const DEFAULT_SUBTITLE_STYLE: SubtitleStyle = {
+	fontFamily: "default",
+	fontSize: 100,
+	fontWeight: 500,
+	textColor: "#ffffff",
+	textOpacity: 100,
+	edgeStyle: "shadow",
+	edgeColor: "#000000",
+	backgroundColor: "#000000",
+	backgroundOpacity: 0,
+	bottomOffset: 6,
+	liftWithControls: true,
+};
+
+type SubtitleStyleStore = {
+	style: SubtitleStyle;
+	setStyle: (partial: Partial<SubtitleStyle>) => void;
+	resetStyle: () => void;
+};
+
+export const useSubtitleStyleStore = create<SubtitleStyleStore>()(
+	persist(
+		(set) => ({
+			style: DEFAULT_SUBTITLE_STYLE,
+			setStyle: (partial) =>
+				set((s) => ({ style: { ...s.style, ...partial } })),
+			resetStyle: () => set({ style: DEFAULT_SUBTITLE_STYLE }),
+		}),
+		{
+			name: "blink-subtitle-style",
+			storage: createJSONStorage(() => localStorage),
+			partialize: (state) => ({ style: state.style }),
+			// Fill in fields added in later versions with defaults
+			merge: (persisted, current) => ({
+				...current,
+				style: {
+					...DEFAULT_SUBTITLE_STYLE,
+					...((persisted as Partial<SubtitleStyleStore>)?.style ?? {}),
+				},
+			}),
+			version: 1,
+		},
+	),
+);
+
+/** Base font size as a fraction of the rendered picture height (≈48px at 1080p). */
+export const SUBTITLE_BASE_SIZE_RATIO = 0.045;
+
+function hexToRgba(hex: string, opacity: number) {
+	let h = hex.replace("#", "");
+	if (h.length === 3) {
+		h = h
+			.split("")
+			.map((c) => c + c)
+			.join("");
+	}
+	const num = Number.parseInt(h.slice(0, 6), 16);
+	if (Number.isNaN(num)) return `rgba(255, 255, 255, ${opacity})`;
+	const r = (num >> 16) & 255;
+	const g = (num >> 8) & 255;
+	const b = num & 255;
+	return `rgba(${r}, ${g}, ${b}, ${opacity})`;
+}
+
+function getTextShadow(edge: SubtitleEdgeStyle, color: string) {
+	switch (edge) {
+		case "shadow":
+			return `0 0.05em 0.1em ${hexToRgba(color, 0.9)}, 0 0 0.35em ${hexToRgba(color, 0.6)}`;
+		case "outline": {
+			const c = hexToRgba(color, 1);
+			const w = "0.06em";
+			return [
+				`${w} 0 0 ${c}`,
+				`-${w} 0 0 ${c}`,
+				`0 ${w} 0 ${c}`,
+				`0 -${w} 0 ${c}`,
+				`${w} ${w} 0 ${c}`,
+				`-${w} ${w} 0 ${c}`,
+				`${w} -${w} 0 ${c}`,
+				`-${w} -${w} 0 ${c}`,
+				`0 0 0.12em ${c}`,
+			].join(", ");
+		}
+		case "raised":
+			return `0.04em 0.04em 0 ${hexToRgba(color, 1)}, 0.07em 0.07em 0.04em ${hexToRgba(color, 0.7)}`;
+		case "depressed":
+			return `-0.04em -0.04em 0 ${hexToRgba(color, 1)}, -0.07em -0.07em 0.04em ${hexToRgba(color, 0.7)}`;
+		default:
+			return "none";
+	}
+}
+
+/**
+ * CSS for a single subtitle line box.
+ * @param pictureHeight rendered height of the video picture, in px
+ */
+export function getSubtitleLineCss(
+	style: SubtitleStyle,
+	pictureHeight: number,
+): CSSProperties {
+	const fontSize = Math.max(
+		10,
+		pictureHeight * SUBTITLE_BASE_SIZE_RATIO * (style.fontSize / 100),
+	);
+	return {
+		fontFamily:
+			SUBTITLE_FONTS[style.fontFamily]?.css ?? SUBTITLE_FONTS.default.css,
+		fontSize: `${fontSize}px`,
+		fontWeight: style.fontWeight,
+		color: hexToRgba(style.textColor, style.textOpacity / 100),
+		textShadow: getTextShadow(style.edgeStyle, style.edgeColor),
+		backgroundColor: hexToRgba(
+			style.backgroundColor,
+			style.backgroundOpacity / 100,
+		),
+	};
+}

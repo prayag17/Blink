@@ -1,0 +1,36 @@
+.subtitle-overlay {
+	position: fixed;
+	z-index: 1; // above the video (0), below the OSD (2)
+	pointer-events: none;
+	user-select: none;
+
+	&-region {
+		position: absolute;
+		left: 5%;
+		right: 5%;
+		display: flex;
+		flex-direction: column;
+		align-items: stretch;
+		gap: 0.15em;
+		transition: bottom 200ms ease;
+	}
+
+	&-cue {
+		width: 100%;
+	}
+
+	&-line {
+		display: inline;
+		// SRT/VTT line breaks arrive as "\n" inside text nodes
+		white-space: pre-line;
+		overflow-wrap: break-word;
+		line-height: 1.35;
+		padding: 0.08em 0.35em;
+		border-radius: 0.15em;
+		// Give every wrapped line its own background box and padding
+		-webkit-box-decoration-break: clone;
+		box-decoration-break: clone;
+		font-kerning: normal;
+		text-rendering: optimizeLegibility;
+	}
+}

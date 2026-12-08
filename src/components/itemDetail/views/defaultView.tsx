@@ -7,6 +7,7 @@ import React from "react";
 import PlayButton from "@/components/buttons/playButton";
 import { Card } from "@/components/card/card";
 import CardScroller from "@/components/cardScroller/cardScroller";
+import SubtitleManager from "@/components/subtitleManager";
 import { getUpcomingEpisodesQueryOptions } from "@/utils/queries/itemDetail";
 import { useApiInContext } from "@/utils/store/api";
 import { useCentralStore } from "@/utils/store/central";
@@ -73,6 +74,7 @@ const DefaultView = ({ item }: { item: BaseItemDto }) => {
 						selection={selection}
 						setSelection={setSelection}
 					/>
+					<SubtitleManager item={item} />
 					<ExternalLinks item={item} />
 				</>
 			}

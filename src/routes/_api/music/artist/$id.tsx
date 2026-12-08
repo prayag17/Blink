@@ -40,6 +40,7 @@ import IconLink from "@/components/iconLink";
 import { useCentralStore } from "@/utils/store/central";
 import { playItemFromQueue } from "@/utils/store/playback";
 import { setQueue } from "@/utils/store/queue";
+import { pageMountInitial } from "@/utils/viewTransition";
 
 /** Queues the given tracks in random order and starts playing. */
 const shuffleAndPlay = (
@@ -230,9 +231,7 @@ function ArtistTitlePage() {
 		return (
 			<motion.div
 				key={id}
-				initial={{
-					opacity: 0,
-				}}
+				initial={pageMountInitial}
 				animate={{
 					opacity: 1,
 				}}

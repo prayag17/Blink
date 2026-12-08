@@ -90,7 +90,7 @@ const MusicTrack = ({
 					variant="subtitle1"
 					style={{
 						color:
-							item.Id === currentTrackItem?.Id ? "hsl(337, 96%, 56%)" : "white",
+							item.Id === currentTrackItem?.Id ? "var(--clr-accent-default)" : "white",
 					}}
 				>
 					{item.Name}

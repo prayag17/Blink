@@ -10,6 +10,11 @@ import {
 	useApiInContext,
 } from "./utils/store/api";
 import { CentralProvider, useCentralStore } from "./utils/store/central";
+import {
+	getViewTransitionTypes,
+	setupViewTransitions,
+} from "./utils/viewTransition";
+import "./styles/viewTransitions.scss";
 
 const queryClient = new QueryClient({
 	defaultOptions: {
@@ -43,10 +48,12 @@ const router = createRouter({
 	},
 	defaultPreload: false,
 	defaultPreloadStaleTime: 0,
-	defaultViewTransition: true,
+	defaultViewTransition: { types: getViewTransitionTypes },
 	scrollRestoration: true,
 	scrollRestorationBehavior: "auto",
 });
+
+setupViewTransitions(router);
 
 // Register the router instance for type safety
 declare module "@tanstack/react-router" {

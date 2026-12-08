@@ -26,6 +26,7 @@ import ItemBackdrop from "@/components/itemBackdrop";
 import { getTypeIcon } from "@/components/utils/iconsCollection";
 import { endsAt, getRuntime } from "@/utils/date/time";
 import getImageUrlsApi from "@/utils/methods/getImageUrlsApi";
+import getPosterUrl from "@/utils/methods/getPosterUrl";
 import type MediaQualityInfo from "@/utils/types/mediaQualityInfo";
 import "./itemHeader.scss";
 
@@ -118,6 +119,7 @@ const ItemHeader = ({
 			</div>
 			<div
 				className="item-hero-image-container"
+				data-vt-hero={item.Id ?? undefined}
 				style={{
 					aspectRatio: item.PrimaryImageAspectRatio ?? 1,
 				}}
@@ -133,16 +135,15 @@ const ItemHeader = ({
 						<img
 							alt={item.Name ?? ""}
 							src={
-								api &&
-								getImageUrlsApi(api).getItemImageUrlById(
-									item.Id ?? "",
-									"Primary",
-									{
-										quality: 90,
-										tag: item.ImageTags.Primary,
-									},
-								)
+								api && getPosterUrl(api, item.Id ?? "", item.ImageTags.Primary)
 							}
+							// Already cached (preloaded on navigation): show it at once
+							// instead of fading in over the blurhash mid-transition.
+							ref={(img) => {
+								if (img?.complete && img.naturalWidth > 0) {
+									img.style.opacity = "1";
+								}
+							}}
 							onLoad={(e) => {
 								e.currentTarget.style.opacity = "1";
 							}}

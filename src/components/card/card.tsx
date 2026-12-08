@@ -17,6 +17,12 @@ import PlayButton from "../buttons/playButton";
 import { getTypeIcon } from "../utils/iconsCollection";
 import "./card.scss";
 import { getItemLinkOptions } from "@/utils/navigation/itemLink";
+import getPosterUrl from "@/utils/methods/getPosterUrl";
+import {
+	getHeroItemId,
+	morphFromCard,
+	preloadImage,
+} from "@/utils/viewTransition";
 
 interface CardProps {
 	item: BaseItemDto;
@@ -56,11 +62,23 @@ const CardContent = ({
 	const api = useApiInContext((s) => s.api);
 	const navigate = useNavigate();
 
-	const defaultOnClick = useCallback(() => {
-		if (item?.Id) {
-			navigate(getItemLinkOptions(item.Id, item?.Type));
-		}
-	}, [item?.Id, item?.Type, navigate]);
+	const defaultOnClick = useCallback(
+		(e: React.MouseEvent<HTMLDivElement>) => {
+			if (item?.Id) {
+				const posterTag = item.ImageTags?.Primary;
+				if (api && posterTag) {
+					preloadImage(getPosterUrl(api, item.Id, posterTag));
+				}
+				// The poster expands into the item page's poster.
+				morphFromCard(
+					e.currentTarget.querySelector(".card-image-container"),
+					item.Id,
+				);
+				navigate(getItemLinkOptions(item.Id, item?.Type));
+			}
+		},
+		[api, item?.Id, item?.Type, item?.ImageTags?.Primary, navigate],
+	);
 
 	return (
 		<div
@@ -68,7 +86,10 @@ const CardContent = ({
 			ref={forwardedRef}
 			onClick={onClick || defaultOnClick}
 		>
-			<div className={`card-image-container ${cardType}`}>
+			<div
+				className={`card-image-container ${cardType}`}
+				data-vt-card={item.Id ?? undefined}
+			>
 				<ErrorBoundary fallback={<></>}>
 					<div
 						className="card-indicator check"
@@ -220,7 +241,12 @@ const CardWithInView = (props: CardProps) => {
 };
 
 const CardComponent = (props: CardProps) => {
-	if (props.skipInView) {
+	// The card a poster is shrinking back into must show its image right away,
+	// not after the intersection observer reports in.
+	if (
+		props.skipInView ||
+		(props.item.Id && props.item.Id === getHeroItemId())
+	) {
 		return <CardContent {...props} inView={true} />;
 	}
 	return <CardWithInView {...props} />;

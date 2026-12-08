@@ -5,8 +5,11 @@ import React from "react";
 export default function RouterLoading() {
 	const routeLoading = useRouterState().isLoading;
 	if (!routeLoading) return null;
+	// "router-loading": styles/viewTransitions.scss delays it so quick loads
+	// never flash it, and keeps it out of page-transition snapshots.
 	return (
 		<div
+			className="router-loading"
 			style={{
 				width: "100vw",
 				height: "100vh",

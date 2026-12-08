@@ -147,7 +147,7 @@
 	// Active State
 	.library-drawer-item.active {
 		.MuiListItemButton-root {
-			background: linear-gradient(90deg, rgba($clr-accent-default, 0.2), rgba($clr-accent-default, 0.05));
+			background: linear-gradient(90deg, color-mix(in srgb, #{$clr-accent-default} 20%, transparent), color-mix(in srgb, #{$clr-accent-default} 5%, transparent));
 			color: $clr-accent-default;
 			
 			.material-symbols-rounded {

@@ -6,28 +6,21 @@ import {
 	Menu,
 	MenuItem,
 } from "@mui/material";
-import { useQueryClient } from "@tanstack/react-query";
-import { useNavigate, useRouter } from "@tanstack/react-router";
+import { useNavigate } from "@tanstack/react-router";
 import React, {
 	type MouseEventHandler,
 	useCallback,
 	useMemo,
 	useState,
 } from "react";
-import { delUser } from "@/utils/storage/user";
+import useSignOut from "@/utils/hooks/useSignOut";
 import { useApiInContext } from "@/utils/store/api";
 import { useCentralStore } from "@/utils/store/central";
 
 export const UserAvatarMenu = () => {
 	const api = useApiInContext((s) => s.api);
-	const createApi = useApiInContext((s) => s.createApi);
-	const [user, resetCurrentUser] = useCentralStore((s) => [
-		s.currentUser,
-		s.resetCurrentUser,
-	]);
+	const user = useCentralStore((s) => s.currentUser);
 	const navigate = useNavigate();
-	const router = useRouter();
-	const queryClient = useQueryClient();
 
 	const [anchorEl, setAnchorEl] = useState<HTMLButtonElement | null>(null);
 	const openMenu = Boolean(anchorEl);
@@ -43,18 +36,11 @@ export const UserAvatarMenu = () => {
 		setAnchorEl(null);
 	}, []);
 
+	const signOut = useSignOut();
 	const handleLogout = useCallback(async () => {
-		console.log("Logging out user...");
-		await api?.logout();
-		createApi(api?.basePath ?? "", undefined);
-		resetCurrentUser();
-		delUser();
-		sessionStorage.removeItem("accessToken");
-		queryClient.clear();
-		await router.invalidate();
 		setAnchorEl(null);
-		navigate({ to: "/login", replace: true });
-	}, [api, createApi, navigate, queryClient, resetCurrentUser, router]);
+		await signOut();
+	}, [signOut]);
 
 	const menuButtonSx = useMemo(() => ({ p: 0 }), []);
 	const menuStyle = useMemo(() => ({ mt: 2 }), []);

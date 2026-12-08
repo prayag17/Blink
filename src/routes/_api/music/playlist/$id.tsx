@@ -159,7 +159,10 @@ function PlaylistTitlePage() {
 				</div>
 				{createPortal(
 					<div className="item-info-sidebar">
-						<div className="item-info-sidebar-image-container">
+						<div
+							className="item-info-sidebar-image-container"
+							data-vt-hero={item.data.Id ?? undefined}
+						>
 							{item.data.ImageTags?.Primary ? (
 								<img
 									className="item-info-sidebar-image"

@@ -8,23 +8,52 @@ import React, { type ReactNode, useEffect, useRef } from "react";
 import LikeButton from "@/components/buttons/likeButton";
 import MarkPlayedButton from "@/components/buttons/markPlayedButton";
 import TrailerButton from "@/components/buttons/trailerButton";
-import IconLink from "@/components/iconLink";
+import IconLink, { getProviderIcon, TMDB_ICON } from "@/components/iconLink";
 import ItemHeader from "@/components/itemHeader";
 import ShowMoreText from "@/components/showMoreText";
 import { useApiInContext } from "@/utils/store/api";
 import { useBackdropStore } from "@/utils/store/backdrop";
 import { useCentralStore } from "@/utils/store/central";
 import type MediaQualityInfo from "@/utils/types/mediaQualityInfo";
+import { pageMountInitial } from "@/utils/viewTransition";
 
 import "./itemDetail.scss";
 
+/** TMDB page paths by item type; other types (seasons, episodes) need more than an id. */
+const tmdbPaths: Partial<Record<BaseItemKind, string>> = {
+	[BaseItemKind.Movie]: "movie",
+	[BaseItemKind.Series]: "tv",
+	[BaseItemKind.Person]: "person",
+	[BaseItemKind.BoxSet]: "collection",
+};
+
+/**
+ * The server's external links, plus a TMDB link built from the item's TMDB id
+ * when the server doesn't send one.
+ */
+const getExternalLinks = (item: BaseItemDto) => {
+	const links = (item.ExternalUrls ?? []).flatMap((link) =>
+		link.Url && link.Name ? [{ name: link.Name, url: link.Url }] : [],
+	);
+	const tmdbId = item.ProviderIds?.Tmdb;
+	const tmdbPath = item.Type ? tmdbPaths[item.Type] : undefined;
+	const hasTmdb = links.some(
+		(link) => getProviderIcon(link.name, link.url) === TMDB_ICON,
+	);
+	if (tmdbId && tmdbPath && !hasTmdb) {
+		links.push({
+			name: "TMDB",
+			url: `https://www.themoviedb.org/${tmdbPath}/${encodeURIComponent(tmdbId)}`,
+		});
+	}
+	return links;
+};
+
 export const ExternalLinks = ({ item }: { item: BaseItemDto }) => (
 	<div className="item-detail-external-links">
-		{item.ExternalUrls?.map(
-			(url) =>
-				url.Url &&
-				url.Name && <IconLink key={url.Url} url={url.Url} name={url.Name} />,
-		)}
+		{getExternalLinks(item).map((link) => (
+			<IconLink key={link.url} url={link.url} name={link.name} />
+		))}
 	</div>
 );
 
@@ -83,7 +112,7 @@ const ItemDetailLayout = ({
 	return (
 		<motion.div
 			key={item.Id}
-			initial={{ opacity: 0 }}
+			initial={pageMountInitial}
 			animate={{ opacity: 1 }}
 			transition={{ duration: 0.3, ease: "easeInOut" }}
 			className={`scrollY padded-top flex flex-column item item-detail-page item-${variant}`}
