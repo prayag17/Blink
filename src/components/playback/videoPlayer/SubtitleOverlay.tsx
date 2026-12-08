@@ -49,27 +49,40 @@ function getTextAlign(cue: TextTrackCue): CSSProperties["textAlign"] {
 	return "center";
 }
 
-/** Rectangle actually covered by the video picture (object-fit: contain). */
-function getPictureRect(video: HTMLVideoElement): Rect {
+type Layout = { screen: Rect; picture: Rect };
+
+const sameRect = (a: Rect, b: Rect) =>
+	a.left === b.left &&
+	a.top === b.top &&
+	a.width === b.width &&
+	a.height === b.height;
+
+/**
+ * The player box ("screen") and the area the picture covers inside it
+ * (object-fit: contain), which excludes any black bars.
+ */
+function getLayout(video: HTMLVideoElement): Layout {
 	const box = video.getBoundingClientRect();
+	const screen = {
+		left: box.left,
+		top: box.top,
+		width: box.width || window.innerWidth,
+		height: box.height || window.innerHeight,
+	};
 	const vw = video.videoWidth;
 	const vh = video.videoHeight;
-	if (!vw || !vh || !box.width || !box.height) {
-		return {
-			left: box.left,
-			top: box.top,
-			width: box.width || window.innerWidth,
-			height: box.height || window.innerHeight,
-		};
-	}
-	const scale = Math.min(box.width / vw, box.height / vh);
+	if (!vw || !vh) return { screen, picture: screen };
+	const scale = Math.min(screen.width / vw, screen.height / vh);
 	const width = vw * scale;
 	const height = vh * scale;
 	return {
-		left: box.left + (box.width - width) / 2,
-		top: box.top + (box.height - height) / 2,
-		width,
-		height,
+		screen,
+		picture: {
+			left: screen.left + (screen.width - width) / 2,
+			top: screen.top + (screen.height - height) / 2,
+			width,
+			height,
+		},
 	};
 }
 
@@ -116,12 +129,23 @@ const SubtitleOverlay = ({
 	);
 
 	const [cues, setCues] = useState<TextTrackCue[]>([]);
-	const [rect, setRect] = useState<Rect>(() => ({
-		left: 0,
-		top: 0,
-		width: window.innerWidth,
-		height: window.innerHeight,
-	}));
+	const [layout, setLayout] = useState<Layout>(() => {
+		const full = {
+			left: 0,
+			top: 0,
+			width: window.innerWidth,
+			height: window.innerHeight,
+		};
+		return { screen: full, picture: full };
+	});
+	// Lay out in the whole player (black bars included) or just the picture
+	const rect = style.placement === "picture" ? layout.picture : layout.screen;
+	// Scale text to the picture, or to a 16:9 frame of the screen so it stays
+	// the same size across films with different aspect ratios.
+	const sizeBase =
+		style.placement === "picture"
+			? layout.picture.height
+			: Math.min(layout.screen.height, (layout.screen.width * 9) / 16);
 	const [controlsLift, setControlsLift] = useState(0);
 
 	// Collect the active cues from every showing/hidden text track.
@@ -178,17 +202,15 @@ const SubtitleOverlay = ({
 		};
 	}, [videoRef, enabled, trackKey]);
 
-	// Track the picture rectangle so subtitles stay on the video and scale with it.
+	// Track the player and picture rectangles so subtitles follow resizes.
 	useEffect(() => {
 		const video = videoRef.current;
 		if (!video) return;
 		const compute = () => {
-			const next = getPictureRect(video);
-			setRect((prev) =>
-				prev.left === next.left &&
-				prev.top === next.top &&
-				prev.width === next.width &&
-				prev.height === next.height
+			const next = getLayout(video);
+			setLayout((prev) =>
+				sameRect(prev.screen, next.screen) &&
+				sameRect(prev.picture, next.picture)
 					? prev
 					: next,
 			);
@@ -219,8 +241,8 @@ const SubtitleOverlay = ({
 			return;
 		}
 		const controlsTop = controls.getBoundingClientRect().top;
-		const pictureBottom = rect.top + rect.height;
-		setControlsLift(Math.max(0, pictureBottom - controlsTop + 16));
+		const areaBottom = rect.top + rect.height;
+		setControlsLift(Math.max(0, areaBottom - controlsTop + 16));
 	}, [controlsVisible, style.liftWithControls, rect]);
 
 	useLayoutEffect(() => {
@@ -229,7 +251,7 @@ const SubtitleOverlay = ({
 
 	if (!enabled || cues.length === 0) return null;
 
-	const lineCss = getSubtitleLineCss(style, rect.height);
+	const lineCss = getSubtitleLineCss(style, sizeBase);
 	const bottomPx = Math.max(
 		(style.bottomOffset / 100) * rect.height,
 		controlsLift,

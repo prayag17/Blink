@@ -24,6 +24,7 @@ import {
 	SUBTITLE_FONTS,
 	type SubtitleEdgeStyle,
 	type SubtitleFontKey,
+	type SubtitlePlacement,
 	type SubtitleStyle,
 	useSubtitleStyleStore,
 } from "@/utils/store/subtitleStyle";
@@ -451,9 +452,35 @@ function useSubtitleStyleGroups() {
 			title: "Position",
 			fields: [
 				{
+					key: "placement",
+					title: "Placement",
+					description:
+						"For widescreen films that show black bars above and below.",
+					control: (ids) => (
+						<ToggleButtonGroup
+							size="small"
+							exclusive
+							fullWidth
+							aria-labelledby={ids.labelId}
+							value={style.placement}
+							onChange={(_, v: SubtitlePlacement | null) =>
+								v && setStyle({ placement: v })
+							}
+							sx={[
+								selectSx,
+								{ "& .MuiToggleButton-root": { textTransform: "none" } },
+							]}
+						>
+							<ToggleButton value="screen">In the bars</ToggleButton>
+							<ToggleButton value="picture">On the picture</ToggleButton>
+						</ToggleButtonGroup>
+					),
+				},
+				{
 					key: "offset",
 					title: "Distance from bottom",
-					description: "As a share of the picture height.",
+					description:
+						"As a share of the screen height, or the picture height when placed on the picture.",
 					control: (ids) => (
 						<ValueSlider
 							ids={ids}

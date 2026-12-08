@@ -17,6 +17,13 @@ export type SubtitleFontKey =
 	| "mono"
 	| "casual";
 
+/**
+ * Where subtitles are laid out:
+ * - "screen": the whole player, so they sit in the black bars of widescreen films
+ * - "picture": inside the video picture itself
+ */
+export type SubtitlePlacement = "screen" | "picture";
+
 export interface SubtitleStyle {
 	fontFamily: SubtitleFontKey;
 	/** Percentage of the base size (100 = default). */
@@ -30,7 +37,8 @@ export interface SubtitleStyle {
 	backgroundColor: string;
 	/** 0 - 100 */
 	backgroundOpacity: number;
-	/** Distance from the bottom of the picture, in % of the picture height. */
+	placement: SubtitlePlacement;
+	/** Distance from the bottom of the layout area, in % of its height. */
 	bottomOffset: number;
 	/** Move subtitles above the player controls while they are visible. */
 	liftWithControls: boolean;
@@ -76,6 +84,7 @@ export const DEFAULT_SUBTITLE_STYLE: SubtitleStyle = {
 	edgeColor: "#000000",
 	backgroundColor: "#000000",
 	backgroundOpacity: 0,
+	placement: "screen",
 	bottomOffset: 6,
 	liftWithControls: true,
 };
@@ -111,7 +120,7 @@ export const useSubtitleStyleStore = create<SubtitleStyleStore>()(
 	),
 );
 
-/** Base font size as a fraction of the rendered picture height (≈48px at 1080p). */
+/** Base font size as a fraction of the layout height (≈48px at 1080p). */
 export const SUBTITLE_BASE_SIZE_RATIO = 0.045;
 
 function hexToRgba(hex: string, opacity: number) {
@@ -160,15 +169,15 @@ function getTextShadow(edge: SubtitleEdgeStyle, color: string) {
 
 /**
  * CSS for a single subtitle line box.
- * @param pictureHeight rendered height of the video picture, in px
+ * @param sizeBase height the text is scaled against, in px
  */
 export function getSubtitleLineCss(
 	style: SubtitleStyle,
-	pictureHeight: number,
+	sizeBase: number,
 ): CSSProperties {
 	const fontSize = Math.max(
 		10,
-		pictureHeight * SUBTITLE_BASE_SIZE_RATIO * (style.fontSize / 100),
+		sizeBase * SUBTITLE_BASE_SIZE_RATIO * (style.fontSize / 100),
 	);
 	return {
 		fontFamily:
