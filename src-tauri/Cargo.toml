@@ -28,7 +28,7 @@ tauri-plugin-updater = { git = "https://github.com/tauri-apps/plugins-workspace"
 tauri-plugin-clipboard-manager = "2.1.0-beta.6"
 tauri-plugin-notification = "2.0.0-rc.1"
 tauri-plugin-upload = "2.0.0"
-tauri-plugin-dialog = "2.0.0"
+tauri-plugin-dialog = "2.9.0"
 tauri-plugin-shell = "2.3.5"
 
 [features]
