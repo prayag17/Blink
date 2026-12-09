@@ -6,7 +6,7 @@ import { getLocalizationApi } from "@jellyfin/sdk/lib/utils/api/localization-api
 import { getUserApi } from "@jellyfin/sdk/lib/utils/api/user-api";
 import { useMutation, useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import CircularPageLoadingAnimation from "@/components/circularPageLoadingAnimation";
 import {
@@ -29,8 +29,10 @@ import { Spinner } from "@/components/ui/spinner";
 import { Switch } from "@/components/ui/switch";
 import { cn } from "@/lib/utils";
 import { useApiInContext } from "@/utils/store/api";
+import { useAppThemeStore } from "@/utils/store/appTheme";
 import { useBackdropPreferences } from "@/utils/store/backdropPreferences";
 import { useCentralStore } from "@/utils/store/central";
+import { useSubtitleStyleStore } from "@/utils/store/subtitleStyle";
 
 export const Route = createFileRoute("/_api/settings/preferences")({
 	component: RouteComponent,
@@ -39,42 +41,94 @@ export const Route = createFileRoute("/_api/settings/preferences")({
 
 type SaveStatus = "idle" | "saving" | "saved" | "error";
 
+/**
+ * Floating pill pinned to the bottom of the page, so the result of a change
+ * is visible wherever the control is on the page.
+ */
 function SaveStatusIndicator({ status }: { status: SaveStatus }) {
+	// Keep the last message while the pill fades out
+	const lastShown = useRef<Exclude<SaveStatus, "idle">>("saved");
+	if (status !== "idle") lastShown.current = status;
+	const shown = lastShown.current;
+
 	const content = {
-		idle: null,
 		saving: (
 			<>
-				<Spinner className="size-3.5" />
+				<Spinner className="size-4" />
 				Saving…
 			</>
 		),
 		saved: (
 			<>
-				<span className="material-symbols-rounded text-lg">cloud_done</span>
-				Saved to your account
+				<span className="material-symbols-rounded fill text-lg text-primary">
+					check_circle
+				</span>
+				Changes saved
 			</>
 		),
 		error: (
 			<>
-				<span className="material-symbols-rounded text-lg">cloud_off</span>
-				Not saved
+				<span className="material-symbols-rounded text-lg">error</span>
+				Changes not saved
 			</>
 		),
-	}[status];
+	}[shown];
 
 	return (
-		<div role="status" aria-live="polite" className="min-h-6">
+		<div className="pointer-events-none sticky bottom-6 z-10 -mt-10 flex h-0 justify-center">
 			<div
+				role="status"
+				aria-live="polite"
 				className={cn(
-					"flex items-center gap-1.5 text-sm transition-opacity duration-200",
-					status === "idle" ? "opacity-0" : "opacity-100",
-					status === "error" ? "text-destructive" : "text-muted-foreground",
+					"flex h-10 -translate-y-full items-center gap-2 rounded-full border border-white/10 bg-popover/90 px-4 text-sm font-medium shadow-lg backdrop-blur-md transition-[opacity,translate] duration-200 ease-out motion-reduce:transition-none",
+					status === "idle" && "translate-y-[calc(-100%+0.5rem)] opacity-0",
+					shown === "error" && "text-destructive",
 				)}
 			>
 				{content}
 			</div>
 		</div>
 	);
+}
+
+/** Save status for the page, covering both account and on-device settings. */
+function useSaveStatus() {
+	// `at` restarts the hide timer when saves come in quick succession
+	const [state, setState] = useState<{ status: SaveStatus; at: number }>({
+		status: "idle",
+		at: 0,
+	});
+	const setStatus = useCallback(
+		(status: SaveStatus) => setState({ status, at: Date.now() }),
+		[],
+	);
+
+	useEffect(() => {
+		if (state.status !== "saved") return;
+		const timer = setTimeout(() => setStatus("idle"), 2000);
+		return () => clearTimeout(timer);
+	}, [state, setStatus]);
+
+	// On-device settings are written straight to the local store
+	useEffect(() => {
+		const markSaved = () => setStatus("saved");
+		const unsubscribers = [
+			useAppThemeStore.subscribe(
+				(s, prev) => s.themeId !== prev.themeId && markSaved(),
+			),
+			useBackdropPreferences.subscribe(
+				(s, prev) => s.seasonBackdrops !== prev.seasonBackdrops && markSaved(),
+			),
+			useSubtitleStyleStore.subscribe(
+				(s, prev) => s.style !== prev.style && markSaved(),
+			),
+		];
+		return () => {
+			for (const unsubscribe of unsubscribers) unsubscribe();
+		};
+	}, [setStatus]);
+
+	return [state.status, setStatus] as const;
 }
 
 /** Radix Select items can't use an empty value, so "any language" gets a stand-in. */
@@ -151,12 +205,7 @@ function RouteComponent() {
 		// Only re-seed when the signed-in user changes, not after each save
 	}, [user?.Id]);
 
-	const [status, setStatus] = useState<SaveStatus>("idle");
-	useEffect(() => {
-		if (status !== "saved") return;
-		const timer = setTimeout(() => setStatus("idle"), 2500);
-		return () => clearTimeout(timer);
-	}, [status]);
+	const [status, setStatus] = useSaveStatus();
 
 	const save = useMutation({
 		mutationFn: async (next: UserConfiguration) => {
@@ -193,11 +242,7 @@ function RouteComponent() {
 	const toLanguage = (value: string) => (value === "" ? null : value);
 
 	return (
-		<SettingsPage
-			title="Preferences"
-			description="How Blink looks, and which audio and subtitles it plays."
-			actions={<SaveStatusIndicator status={status} />}
-		>
+		<SettingsPage title="Preferences">
 			<SettingsSection
 				title="Theme"
 				description="Colors for the whole app. Saved on this device."
@@ -305,6 +350,8 @@ function RouteComponent() {
 					<SubtitleStyleSettings />
 				</div>
 			</SettingsSection>
+
+			<SaveStatusIndicator status={status} />
 		</SettingsPage>
 	);
 }

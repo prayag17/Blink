@@ -21,7 +21,10 @@ function ThemeMiniature({ def }: { def: AppThemeDef }) {
 				className="flex w-[26%] flex-col gap-1 p-1.5"
 				style={{ backgroundColor: def.backgroundDark }}
 			>
-				<div className="h-1.5 rounded-sm" style={{ backgroundColor: def.accent }} />
+				<div
+					className="h-1.5 rounded-sm"
+					style={{ backgroundColor: def.accent }}
+				/>
 				<div
 					className="h-1.5 rounded-sm"
 					style={{ backgroundColor: def.backgroundLight }}
@@ -67,7 +70,7 @@ const ThemePicker = ({ labelledBy }: ThemePickerProps) => {
 			onValueChange={(value) => value && setThemeId(value as AppThemeId)}
 			aria-labelledby={labelledBy}
 			aria-label={labelledBy ? undefined : "App theme"}
-			className="grid w-full grid-cols-2 sm:grid-cols-3"
+			className="grid w-full grid-cols-2 sm:grid-cols-3 lg:grid-cols-4"
 		>
 			{Object.values(APP_THEMES).map((def) => {
 				const selected = def.id === themeId;

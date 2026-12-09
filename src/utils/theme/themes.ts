@@ -8,10 +8,17 @@
 export type AppThemeId =
 	| "blink"
 	| "projector"
-	| "deepSea"
+	| "ember"
 	| "velvet"
+	| "sakura"
+	| "nebula"
+	| "cobalt"
+	| "deepSea"
 	| "aurora"
-	| "graphite";
+	| "citrus"
+	| "royal"
+	| "graphite"
+	| "pitch";
 
 export type AppThemeDef = {
 	id: AppThemeId;
@@ -54,17 +61,17 @@ export const APP_THEMES: Record<AppThemeId, AppThemeDef> = {
 		backgroundDark: "#0e0a07",
 		backgroundLight: "#30261d",
 	},
-	deepSea: {
-		id: "deepSea",
-		name: "Deep sea",
-		accent: "#0ad2f5",
-		accentLight: "#c5f4fc",
-		accentDark: "#054357",
-		secondary: "#164cdf",
-		secondaryDark: "#071640",
-		background: "#070d1d",
-		backgroundDark: "#040913",
-		backgroundLight: "#16213b",
+	ember: {
+		id: "ember",
+		name: "Ember",
+		accent: "#ff6a2b",
+		accentLight: "#ffd5c2",
+		accentDark: "#6b2208",
+		secondary: "#c81e3a",
+		secondaryDark: "#3f0912",
+		background: "#160b08",
+		backgroundDark: "#0e0705",
+		backgroundLight: "#33201a",
 	},
 	velvet: {
 		id: "velvet",
@@ -78,6 +85,54 @@ export const APP_THEMES: Record<AppThemeId, AppThemeDef> = {
 		backgroundDark: "#0e0608",
 		backgroundLight: "#321b21",
 	},
+	sakura: {
+		id: "sakura",
+		name: "Sakura",
+		accent: "#ff8fb3",
+		accentLight: "#ffdbe7",
+		accentDark: "#6e2440",
+		secondary: "#9b5de5",
+		secondaryDark: "#2e1a47",
+		background: "#150c13",
+		backgroundDark: "#0e080d",
+		backgroundLight: "#30202c",
+	},
+	nebula: {
+		id: "nebula",
+		name: "Nebula",
+		accent: "#8b7cff",
+		accentLight: "#dcd7ff",
+		accentDark: "#2c2370",
+		secondary: "#c026d3",
+		secondaryDark: "#3d0a44",
+		background: "#0c0a1c",
+		backgroundDark: "#07060f",
+		backgroundLight: "#1f1a3d",
+	},
+	cobalt: {
+		id: "cobalt",
+		name: "Cobalt",
+		accent: "#4d7cff",
+		accentLight: "#cbd8ff",
+		accentDark: "#132a73",
+		secondary: "#7b2ff7",
+		secondaryDark: "#250b4d",
+		background: "#080b1c",
+		backgroundDark: "#050710",
+		backgroundLight: "#18203f",
+	},
+	deepSea: {
+		id: "deepSea",
+		name: "Deep sea",
+		accent: "#0ad2f5",
+		accentLight: "#c5f4fc",
+		accentDark: "#054357",
+		secondary: "#164cdf",
+		secondaryDark: "#071640",
+		background: "#070d1d",
+		backgroundDark: "#040913",
+		backgroundLight: "#16213b",
+	},
 	aurora: {
 		id: "aurora",
 		name: "Aurora",
@@ -90,6 +145,30 @@ export const APP_THEMES: Record<AppThemeId, AppThemeDef> = {
 		backgroundDark: "#060c0b",
 		backgroundLight: "#1b2d29",
 	},
+	citrus: {
+		id: "citrus",
+		name: "Citrus",
+		accent: "#c5e63a",
+		accentLight: "#eef8c4",
+		accentDark: "#4a5710",
+		secondary: "#2f9e44",
+		secondaryDark: "#0d3215",
+		background: "#0d110a",
+		backgroundDark: "#080b06",
+		backgroundLight: "#222b1a",
+	},
+	royal: {
+		id: "royal",
+		name: "Royal",
+		accent: "#e9c25b",
+		accentLight: "#f9edcb",
+		accentDark: "#5e4612",
+		secondary: "#2547a8",
+		secondaryDark: "#0b1636",
+		background: "#0a0d18",
+		backgroundDark: "#060810",
+		backgroundLight: "#1c2238",
+	},
 	graphite: {
 		id: "graphite",
 		name: "Graphite",
@@ -101,6 +180,18 @@ export const APP_THEMES: Record<AppThemeId, AppThemeDef> = {
 		background: "#111113",
 		backgroundDark: "#0b0b0c",
 		backgroundLight: "#27272b",
+	},
+	pitch: {
+		id: "pitch",
+		name: "Pitch",
+		accent: "#ffffff",
+		accentLight: "#ffffff",
+		accentDark: "#4d4d4d",
+		secondary: "#5c5c5c",
+		secondaryDark: "#1a1a1a",
+		background: "#000000",
+		backgroundDark: "#000000",
+		backgroundLight: "#141414",
 	},
 };
 
