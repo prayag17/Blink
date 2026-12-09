@@ -1,6 +1,6 @@
 [package]
 name = "blink"
-version = "1.0.0-alpha.4"
+version = "1.0.0-beta.1"
 description = "A Modern Jellyfin Client"
 authors = ["prayag17", "Blink contributors (https://github.com/prayag17/Blink/graphs/contributors)"]
 license = "GPL-3.0-only"

@@ -77,8 +77,8 @@ jobs:
                       TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
                  with:
                       tagName: ${{ github.ref_name }} # This only works if your workflow triggers on new tags.
-                      releaseName: "App Name v__VERSION__" # tauri-action replaces \_\_VERSION\_\_ with the app version.
-                      releaseBody: "See the assets to download and install this version."
+                      releaseName: "Blink v__VERSION__"
+                      releaseBody: "See the full changelog: https://github.com/prayag17/Blink/blob/main/CHANGELOG.md"
                       releaseDraft: true
                       prerelease: false
                       args: ${{ matrix.platform == 'macos-latest' && '--target universal-apple-darwin' || '' }}
