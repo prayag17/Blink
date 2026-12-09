@@ -1,19 +1,51 @@
 {
-	"version": "0.0.7-dev",
-	"notes": "![Banner](https://i.imgur.com/rnhjwsl.png)\n- chore(deps): update dependencies\n- refactor: change UI of login/list and fix Api not being defined in context\n- fix: player/audio route not able to interact with audioPlayer\n- fix: audio player info not visible\n- fix: audio player not playing audio\n- fix: toggling ssubtitles not working\n- fix: subtitles not being rendered #401\n- fix: hero carousel indicators not scrolling\n- fix: vite build error for safari13\n- fix: blink not launching or rendering on opening\n- Merge branch 'main' of https://github.com/prayag17/JellyPlayer\n- chore(deps): update dependencies\n- Merge pull request #410 from prayag17/renovate/tauri-plugin-notification-2.x-lockfile\n- Merge pull request #409 from Blackspirits/patch-1\n- chore(deps): update dependencies\n- fix(deps): update rust crate tauri-plugin-notification to v2.0.1\n- feat: allow downloading images from ImageViewer\n- Update index.tsx\n- feat: implement basic image viewer #338 #240\n- fix: react infinite depth error\n- fix: vite config\n- refactor: remove @million/js and @million/lint\n- refactor: remove Cargo.lock from .gitignore #400\n- chore(deps): update dependencies\n- refactor: code cleanup\n- fix: bug_report showing extra fields\n- refactor: remove redundant calls for getCurrentUser\n- feat: show queue item from currently playing item in queueButton\n- chore(deps): update dependencies\n- feat: remember library filters #192\n- Merge pull request #370 from prayag17/renovate/tauri-apps-plugin-clipboard-manager-2.x\n- fix(deps): update dependency @tauri-apps/plugin-clipboard-manager to v2.1.0-beta.6\n- Merge pull request #381 from prayag17/renovate/wavesurfer.js-7.x-lockfile\n- Merge pull request #342 from prayag17/renovate/tanstack-router-monorepo\n- Merge pull request #368 from prayag17/renovate/tauri-monorepo\n- chore(release): update latest.json",
-	"pub_date": "2024-11-20T07:04:53.965Z",
-	"platforms": {
-		"darwin-aarch64": {
-			"signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSNkxEL1dFMElZL2RHaC9wc3VMQzJxeFRYaHVVN0xEZW91WWgwZkluYkYrdW5hUWl2UFlSeEUyRk93dm13WUdmQVZETWhmNW9MZ2lPUFdOdERzbGFibkpPNHJWMU1BYlFrPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzMyMDg1ODYyCWZpbGU6QmxpbmsuYXBwLnRhci5negpjK0VIaW9oVzlrUU92UWZudzcvRGlZNExwM0NOdmpHVGd1QUc2WWZ0bnRkU2NsWkdqQUJrR01ucVVRTktvR0RaV0l0L09KQ2luZHNUdjMvTGVlM2RCUT09Cg==",
-			"url": "https://github.com/prayag17/Blink/releases/download/v0.0.7-dev/Blink_aarch64.app.tar.gz"
-		},
-		"linux-x86_64": {
-			"signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSNkxEL1dFMElZL1hKZGoxZFUvZzl5SmNnUEFRTGQ2TmFNMlphK25lTU9MTjJEM0JYQWt0Sy91Um9yRmk4QTl6dEtUSmRuRmFNODRwajJ2YW4rTGJzYVZjcmhFb1IxZkFnPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzMyMDg2MTQxCWZpbGU6QmxpbmtfMC4wLjctZGV2X2FtZDY0LkFwcEltYWdlCndKZURUdjF0bkNna1VCVDNEMFNodEZBZGkzZFBKVWx2cThSNE5najBmd2U5Rzh5SDFIbUxqRHlKOWdxMnY2QU9NdTRiQmtWY2VVaVlhNjRrNDVHMUFRPT0K",
-			"url": "https://github.com/prayag17/Blink/releases/download/v0.0.7-dev/Blink_0.0.7-dev_amd64.AppImage"
-		},
-		"windows-x86_64": {
-			"signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSNkxEL1dFMElZL1MwRVJ0UXBUUEYvd01JbXhBalFwQ0w5bEdkZkdlblZNeW1EMXQxajhYeVd0cERWcnhWOWFOaXV4Q0hDU1VRTEhabXF1ekFIbzB0KzRmL0pxdEIzMEFrPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzMyMDg2Mjg5CWZpbGU6QmxpbmtfMC4wLjctZGV2X3g2NC1zZXR1cC5uc2lzLnppcApJMmRORUFhV3NKV3BCTTliQkIwcWtSZStKTzEwY002QndCWmxKb0ZRd2p2K0cvek90dmdsbmQ0MHhNOVJsWnE3Y29qQmNDckdxdUNabWpTWjJ3d0xBUT09Cg==",
-			"url": "https://github.com/prayag17/Blink/releases/download/v0.0.7-dev/Blink_0.0.7-dev_x64-setup.nsis.zip"
-		}
-	}
+  "version": "1.0.0-beta.1",
+  "notes": "See the full changelog: https://github.com/prayag17/Blink/blob/main/CHANGELOG.md",
+  "pub_date": "2026-12-09T18:54:17.812Z",
+  "platforms": {
+    "windows-x86_64": {
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVRUHZXemVOL2VTK3IyRU1BSHN6Q3BHYWhwK0NQdHhCcWZxaWNDOUwyb1c2VFRmMVNTRk4xV0RLSVdjbjRtS2ZIT0M0Zy80d01sbjM1YlA3THhjSVhvdFFua0ZSV0ZVR0FjPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2ODQyMDE0CWZpbGU6QmxpbmtfMS4wLjAtYmV0YS4xX3g2NC1zZXR1cC5uc2lzLnppcAl2ZXJzaW9uOjEuMC4wLWJldGEuMQo5cVM0ZXZKZTliTkN1QnJuQW1rTld5VkVmUTNReVlNMDJHWVBrUnAvT1djWlJKcWU1L0tZOWpnTWpTNHdwTWoxMmJhWFU2K3JJZUxoK3VrUTdYUUVEUT09Cg==",
+      "url": "https://github.com/prayag17/Blink/releases/download/v1.0.0-beta01/Blink_1.0.0-beta.1_x64-setup.nsis.zip"
+    },
+    "windows-x86_64-nsis": {
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVRUHZXemVOL2VTK2liNVptSDlCOGhXOEsxam0vNWMwVkxnQnZWWGNCVmg5TVBHZ2hlbmJWaFBYMytTYVFDM3ZYMG1VdElQTjVTWjhsT0JDaUJuaW9QVTZRNWVpQjVwUlFzPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2ODQyMDE0CWZpbGU6QmxpbmtfMS4wLjAtYmV0YS4xX3g2NC1zZXR1cC5leGUJdmVyc2lvbjoxLjAuMC1iZXRhLjEKVGpIeXlVQ2NzdHQrb2ErNWdpV1lBditjWE5aYlBqNGU4RmVGSVNBcWhyT0UxMTRPd2dsSlp1eCtyRUtDNjJiVFJPb1JkVWoxTFM3K2ZuWGVnWWhGQVE9PQo=",
+      "url": "https://github.com/prayag17/Blink/releases/download/v1.0.0-beta01/Blink_1.0.0-beta.1_x64-setup.exe"
+    },
+    "windows-aarch64": {
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVRUHZXemVOL2VTK3Y5UERSaERhMkJGbWVTS0NlSWpnVEI5R0d0bVdxcUFzczh5UzZnazRqb0pVN1NHSnlPdEtRMkdOVVhEMUd5YW53L0tHSllXQ29IWjhhUERhOW9Bb2dVPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2ODQyMTM4CWZpbGU6QmxpbmtfMS4wLjAtYmV0YS4xX2FybTY0LXNldHVwLm5zaXMuemlwCXZlcnNpb246MS4wLjAtYmV0YS4xCitjR05pdzdmVklSb1BPZlAvemJsR0llcWxZRFQ5a0VGRXF2WW0vWml5UkpMT0FuNmd6ZXJmL1BKU2hyUlhONUZuc2ZqNjgwZXBzcWhxaWxKMUxWaURBPT0K",
+      "url": "https://github.com/prayag17/Blink/releases/download/v1.0.0-beta01/Blink_1.0.0-beta.1_arm64-setup.nsis.zip"
+    },
+    "windows-aarch64-nsis": {
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVRUHZXemVOL2VTK28zVU9xVkpNR2dKd0phNERSZlZibDBZclp5SzRabEFUVEttWlZtenFJVzY5TFBHd2E4WUMwaVFwNmZVT2M3djRTeFZGYlNVb29TOWRYaXErZldsbGdvPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2ODQyMTM4CWZpbGU6QmxpbmtfMS4wLjAtYmV0YS4xX2FybTY0LXNldHVwLmV4ZQl2ZXJzaW9uOjEuMC4wLWJldGEuMQp1ME43ckY2SXFDUXNIeVlvRzVEL1VsbEFCaWQ0UnYwbVNSTFd0WEFTSFRpVHNpbVlhOHMyaGNkdy9VeXRzZXU2ZkhGOHZhZDZDdUd2RUpFN1lnVlRBQT09Cg==",
+      "url": "https://github.com/prayag17/Blink/releases/download/v1.0.0-beta01/Blink_1.0.0-beta.1_arm64-setup.exe"
+    },
+    "linux-x86_64": {
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVRUHZXemVOL2VTK2xuS1JadC84cmRubnRsSUtObmM3bXNjNkNSZlkvVTdwQS9RcVRYbXBwVDdXcnU5T3NCRHlVSzNJK3lZOWxjNENsRm8vTUFIdUlNTFRwSDZCQmN5S0EwPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2ODQyMjUxCWZpbGU6QmxpbmtfMS4wLjAtYmV0YS4xX2FtZDY0LkFwcEltYWdlLnRhci5negl2ZXJzaW9uOjEuMC4wLWJldGEuMQpLRGlUdlM4b2tyd1YraVhoU2owcmh6TldUZGdoR2RJRWs1dVRHdTF0ZUxwRkd5MXJnZXNFNkx4b0V5MWxsU0IyakVYTFRkV05ubFhNOEVzNXd3Q1RDdz09Cg==",
+      "url": "https://github.com/prayag17/Blink/releases/download/v1.0.0-beta01/Blink_1.0.0-beta.1_amd64.AppImage.tar.gz"
+    },
+    "linux-x86_64-appimage": {
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVRUHZXemVOL2VTK2hXM29lYTNLTXRpY3I0ek41UFR2YTBVSjFaNmJSbzMvNWliSml4eU9WUlV4TngwaE1WMWJyVHFpQ1Q5YWVqbnBPT3kzSytIWW9adzl0KzAwQjNoR1FBPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2ODQyMjUxCWZpbGU6QmxpbmtfMS4wLjAtYmV0YS4xX2FtZDY0LkFwcEltYWdlCXZlcnNpb246MS4wLjAtYmV0YS4xCk9oVWQ5Qjh2emNteVk5bmZudVkrbVZmOUR1QmR2RmdzWHNDM3k2eUZHVU8zRG5leGIvNmpwSENST0VhTzZmRCswdTRSU2R4Q1dCejlTTy9UallqckJ3PT0K",
+      "url": "https://github.com/prayag17/Blink/releases/download/v1.0.0-beta01/Blink_1.0.0-beta.1_amd64.AppImage"
+    },
+    "linux-x86_64-deb": {
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVRUHZXemVOL2VTK3EvVGRjRnZ0VDVEQ0FYWEtGL1cxdDAyalU5WXN5OFM0NXoweXdiUmpvQzdOOVBaazhFSmdkZU1pZGFkbFJlU20wMnRyL3piOUd5VDF1eVNkb1VRandZPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2ODQyMjUxCWZpbGU6QmxpbmtfMS4wLjAtYmV0YS4xX2FtZDY0LmRlYgl2ZXJzaW9uOjEuMC4wLWJldGEuMQpEczhKS2NJMVE2VzA2WmZKTE9jZllGRjA5V2RMWnNpbFJnRGk0TmtDbU41Uk1RZWw4OGRsMTB4QlFuSjAzZjVLZ1JUb3p5V3h1TU9pdnd5VUEwcFNDUT09Cg==",
+      "url": "https://github.com/prayag17/Blink/releases/download/v1.0.0-beta01/Blink_1.0.0-beta.1_amd64.deb"
+    },
+    "darwin-aarch64": {
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVRUHZXemVOL2VTK21vUFd6ZlBnV3dlMnFrcjI0Qm9ENWFzSmhkTFpqdHFCYWoyd2JIOFA0RkMvT1lqaDMwK2pxQUFJN09jN29MY0VZSVVrVmRTZ1V3TEgyUDZqVWtpZmdrPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2ODQyNDQ3CWZpbGU6QmxpbmsuYXBwLnRhci5negl2ZXJzaW9uOjEuMC4wLWJldGEuMQpscDFYbGx6cUUxZjFsZHB6UUVicEUzNnN6TGFYaGtHdUFPUVYzalFPU0QrZk84VVlWSGtBOXA5MVo3ZDVwTkl3L0FuUi8vRVpBRmxia0s4SStXNzNEUT09Cg==",
+      "url": "https://github.com/prayag17/Blink/releases/download/v1.0.0-beta01/Blink_universal.app.tar.gz"
+    },
+    "darwin-x86_64": {
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVRUHZXemVOL2VTK21vUFd6ZlBnV3dlMnFrcjI0Qm9ENWFzSmhkTFpqdHFCYWoyd2JIOFA0RkMvT1lqaDMwK2pxQUFJN09jN29MY0VZSVVrVmRTZ1V3TEgyUDZqVWtpZmdrPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2ODQyNDQ3CWZpbGU6QmxpbmsuYXBwLnRhci5negl2ZXJzaW9uOjEuMC4wLWJldGEuMQpscDFYbGx6cUUxZjFsZHB6UUVicEUzNnN6TGFYaGtHdUFPUVYzalFPU0QrZk84VVlWSGtBOXA5MVo3ZDVwTkl3L0FuUi8vRVpBRmxia0s4SStXNzNEUT09Cg==",
+      "url": "https://github.com/prayag17/Blink/releases/download/v1.0.0-beta01/Blink_universal.app.tar.gz"
+    },
+    "darwin-aarch64-app": {
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVRUHZXemVOL2VTK21vUFd6ZlBnV3dlMnFrcjI0Qm9ENWFzSmhkTFpqdHFCYWoyd2JIOFA0RkMvT1lqaDMwK2pxQUFJN09jN29MY0VZSVVrVmRTZ1V3TEgyUDZqVWtpZmdrPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2ODQyNDQ3CWZpbGU6QmxpbmsuYXBwLnRhci5negl2ZXJzaW9uOjEuMC4wLWJldGEuMQpscDFYbGx6cUUxZjFsZHB6UUVicEUzNnN6TGFYaGtHdUFPUVYzalFPU0QrZk84VVlWSGtBOXA5MVo3ZDVwTkl3L0FuUi8vRVpBRmxia0s4SStXNzNEUT09Cg==",
+      "url": "https://github.com/prayag17/Blink/releases/download/v1.0.0-beta01/Blink_universal.app.tar.gz"
+    },
+    "darwin-x86_64-app": {
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVRUHZXemVOL2VTK21vUFd6ZlBnV3dlMnFrcjI0Qm9ENWFzSmhkTFpqdHFCYWoyd2JIOFA0RkMvT1lqaDMwK2pxQUFJN09jN29MY0VZSVVrVmRTZ1V3TEgyUDZqVWtpZmdrPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2ODQyNDQ3CWZpbGU6QmxpbmsuYXBwLnRhci5negl2ZXJzaW9uOjEuMC4wLWJldGEuMQpscDFYbGx6cUUxZjFsZHB6UUVicEUzNnN6TGFYaGtHdUFPUVYzalFPU0QrZk84VVlWSGtBOXA5MVo3ZDVwTkl3L0FuUi8vRVpBRmxia0s4SStXNzNEUT09Cg==",
+      "url": "https://github.com/prayag17/Blink/releases/download/v1.0.0-beta01/Blink_universal.app.tar.gz"
+    }
+  }
 }
