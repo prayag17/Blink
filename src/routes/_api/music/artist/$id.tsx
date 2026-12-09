@@ -445,7 +445,7 @@ function ArtistTitlePage() {
 									duration: 0.2,
 									ease: "anticipate",
 								}}
-								className="grid"
+								className="artist-card-grid"
 							>
 								{artistAppearances.isSuccess &&
 									artistAppearances.data?.Items?.map((tabitem) => {

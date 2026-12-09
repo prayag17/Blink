@@ -17,7 +17,7 @@ import {
 import { Separator } from "@/components/ui/separator";
 import { Spinner } from "@/components/ui/spinner";
 import { useQuery } from "@tanstack/react-query";
-import { useNavigate } from "@tanstack/react-router";
+import { getRouteApi, useNavigate } from "@tanstack/react-router";
 import { motion } from "motion/react";
 import React from "react";
 import LikeButton from "@/components/buttons/likeButton";
@@ -40,6 +40,8 @@ import CastAndCrew from "../castAndCrew";
 import ItemDetailLayout, { ExternalLinks } from "../itemDetailLayout";
 import SimilarItems from "../similarItems";
 
+const itemRoute = getRouteApi("/_api/item/$id");
+
 const getEpisodeDateString = (date: Date) =>
 	new Intl.DateTimeFormat(navigator.language ?? "en-US", {
 		dateStyle: "full",
@@ -56,7 +58,12 @@ const SeriesView = ({ item }: { item: BaseItemDto }) => {
 		getSpecialFeaturesQueryOptions(api, user?.Id, id),
 	);
 
-	const [currentSeason, setCurrentSeason] = useDefaultSeason(seasons, id);
+	const { season: requestedSeasonId } = itemRoute.useSearch();
+	const [currentSeason, setCurrentSeason] = useDefaultSeason(
+		seasons,
+		id,
+		requestedSeasonId,
+	);
 	const currentSeasonId = seasons.data?.Items?.[currentSeason]?.Id;
 
 	const currentSeasonItem = useQuery({
@@ -141,7 +148,7 @@ const SeriesView = ({ item }: { item: BaseItemDto }) => {
 							<h2 className="text-2xl">
 								{seasons.data?.Items?.[currentSeason]?.Name}
 							</h2>
-							<Badge variant="secondary" className="h-8 min-w-8 text-sm">
+							<Badge variant="secondary" className="h-8 min-w-8 text-sm [&>svg]:size-4!">
 								{episodes.isPending ? (
 									<Spinner />
 								) : (

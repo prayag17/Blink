@@ -2,13 +2,7 @@ import type { BaseItemKind } from "@jellyfin/sdk/lib/generated-client";
 import { useNavigate } from "@tanstack/react-router";
 import React from "react";
 import { useShallow } from "zustand/react/shallow";
-import {
-	Item,
-	ItemContent,
-	ItemDescription,
-	ItemMedia,
-	ItemTitle,
-} from "@/components/ui/item";
+import { CommandItem } from "@/components/ui/command";
 import { getItemLinkOptions } from "@/utils/navigation/itemLink";
 import useSearchStore from "@/utils/store/search";
 import { getTypeIcon } from "../utils/iconsCollection";
@@ -19,43 +13,47 @@ type SearchItemProps = {
 	itemYear?: string;
 	itemType?: BaseItemKind;
 	itemId: string;
+	/** Parent series, so a season result opens its series. */
+	seriesId?: string | null;
 };
 
 const SearchItem = (props: SearchItemProps) => {
-	const { itemName, imageUrl, itemYear, itemType, itemId } = props;
+	const { itemName, imageUrl, itemYear, itemType, itemId, seriesId } = props;
 	const toggleSearchDialog = useSearchStore(
 		useShallow((s) => s.toggleSearchDialog),
 	);
 	const navigate = useNavigate();
-	const handleOnClick = () => {
+	const handleSelect = () => {
 		toggleSearchDialog();
-		navigate(getItemLinkOptions(itemId, itemType));
+		navigate(getItemLinkOptions(itemId, itemType, seriesId));
 	};
 
 	return (
-		<Item asChild size="sm" className="p-2 text-left hover:bg-muted">
-			<button type="button" onClick={handleOnClick}>
-				<ItemMedia className="h-[75px] w-[50px] shrink-0 overflow-hidden rounded-sm bg-muted">
-					{imageUrl ? (
-						<img src={imageUrl} alt={itemName} className="size-full object-cover" />
-					) : (
-						<span className="material-symbols-rounded text-[2rem] text-muted-foreground">
-							{getTypeIcon(itemType ?? "unknown")}
-						</span>
-					)}
-				</ItemMedia>
-				<ItemContent className="min-w-0">
-					<ItemTitle className="block w-full truncate text-base">
-						{itemName}
-					</ItemTitle>
-					<ItemDescription className="flex items-center gap-2 text-xs">
-						{itemYear && <span>{itemYear}</span>}
-						{itemYear && itemType && <span aria-hidden>•</span>}
-						{itemType && <span>{itemType}</span>}
-					</ItemDescription>
-				</ItemContent>
-			</button>
-		</Item>
+		<CommandItem
+			// Ids keep cmdk's keyboard selection stable; filtering is server-side.
+			value={itemId}
+			keywords={[itemName]}
+			onSelect={handleSelect}
+			className="rounded-xl p-2"
+		>
+			<div className="flex h-[60px] w-10 shrink-0 items-center justify-center overflow-hidden rounded-md bg-muted">
+				{imageUrl ? (
+					<img src={imageUrl} alt="" className="size-full object-cover" />
+				) : (
+					<span className="material-symbols-rounded text-2xl text-muted-foreground">
+						{getTypeIcon(itemType ?? "unknown")}
+					</span>
+				)}
+			</div>
+			<div className="flex min-w-0 flex-1 flex-col gap-0.5">
+				<span className="truncate text-[0.9375rem] font-medium">{itemName}</span>
+				<span className="flex items-center gap-1.5 text-xs text-muted-foreground">
+					{itemYear && <span>{itemYear}</span>}
+					{itemYear && itemType && <span aria-hidden>•</span>}
+					{itemType && <span>{itemType}</span>}
+				</span>
+			</div>
+		</CommandItem>
 	);
 };
 

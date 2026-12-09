@@ -43,6 +43,7 @@ const PlayerVolume = ({
 			<Tooltip>
 				<TooltipTrigger asChild>
 					<Slider
+						variant="contrast"
 						className="mx-2 w-[10em]"
 						value={[shownVolume]}
 						step={1}

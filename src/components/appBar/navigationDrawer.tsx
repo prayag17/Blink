@@ -43,7 +43,14 @@ export const NavigationDrawer = ({ open, onClose }: NavigationDrawerProps) => {
 			<SheetContent
 				side="left"
 				showCloseButton={false}
-				className="library-drawer"
+				className="library-drawer outline-none"
+				// Focus the panel itself (as MUI's Drawer did) instead of the first
+				// item, so "Close" doesn't open with a focus ring. Tab still moves
+				// into the list and focus stays trapped inside.
+				onOpenAutoFocus={(event) => {
+					event.preventDefault();
+					(event.currentTarget as HTMLElement | null)?.focus();
+				}}
 			>
 				<SheetTitle className="sr-only">Navigation</SheetTitle>
 				<SheetDescription className="sr-only">

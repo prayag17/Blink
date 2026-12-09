@@ -74,7 +74,7 @@ const CardContent = ({
 					e.currentTarget.querySelector(".card-image-container"),
 					item.Id,
 				);
-				navigate(getItemLinkOptions(item.Id, item?.Type));
+				navigate(getItemLinkOptions(item.Id, item?.Type, item?.SeriesId));
 			}
 		},
 		[api, item?.Id, item?.Type, item?.ImageTags?.Primary, navigate],

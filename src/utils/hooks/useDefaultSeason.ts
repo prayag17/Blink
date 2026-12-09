@@ -15,6 +15,8 @@ import { useEffect, useState } from "react";
 function useDefaultSeason(
 	seasons: UseQueryResult<BaseItemDtoQueryResult | null, unknown>,
 	itemId: string | undefined,
+	/** A season the user explicitly asked for (e.g. clicked a season card). */
+	requestedSeasonId?: string,
 ): [number, React.Dispatch<React.SetStateAction<number>>] {
 	const [currentSeason, setCurrentSeason] = useState<number>(() => {
 		const result = sessionStorage.getItem(`season-${itemId}`);
@@ -91,8 +93,17 @@ function useDefaultSeason(
 				defaultSeasonIndex = specialSeasons[0].originalIndex;
 			}
 
+			const requestedIndex = requestedSeasonId
+				? allSeasonsWithIndex.findIndex((s) => s.Id === requestedSeasonId)
+				: -1;
+
+			// An explicitly requested season wins on first load.
+			if (!hasInitialized && requestedIndex >= 0) {
+				setCurrentSeason(requestedIndex);
+				sessionStorage.setItem(`season-${itemId}`, requestedIndex.toString());
+			}
 			// Smart season selection logic
-			if (savedSeason) {
+			else if (savedSeason) {
 				const savedSeasonNumber = Number(savedSeason);
 				const currentSeasonData = allSeasonsWithIndex[savedSeasonNumber];
 
@@ -181,7 +192,13 @@ function useDefaultSeason(
 				setHasInitialized(true);
 			}
 		}
-	}, [seasons.isSuccess, seasons.data?.Items, itemId, hasInitialized]);
+	}, [
+		seasons.isSuccess,
+		seasons.data?.Items,
+		itemId,
+		hasInitialized,
+		requestedSeasonId,
+	]);
 	return [currentSeason, setCurrentSeason];
 }
 

@@ -26,7 +26,7 @@ export default function AppBarBackOnly() {
 				<span className="material-symbols-rounded">arrow_back</span>
 			</Button>
 			{!hideQuickConnect && (
-				<QuickConnectButton className="ml-auto flex-none" variant="secondary" />
+				<QuickConnectButton className="ml-auto flex-none" variant="brand" />
 			)}
 		</header>
 	);

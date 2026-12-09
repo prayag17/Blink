@@ -21,7 +21,7 @@ export default function RouterLoading() {
 				zIndex: 10000,
 			}}
 		>
-			<Spinner className="size-18 text-primary" />
+			<Spinner strokeWidth={1.5} className="size-18 text-primary" />
 		</div>
 	);
 }

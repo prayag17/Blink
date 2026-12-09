@@ -76,23 +76,9 @@
 			border-radius: 100px;
 			overflow: hidden;
 			z-index: 1000;
-			&::after {
-				content: "";
-				position: absolute;
-				inset: 0 -0.35em;
-				pointer-events: none;
-				border-radius: inherit;
-				
-                @include glass-effect;
-
-				opacity: 0;
-				z-index: -1;
-				transition: all $transition-time-fast;
-			}
+			@include glass-bar;
 			&.scrolling {
-				&::after {
-					opacity: 1;
-				}
+				@include glass-bar-active;
 			}
 		}
 		&-options {

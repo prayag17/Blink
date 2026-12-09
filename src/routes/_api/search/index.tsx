@@ -11,16 +11,14 @@ import "./search.scss";
 import { createFileRoute, Outlet, useNavigate } from "@tanstack/react-router";
 import { useShallow } from "zustand/shallow";
 import BackButton from "@/components/buttons/backButton";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
-	DropdownMenu,
-	DropdownMenuCheckboxItem,
-	DropdownMenuContent,
-	DropdownMenuGroup,
-	DropdownMenuLabel,
-	DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+	InputGroup,
+	InputGroupAddon,
+	InputGroupButton,
+	InputGroupInput,
+} from "@/components/ui/input-group";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import {
 	Empty,
 	EmptyDescription,
@@ -83,12 +81,6 @@ function SearchPage() {
 		setBackdrop("");
 	}, []);
 
-	const handleCategoryToggle = (value: string, checked: boolean) => {
-		setSelectedCategories((prev) =>
-			checked ? [...prev, value] : prev.filter((v) => v !== value),
-		);
-	};
-
 	const activeCategories = useMemo(() => {
 		if (selectedCategories.length === 0) return CATEGORIES;
 		return CATEGORIES.filter((cat) => selectedCategories.includes(cat.value));
@@ -100,13 +92,7 @@ function SearchPage() {
 				className={`search-page-bg ${debouncedSearchTerm ? "active" : ""}`}
 			/>
 
-			<SearchAppBar
-				searchTerm={searchTerm}
-				setSearchTerm={setSearchTerm}
-				selectedCategories={selectedCategories}
-				handleCategoryToggle={handleCategoryToggle}
-				handleClearCategories={() => setSelectedCategories([])}
-			/>
+			<SearchAppBar searchTerm={searchTerm} setSearchTerm={setSearchTerm} />
 
 			<div
 				className="search-page-content"
@@ -114,6 +100,21 @@ function SearchPage() {
 					paddingTop: "2.4em",
 				}}
 			>
+				<ToggleGroup
+					type="multiple"
+					variant="chip"
+					spacing={2}
+					value={selectedCategories}
+					onValueChange={setSelectedCategories}
+					aria-label="Filter by type"
+					className="mx-auto mb-6 w-full max-w-200 flex-wrap justify-center"
+				>
+					{CATEGORIES.map((cat) => (
+						<ToggleGroupItem key={cat.value} value={cat.value}>
+							{cat.label}
+						</ToggleGroupItem>
+					))}
+				</ToggleGroup>
 				{debouncedSearchTerm ? (
 					<SearchResultsList
 						categories={activeCategories}
@@ -147,17 +148,11 @@ function SearchPage() {
 interface SearchAppBarProps {
 	searchTerm: string;
 	setSearchTerm: (term: string) => void;
-	selectedCategories: string[];
-	handleCategoryToggle: (value: string, checked: boolean) => void;
-	handleClearCategories: () => void;
 }
 
 function SearchAppBar({
 	searchTerm,
 	setSearchTerm,
-	selectedCategories,
-	handleCategoryToggle,
-	handleClearCategories,
 }: SearchAppBarProps) {
 	const scrollTrigger = useScrollTrigger(20);
 
@@ -203,95 +198,32 @@ function SearchAppBar({
 				className="flex flex-row library-header-center"
 				style={{ gap: "0.6em" }}
 			>
-				<div className="search-input-container">
-					<span className="material-symbols-rounded search-icon">search</span>
-					<div className="search-input flex items-center">
-						<input
-							className="search-input-field w-full bg-transparent outline-none"
-							placeholder="Search library..."
-							aria-label="Search library"
-							// biome-ignore lint/a11y/noAutofocus: the page exists to search
-							autoFocus
-							value={searchTerm}
-							onChange={(e) => setSearchTerm(e.target.value)}
-						/>
-						{searchTerm && (
-							<Button
-								variant="ghost"
-								size="icon-round-sm"
+				<InputGroup className="h-12 w-[min(40rem,50vw)] rounded-full px-1.5">
+					<InputGroupAddon>
+						<span className="material-symbols-rounded text-[1.35rem]">search</span>
+					</InputGroupAddon>
+					<InputGroupInput
+						className="text-base"
+						placeholder="Search library..."
+						aria-label="Search library"
+						// biome-ignore lint/a11y/noAutofocus: the page exists to search
+						autoFocus
+						value={searchTerm}
+						onChange={(e) => setSearchTerm(e.target.value)}
+					/>
+					{searchTerm && (
+						<InputGroupAddon align="inline-end">
+							<InputGroupButton
+								size="icon-sm"
+								className="rounded-full"
 								onClick={() => setSearchTerm("")}
 								aria-label="Clear search"
-								className="text-white"
 							>
-								<span className="material-symbols-rounded text-[1.2rem]">
-									close
-								</span>
-							</Button>
-						)}
-					</div>
-
-					<div className="search-category-select flex items-center">
-						<DropdownMenu modal={false}>
-							<DropdownMenuTrigger asChild>
-								<Button
-									variant="ghost"
-									className="search-category-trigger min-w-0 flex-1 justify-between"
-								>
-									{selectedCategories.length === 0 ? (
-										<span className="text-sm text-muted-foreground opacity-70">
-											Types
-										</span>
-									) : (
-										<span className="flex max-w-full flex-nowrap gap-1 overflow-hidden mask-r-from-85%">
-											{selectedCategories.map((value) => (
-												<Badge key={value} variant="secondary" className="h-6">
-													{CATEGORIES.find((c) => c.value === value)?.label ??
-														value}
-												</Badge>
-											))}
-										</span>
-									)}
-									<span
-										className="material-symbols-rounded"
-										data-icon="inline-end"
-									>
-										expand_more
-									</span>
-								</Button>
-							</DropdownMenuTrigger>
-							<DropdownMenuContent
-								align="end"
-								className="glass-menu-paper w-auto min-w-44"
-							>
-								<DropdownMenuGroup>
-									<DropdownMenuLabel>Filter by Type</DropdownMenuLabel>
-									{CATEGORIES.map((cat) => (
-										<DropdownMenuCheckboxItem
-											key={cat.value}
-											checked={selectedCategories.includes(cat.value)}
-											onCheckedChange={(checked) =>
-												handleCategoryToggle(cat.value, checked)
-											}
-											onSelect={(e) => e.preventDefault()}
-										>
-											{cat.label}
-										</DropdownMenuCheckboxItem>
-									))}
-								</DropdownMenuGroup>
-							</DropdownMenuContent>
-						</DropdownMenu>
-						{selectedCategories.length > 0 && (
-							<Button
-								variant="ghost"
-								size="icon-round-sm"
-								onClick={handleClearCategories}
-								aria-label="Clear type filter"
-							>
-								<span className="material-symbols-rounded text-base">close</span>
-							</Button>
-						)}
-					</div>
-				</div>
+								<span className="material-symbols-rounded text-[1.2rem]">close</span>
+							</InputGroupButton>
+						</InputGroupAddon>
+					)}
+				</InputGroup>
 			</div>
 			<div className="flex flex-row" style={{ gap: "0.6em" }}>
 				<Button

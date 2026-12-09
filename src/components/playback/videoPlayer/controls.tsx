@@ -258,7 +258,8 @@ const VideoPlayerControls = ({
 										}}
 									>
 										<Slider
-											className="video-player-volume-slider w-[100px]"
+											variant="contrast"
+											className="w-[100px]"
 											value={[isPlayerMuted ? 0 : volume]}
 											max={1}
 											step={0.01}

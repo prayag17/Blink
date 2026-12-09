@@ -307,7 +307,7 @@ export const LibraryHeader = () => {
 						<SelectTrigger aria-label="View">
 							<SelectValue />
 						</SelectTrigger>
-						<SelectContent position="popper" className="glass-menu-paper">
+						<SelectContent position="popper">
 							<SelectGroup>
 								<SelectLabel>View</SelectLabel>
 								{compatibleViews.map((v) => (
@@ -341,7 +341,7 @@ export const LibraryHeader = () => {
 						<SelectTrigger aria-label="Sort by">
 							<SelectValue />
 						</SelectTrigger>
-						<SelectContent position="popper" className="glass-menu-paper">
+						<SelectContent position="popper">
 							<SelectGroup>
 								<SelectLabel>Sort By</SelectLabel>
 								{SORT_BY_OPTIONS.map((option) => {

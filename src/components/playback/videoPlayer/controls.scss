@@ -62,27 +62,7 @@
                 align-items: center;
             }
         }
-        // Seek bar: thumb appears on hover and grows while dragging
         .video-player-seek-slider {
-            [data-slot="slider-track"] {
-                height: 4px;
-                background: rgb(255 255 255 / 0.28);
-            }
-            [data-slot="slider-thumb"] {
-                width: 14px;
-                height: 14px;
-                opacity: 0;
-                transition: 0.1s ease-in-out;
-                &:active,
-                &:focus-visible {
-                    width: 20px;
-                    height: 20px;
-                    opacity: 1;
-                }
-            }
-            &:hover [data-slot="slider-thumb"] {
-                opacity: 1;
-            }
             // Chapter marks
             &-mark {
                 position: absolute;
@@ -93,9 +73,6 @@
                 background: rgb(0 0 0 / 0.6);
                 pointer-events: none;
             }
-        }
-        .video-player-volume-slider [data-slot="slider-range"] {
-            background: white;
         }
     }
 }

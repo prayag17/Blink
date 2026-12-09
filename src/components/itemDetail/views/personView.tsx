@@ -106,7 +106,7 @@ const PersonView = ({ item }: { item: BaseItemDto }) => {
 							<motion.div
 								role="tabpanel"
 								style={{ marginTop: "1em" }}
-								className={`item-detail-person-cards ${isWide ? "col-4" : "col-7"}`}
+								className={`item-detail-person-cards ${isWide ? "cards-cols-4" : "cards-cols-7"}`}
 								key={tab.key}
 								initial={{
 									opacity: 0,

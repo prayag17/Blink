@@ -1,17 +1,13 @@
-import { useNProgress } from "@tanem/react-nprogress";
 import React from "react";
 import { Spinner } from "@/components/ui/spinner";
 
+/** Centered spinner shown while a route's data loads (route pendingComponent). */
 const CircularPageLoadingAnimation = () => {
-	const { progress } = useNProgress({
-		isAnimating: true,
-	});
-
 	return (
 		<div className="pointer-events-none absolute top-1/2 left-1/2 z-10001 -translate-1/2">
 			<Spinner
-				className="size-10 text-primary duration-300"
-				style={{ scale: progress }}
+				strokeWidth={1.5}
+				className="size-18 text-primary"
 			/>
 		</div>
 	);

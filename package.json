@@ -51,6 +51,7 @@
 		"blurhash": "^2.0.5",
 		"blurhash-wasm": "^0.2.0",
 		"class-variance-authority": "^0.7.1",
+		"cmdk": "^1.1.1",
 		"cn": "^0.5.2",
 		"immer": "^11.1.21",
 		"jassub": "^2.5.22",

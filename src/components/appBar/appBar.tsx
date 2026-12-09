@@ -80,7 +80,7 @@ export const AppBar = () => {
 						trigger && "elevated",
 					)}
 				>
-					<div className="flex flex-row" style={{ gap: "0.6em" }}>
+					<div className="appBar-group flex flex-row gap-[0.6em]">
 						<Button variant="ghost" size="icon-round" onClick={handleDrawerOpen} aria-label="Open navigation">
 							<span className="material-symbols-rounded">menu</span>
 						</Button>
@@ -97,7 +97,7 @@ export const AppBar = () => {
 						</Button>
 					</div>
 
-					<div className="flex flex-row" style={{ gap: "0.6em" }}>
+					<div className="appBar-group flex flex-row gap-[0.6em]">
 						<Button variant="ghost" size="icon-round" onClick={toggleSearchDialog} aria-label="Search">
 							<span className="material-symbols-rounded">search</span>
 						</Button>

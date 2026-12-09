@@ -67,7 +67,7 @@ function PlaylistTitlePage() {
 	});
 
 	const musicTracks = useQuery({
-		queryKey: ["item", "musicTracks"],
+		queryKey: ["item", id, "musicTracks"],
 		queryFn: async () => {
 			if (!api) return null;
 			if (!item.data?.Id) return null;
@@ -81,11 +81,13 @@ function PlaylistTitlePage() {
 		networkMode: "always",
 	});
 
-	const [setAppBackdrop] = useBackdropStore((state) => [state.setBackdrop]);
+	// Select the function itself: an array selector returns a new reference on
+	// every render, which this (non-shallow) store treats as a change and loops.
+	const setAppBackdrop = useBackdropStore((state) => state.setBackdrop);
 
 	useEffect(() => {
 		if (item.isSuccess) {
-			setAppBackdrop("", "");
+			setAppBackdrop("");
 		}
 	}, []);
 

@@ -41,9 +41,15 @@ const PlayerControls = ({
 					aria-label={playing ? "Pause" : "Play"}
 				>
 					<span
+						// Fixed sizes: `em` would compound with the round button's own
+						// font size and overflow it.
 						className={cn(
-							"material-symbols-rounded",
-							size === "large" ? "text-[2.4em]" : "text-[2em]",
+							"material-symbols-rounded fill",
+							size === "large"
+								? "text-[2.25rem]"
+								: size === "medium"
+									? "text-[2rem]"
+									: "text-[1.75rem]",
 						)}
 					>
 						{playing ? "pause" : "play_arrow"}

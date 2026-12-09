@@ -885,7 +885,7 @@ const SubtitleManager = ({ item }: { item: BaseItemDto }) => {
 			<Dialog open={open} onOpenChange={setOpen}>
 				<DialogContent
 					showCloseButton={false}
-					className="glass-dialog-paper flex max-h-[90vh] flex-col sm:max-w-xl"
+					className="flex max-h-[90vh] flex-col sm:max-w-xl"
 				>
 					<DialogHeader>
 						<DialogTitle>Subtitles</DialogTitle>

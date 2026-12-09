@@ -207,7 +207,7 @@ export const FiltersDialog: React.FC<FiltersDialogProps> = React.memo(
 			<Dialog open={open} onOpenChange={(next) => !next && onClose()}>
 				<DialogContent
 					showCloseButton={false}
-					className="glass-dialog-paper flex max-h-[90vh] flex-col sm:max-w-xl"
+					className="flex max-h-[90vh] flex-col sm:max-w-xl"
 				>
 					<DialogHeader>
 						<DialogTitle>Filters</DialogTitle>

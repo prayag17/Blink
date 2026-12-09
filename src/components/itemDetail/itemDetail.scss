@@ -185,10 +185,10 @@
 			&-cards {
 				display: grid;
 				align-items: start;
-				&.col-7 {
+				&.cards-cols-7 {
 					grid-template-columns: repeat(7, minmax(0, 1fr));
 				}
-				&.col-4 {
+				&.cards-cols-4 {
 					grid-template-columns: repeat(4, minmax(0, 1fr));
 				}
 			}

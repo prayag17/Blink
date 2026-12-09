@@ -49,7 +49,7 @@ const CarouselSlide = ({ item }: { item: BaseItemDto }) => {
 
 	const handleMoreInfo = () => {
 		if (item.Id) {
-			navigate(getItemLinkOptions(item.Id, item.Type));
+			navigate(getItemLinkOptions(item.Id, item.Type, item.SeriesId));
 		}
 	};
 

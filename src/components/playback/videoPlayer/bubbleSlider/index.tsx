@@ -254,6 +254,7 @@ const BubbleSlider = () => {
 				onMouseMove={handleSliderHover}
 			>
 				<Slider
+					thumb="hover"
 					value={[(isUserSeeking ? seekValue : currentTime) ?? 0]}
 					max={max}
 					step={1}

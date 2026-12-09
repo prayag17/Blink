@@ -12,21 +12,9 @@
     padding: 0.25em;
     transition: all 0.2s ease-in-out;
     
-    &::after {
-        content: "";
-        position: absolute;
-        inset: -0.35em;
-        pointer-events: none;
-        border-radius: inherit;
-        @include glass-effect;
-        opacity: 0;
-        z-index: -1;
-        transition: all 150ms;
-    }
+    @include glass-bar;
     &.scrolling {
-        &::after {
-            opacity: 1;
-        }
+        @include glass-bar-active;
     }
 }
 

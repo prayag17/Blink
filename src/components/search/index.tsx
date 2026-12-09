@@ -5,7 +5,6 @@ import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { register } from "@tauri-apps/plugin-global-shortcut";
 import React, {
-	type ChangeEvent,
 	useCallback,
 	useEffect,
 	useMemo,
@@ -15,24 +14,20 @@ import React, {
 import { useShallow } from "zustand/shallow";
 import { Button } from "@/components/ui/button";
 import {
-	Dialog,
-	DialogContent,
-	DialogDescription,
-	DialogTitle,
-} from "@/components/ui/dialog";
+	Command,
+	CommandDialog,
+	CommandGroup,
+	CommandInput,
+	CommandList,
+} from "@/components/ui/command";
 import {
 	Empty,
 	EmptyHeader,
 	EmptyMedia,
 	EmptyTitle,
 } from "@/components/ui/empty";
-import {
-	InputGroup,
-	InputGroupAddon,
-	InputGroupButton,
-	InputGroupInput,
-} from "@/components/ui/input-group";
-import { Separator } from "@/components/ui/separator";
+import { InputGroupButton } from "@/components/ui/input-group";
+import { Spinner } from "@/components/ui/spinner";
 import { cn } from "@/lib/utils";
 import useDebounce from "@/utils/hooks/useDebounce";
 import getImageUrlsApi from "@/utils/methods/getImageUrlsApi";
@@ -71,17 +66,6 @@ const Search = () => {
 	const debouncedSearchTerm = useDebounce(searchTerm, 300);
 	const inputRef = useRef<HTMLInputElement>(null);
 
-	useEffect(() => {
-		if (isOpen) {
-			setTimeout(() => {
-				inputRef.current?.focus();
-			}, 100);
-		}
-	}, [isOpen]);
-
-	const handleSearchChange = (e: ChangeEvent<HTMLInputElement>) => {
-		setSearchTerm(e.target.value);
-	};
 
 	const searchResults = useQuery({
 		queryKey: ["search", debouncedSearchTerm],
@@ -126,6 +110,7 @@ const Search = () => {
 	const navigate = useNavigate();
 	const handleClearSearch = useCallback(() => {
 		setSearchTerm("");
+		inputRef.current?.focus();
 	}, []);
 	const handleAdvancedSearch = useCallback(() => {
 		navigate({ to: "/search", search: { query: debouncedSearchTerm } });
@@ -143,163 +128,128 @@ const Search = () => {
 		registerglobalShortcut();
 	}, []);
 
-	const hasContent =
-		showSuggestions ||
-		(debouncedSearchTerm && searchResults.data?.SearchHints?.length !== 0);
+	const hasResults =
+		debouncedSearchTerm.length > 0 &&
+		(searchResults.data?.SearchHints?.length ?? 0) > 0;
+	const noResults =
+		debouncedSearchTerm.length > 0 &&
+		searchResults.isSuccess &&
+		searchResults.data?.SearchHints?.length === 0;
 
 	return (
-		<Dialog open={isOpen} onOpenChange={(open) => !open && handleClose()}>
-			<DialogContent
-				showCloseButton={false}
-				onOpenAutoFocus={(e) => {
-					e.preventDefault();
-					inputRef.current?.focus();
-				}}
-				className="glass-panel gap-0 overflow-hidden rounded-2xl p-0 will-change-[opacity,transform,backdrop-filter] sm:max-w-xl"
-			>
-				<DialogTitle className="sr-only">Search</DialogTitle>
-				<DialogDescription className="sr-only">
-					Search movies, shows, music and people on your server.
-				</DialogDescription>
-				<div className="relative">
-					<InputGroup className="h-auto border-0 bg-transparent px-4 py-3 shadow-none has-[[data-slot=input-group-control]:focus-visible]:ring-0 dark:bg-transparent">
-						<InputGroupAddon>
-							<span className="material-symbols-rounded text-[1.75rem] text-muted-foreground opacity-70">
-								search
-							</span>
-						</InputGroupAddon>
-						<InputGroupInput
-							ref={inputRef}
-							placeholder="Search movies, shows, and more..."
-							onChange={handleSearchChange}
-							value={searchTerm}
-							aria-label="Search"
-							className="text-xl placeholder:text-muted-foreground/60"
-						/>
-						{searchTerm && (
-							<InputGroupAddon align="inline-end">
-								<InputGroupButton
-									size="icon-sm"
-									className="rounded-full bg-white/5 text-muted-foreground hover:bg-white/15"
-									onClick={handleClearSearch}
-									aria-label="Clear search"
-								>
-									<span className="material-symbols-rounded text-xl">close</span>
-								</InputGroupButton>
-							</InputGroupAddon>
-						)}
-					</InputGroup>
-					{searchResults.isLoading && (
-						<div
-							aria-hidden
-							className="search-dialog-progress absolute inset-x-0 bottom-0 h-0.5 overflow-hidden"
-						>
-							<div className="search-dialog-progress-bar h-full w-1/3" />
-						</div>
-					)}
-					<Separator className="mx-4 w-auto! opacity-10" />
-				</div>
-
-				<div
-					className={cn(
-						"search-dialog-results flex max-h-[55vh] flex-col gap-2 overflow-y-auto p-2",
-						!hasContent && "min-h-38",
-					)}
+		<CommandDialog
+			open={isOpen}
+			onOpenChange={(open) => !open && handleClose()}
+			title="Search"
+			description="Search movies, shows, music and people on your server."
+		>
+			{/* Results come from the server, so cmdk must not filter them again. */}
+			<Command shouldFilter={false} loop>
+				<CommandInput
+					ref={inputRef}
+					autoFocus
+					placeholder="Search movies, shows, and more..."
+					value={searchTerm}
+					onValueChange={setSearchTerm}
+					aria-label="Search"
 				>
-					{debouncedSearchTerm.length > 0 &&
-						searchResults.data?.SearchHints &&
-						searchResults.data.SearchHints.length > 0 && (
-							<section>
-								<h3 className="block px-4 py-3 text-xs font-semibold tracking-wider text-muted-foreground uppercase">
-									Results
-								</h3>
-								<div className="flex flex-col gap-1 px-2">
-									{searchResults.data.SearchHints.map((item) => (
-										<SearchItem
-											key={item.Id}
-											itemName={item.Name || "Untitled"}
-											imageUrl={
-												api &&
-												item.PrimaryImageTag &&
-												getImageUrlsApi(api).getItemImageUrl(item, "Primary", {
-													maxWidth: 90,
-													maxHeight: 140,
-													tag: item.PrimaryImageTag,
-												})
-											}
-											itemYear={
-												item.Type === "Series"
-													? `${item.ProductionYear?.toString()} - ${new Date(item.EndDate ?? "").getFullYear().toString()}`
-													: item.ProductionYear?.toString()
-											}
-											itemType={item.Type}
-											itemId={item.Id ?? ""}
-										/>
-									))}
-								</div>
-							</section>
-						)}
+					{searchResults.isFetching && debouncedSearchTerm ? (
+						<Spinner className="size-5 text-muted-foreground" />
+					) : (
+						searchTerm && (
+							<InputGroupButton
+								size="icon-sm"
+								className="rounded-full text-muted-foreground"
+								onClick={handleClearSearch}
+								aria-label="Clear search"
+							>
+								<span className="material-symbols-rounded text-xl">close</span>
+							</InputGroupButton>
+						)
+					)}
+				</CommandInput>
 
-					{showSuggestions && (
-						<section>
-							<h3 className="block px-4 py-3 text-xs font-semibold tracking-wider text-muted-foreground uppercase">
-								Suggestions
-							</h3>
-							<div className="flex flex-col gap-1 px-2">
-								{suggestions.data?.Items?.map((item) => (
-									<SearchItem
-										key={item.Id}
-										itemName={item.Name || "Untitled"}
-										imageUrl={
-											api &&
-											item.ImageTags?.Primary &&
-											getImageUrlsApi(api).getItemImageUrl(item, "Primary", {
-												maxWidth: 90,
-												maxHeight: 140,
-											})
-										}
-										itemYear={
-											item.Type === "Series"
+				<CommandList className={cn(!hasResults && !showSuggestions && "min-h-38")}>
+					{hasResults && (
+						<CommandGroup heading="Results">
+							{searchResults.data?.SearchHints?.map((item) => (
+								<SearchItem
+									key={item.Id}
+									itemName={item.Name || "Untitled"}
+									imageUrl={
+										api &&
+										item.PrimaryImageTag &&
+										getImageUrlsApi(api).getItemImageUrl(item, "Primary", {
+											maxWidth: 90,
+											maxHeight: 140,
+											tag: item.PrimaryImageTag,
+										})
+									}
+									itemYear={
+										item.Type === "Series"
 												? `${item.ProductionYear?.toString()} - ${new Date(item.EndDate ?? "").getFullYear().toString()}`
 												: item.ProductionYear?.toString()
-										}
-										itemType={item.Type}
-										itemId={item.Id ?? ""}
-									/>
-								))}
-							</div>
-						</section>
+									}
+									itemType={item.Type}
+									itemId={item.Id ?? ""}
+								/>
+							))}
+						</CommandGroup>
 					)}
 
-					{searchResults.isSuccess &&
-						searchResults.data?.SearchHints?.length === 0 && (
-							<Empty className="min-h-50">
-								<EmptyHeader>
-									<EmptyMedia variant="icon">
-										<span className="material-symbols-rounded">search_off</span>
-									</EmptyMedia>
-									<EmptyTitle>
-										No results found for "{debouncedSearchTerm}"
-									</EmptyTitle>
-								</EmptyHeader>
-							</Empty>
-						)}
-				</div>
+					{showSuggestions && (
+						<CommandGroup heading="Suggestions">
+							{suggestions.data?.Items?.map((item) => (
+								<SearchItem
+									key={item.Id}
+									itemName={item.Name || "Untitled"}
+									imageUrl={
+										api &&
+										item.ImageTags?.Primary &&
+										getImageUrlsApi(api).getItemImageUrl(item, "Primary", {
+											maxWidth: 90,
+											maxHeight: 140,
+										})
+									}
+									itemYear={
+										item.Type === "Series"
+												? `${item.ProductionYear?.toString()} - ${new Date(item.EndDate ?? "").getFullYear().toString()}`
+												: item.ProductionYear?.toString()
+									}
+									itemType={item.Type}
+									seriesId={item.SeriesId}
+									itemId={item.Id ?? ""}
+								/>
+							))}
+						</CommandGroup>
+					)}
 
-				<div className="mt-2 flex flex-row justify-end bg-linear-to-t from-black/20 to-transparent p-3">
-					<Button
-						variant="ghost"
-						onClick={handleAdvancedSearch}
-						className="rounded-lg px-4 text-muted-foreground hover:text-primary"
-					>
-						Advanced Search
-						<span className="material-symbols-rounded text-xl" data-icon="inline-end">
-							arrow_forward
-						</span>
-					</Button>
-				</div>
-			</DialogContent>
-		</Dialog>
+					{noResults && (
+						<Empty className="min-h-50 border-0">
+							<EmptyHeader>
+								<EmptyMedia variant="icon">
+									<span className="material-symbols-rounded">search_off</span>
+								</EmptyMedia>
+								<EmptyTitle>No results found for "{debouncedSearchTerm}"</EmptyTitle>
+							</EmptyHeader>
+						</Empty>
+					)}
+				</CommandList>
+			</Command>
+
+			<div className="flex flex-row justify-end border-t border-white/8 p-2">
+				<Button
+					variant="ghost"
+					onClick={handleAdvancedSearch}
+					className="text-muted-foreground hover:text-primary"
+				>
+					Advanced Search
+					<span className="material-symbols-rounded text-xl" data-icon="inline-end">
+						arrow_forward
+					</span>
+				</Button>
+			</div>
+		</CommandDialog>
 	);
 };
 

@@ -199,7 +199,7 @@ const PlayButton = ({
 		},
 	});
 	const handleClick = (
-		e: MouseEvent<HTMLAnchorElement | MouseEvent>,
+		e: MouseEvent<HTMLElement>,
 		currentEpisodeId?: string | undefined,
 	) => {
 		e.stopPropagation();
@@ -271,7 +271,17 @@ const PlayButton = ({
 						currentEpisode.data.Items.length === 0)
 				}
 			>
-				<span className="material-symbols-rounded fill text-[2.625rem]">
+				<span
+					className={cn(
+						"material-symbols-rounded fill",
+						// Glyph sized to its round button (40 / 48 / 56px).
+						size === "small"
+							? "text-[1.75rem]"
+							: size === "medium"
+								? "text-[2rem]"
+								: "text-[2.25rem]",
+					)}
+				>
 					play_arrow
 				</span>
 			</Button>

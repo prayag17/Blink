@@ -143,11 +143,6 @@
             flex: 1;
             max-width: 14rem;
             opacity: 0.85;
-
-            // Secondary control: neutral instead of the accent colour
-            [data-slot="slider-range"] {
-                background: rgb(255 255 255 / 0.85);
-            }
         }
     }
 
