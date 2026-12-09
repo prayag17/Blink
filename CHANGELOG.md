@@ -9,7 +9,7 @@
     - feat: option to use series backdrop instead of season backdrop
     - feat: better image component
     - feat: Windows ARM64 build support
-    - feat: improved updater dialog with download progress
+    - feat: redesigned update notification with download progress
     - fix: updater never detecting new releases
     - fix: subtitles not rendering in fullscreen
     - fix: player throwing an error when the settings panel is opened
