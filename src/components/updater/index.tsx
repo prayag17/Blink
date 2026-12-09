@@ -1,19 +1,20 @@
-import { LoadingButton } from "@mui/lab";
-import {
-	Box,
-	Button,
-	CircularProgress,
-	Dialog,
-	DialogActions,
-	DialogContent,
-	Stack,
-	Typography,
-} from "@mui/material";
 import { relaunch } from "@tauri-apps/plugin-process";
 import { open } from "@tauri-apps/plugin-shell";
 import { check, type Update } from "@tauri-apps/plugin-updater";
-import { useSnackbar } from "notistack";
+import { toast } from "sonner";
 import React, { useCallback, useLayoutEffect, useState } from "react";
+import { Button } from "@/components/ui/button";
+import {
+	Dialog,
+	DialogContent,
+	DialogDescription,
+	DialogFooter,
+	DialogTitle,
+} from "@/components/ui/dialog";
+import { Spinner } from "@/components/ui/spinner";
+
+const brandGradient =
+	"linear-gradient(135deg, var(--primary) 0%, var(--clr-secondary-default) 100%)";
 
 export default function Updater() {
 	const [updateDialog, setUpdateDialog] = useState(false);
@@ -25,7 +26,6 @@ export default function Updater() {
 			try {
 				const update = await check();
 				if (update) {
-					// console.log(update);
 					setUpdateInfo(update);
 					setUpdateDialog(true);
 
@@ -37,7 +37,6 @@ export default function Updater() {
 		}
 		checkForUpdates();
 	}, []);
-	const { enqueueSnackbar } = useSnackbar();
 	const [downloadProgress, setDownloadProgress] = useState(0);
 	const [downloadSize, setDownloadSize] = useState(0);
 	const handleUpdate = useCallback(async () => {
@@ -56,293 +55,129 @@ export default function Updater() {
 						break;
 				}
 			});
-			enqueueSnackbar(
-				"Update has been installed! You need to relaunch Blink.",
-				{
-					variant: "success",
-				},
-			);
+			toast.success("Update has been installed! You need to relaunch Blink.");
 			await relaunch();
 		} catch (error) {
 			console.error(error);
-			enqueueSnackbar(`Failed to update Blink. ${error}`, { variant: "error" });
+			toast.error(`Failed to update Blink. ${error}`);
 		}
 		setUpdateDialogButton(false);
-	}, [enqueueSnackbar, updateInfo, downloadSize]);
+	}, [updateInfo, downloadSize]);
 
 	if (!updateInfo) return null;
 
-	return (
-		<Dialog
-			open={updateDialog}
-			maxWidth="xs"
-			fullWidth
-			slotProps={{
-				paper: {
-					className: "glass",
-					style: {
-						borderRadius: "24px",
-						overflow: "hidden",
-					},
-				},
-				backdrop: {
-					style: {
-						backdropFilter: "blur(5px)",
-						backgroundColor: "rgba(0, 0, 0, 0.5)",
-					},
-				},
-			}}
-		>
-			<Box
-				sx={{
-					position: "absolute",
-					top: 0,
-					left: 0,
-					right: 0,
-					height: "140px",
-					opacity: 0.5,
-					background: (theme) =>
-						`linear-gradient(135deg, ${theme.palette.primary.main} 0%, ${theme.palette.secondary.main} 100%)`,
-					zIndex: 0,
-					filter: "blur(40px)",
-					transform: "translateY(-50%) scale(1.5)",
-				}}
-			/>
+	const percent =
+		downloadSize > 0
+			? Math.min(100, Math.round((downloadProgress / downloadSize) * 100))
+			: null;
 
+	return (
+		<Dialog open={updateDialog}>
 			<DialogContent
-				sx={{ position: "relative", zIndex: 1, pt: 5, pb: 3, px: 3 }}
+				showCloseButton={false}
+				// Only the buttons close this dialog
+				onEscapeKeyDown={(e) => e.preventDefault()}
+				onInteractOutside={(e) => e.preventDefault()}
+				className="glass gap-0 overflow-hidden rounded-3xl p-0 sm:max-w-sm"
 			>
-				<Stack
-					spacing={3}
-					sx={{
-						alignItems: "center",
-					}}
-				>
-					<Box
-						sx={{
-							width: 72,
-							height: 72,
-							borderRadius: "50%",
-							display: "flex",
-							alignItems: "center",
-							justifyContent: "center",
-							background: (theme) =>
-								`linear-gradient(135deg, ${theme.palette.primary.main} 0%, ${theme.palette.secondary.main} 100%)`,
-							boxShadow: (theme) =>
-								`0 10px 25px -5px ${theme.palette.primary.main}80`,
-							mb: 1,
-						}}
+				<div
+					aria-hidden
+					className="absolute inset-x-0 top-0 z-0 h-35 -translate-y-1/2 scale-150 opacity-50 blur-[40px]"
+					style={{ background: brandGradient }}
+				/>
+
+				<div className="relative z-1 flex flex-col items-center gap-6 px-6 pt-10 pb-6">
+					<div
+						className="mb-2 flex size-18 items-center justify-center rounded-full shadow-[0_10px_25px_-5px_color-mix(in_srgb,var(--primary)_50%,transparent)]"
+						style={{ background: brandGradient }}
 					>
-						<span
-							className="material-symbols-rounded"
-							style={{ fontSize: "36px", color: "white" }}
-						>
+						<span className="material-symbols-rounded text-4xl text-white">
 							rocket_launch
 						</span>
-					</Box>
+					</div>
 
-					<Stack
-						spacing={1}
-						sx={{
-							textAlign: "center",
-						}}
-					>
-						<Typography
-							variant="h5"
-							sx={{
-								fontWeight: "900",
-
-								background: (theme) =>
-									`linear-gradient(135deg, ${theme.palette.primary.light} 0%, ${theme.palette.secondary.light} 100%)`,
-
-								backgroundClip: "text",
-								WebkitBackgroundClip: "text",
-								color: "transparent",
+					<div className="flex flex-col gap-2 text-center">
+						<DialogTitle
+							className="bg-clip-text text-2xl font-black text-transparent"
+							style={{
+								backgroundImage:
+									"linear-gradient(135deg, color-mix(in srgb, var(--primary) 70%, white) 0%, color-mix(in srgb, var(--clr-secondary-default) 70%, white) 100%)",
 							}}
 						>
 							Update Available
-						</Typography>
-						<Typography
-							variant="body2"
-							sx={{
-								color: "text.secondary",
-								maxWidth: "25ch",
-							}}
-						>
+						</DialogTitle>
+						<DialogDescription className="max-w-[25ch]">
 							A new version of Blink is ready for you.
-						</Typography>
-					</Stack>
+						</DialogDescription>
+					</div>
 
-					<Stack
-						direction="row"
-						sx={{
-							alignItems: "center",
-							justifyContent: "space-between",
-							width: "100%",
-							bgcolor: "rgba(255,255,255,0.03)",
-							borderRadius: 4,
-							p: 2.5,
-							border: "1px solid rgba(255,255,255,0.05)",
-						}}
-					>
-						<Stack>
-							<Typography
-								variant="caption"
-								sx={{
-									color: "text.secondary",
-									mb: 0.5,
-								}}
-							>
-								Current
-							</Typography>
-							<Typography
-								variant="subtitle1"
-								sx={{
-									fontWeight: "bold",
-								}}
-							>
+					<div className="flex w-full items-center justify-between rounded-2xl border border-white/5 bg-white/[0.03] p-5">
+						<div className="flex flex-col">
+							<span className="mb-1 text-xs text-muted-foreground">Current</span>
+							<span className="text-base font-bold">
 								v{updateInfo.currentVersion}
-							</Typography>
-						</Stack>
+							</span>
+						</div>
 
-						<Box
-							sx={{
-								display: "flex",
-								alignItems: "center",
-								justifyContent: "center",
-								width: 32,
-								height: 32,
-								borderRadius: "50%",
-								bgcolor: "rgba(255,255,255,0.05)",
-							}}
-						>
-							<span
-								className="material-symbols-rounded"
-								style={{
-									fontSize: "16px",
-									color: "rgba(255,255,255,0.5)",
-								}}
-							>
+						<div className="flex size-8 items-center justify-center rounded-full bg-white/5">
+							<span className="material-symbols-rounded text-base text-white/50">
 								arrow_forward
 							</span>
-						</Box>
+						</div>
 
-						<Stack
-							sx={{
-								alignItems: "flex-end",
-							}}
-						>
-							<Typography
-								variant="caption"
-								sx={{
-									color: "primary.main",
-									mb: 0.5,
-								}}
-							>
-								New Version
-							</Typography>
-							<Typography
-								variant="subtitle1"
-								sx={{
-									fontWeight: "bold",
-									color: "primary.main",
-								}}
-							>
+						<div className="flex flex-col items-end">
+							<span className="mb-1 text-xs text-primary">New Version</span>
+							<span className="text-base font-bold text-primary">
 								v{updateInfo.version}
-							</Typography>
-						</Stack>
-					</Stack>
+							</span>
+						</div>
+					</div>
 
 					<Button
+						variant="ghost"
+						size="sm"
 						onClick={() =>
 							open(
 								`https://github.com/prayag17/Blink/releases/v${updateInfo.version}`,
 							)
 						}
-						size="small"
-						sx={{
-							textTransform: "none",
-							cursor: "pointer",
-							color: "text.secondary",
-							borderRadius: "100px",
-							px: 2,
-							"&:hover": {
-								color: "primary.main",
-								bgcolor: "rgba(255,255,255,0.05)",
-							},
-						}}
-						endIcon={
-							<span
-								className="material-symbols-rounded"
-								style={{ fontSize: 16 }}
-							>
-								open_in_new
-							</span>
-						}
+						className="text-muted-foreground hover:text-primary"
 					>
 						See what's new
+						<span className="material-symbols-rounded" data-icon="inline-end">
+							open_in_new
+						</span>
 					</Button>
-				</Stack>
-			</DialogContent>
+				</div>
 
-			<DialogActions
-				sx={{
-					p: 3,
-					pt: 0,
-					justifyContent: "space-between",
-					gap: 1.5,
-				}}
-			>
-				<Button
-					color="inherit"
-					size="large"
-					onClick={() => setUpdateDialog(false)}
-					sx={{
-						borderRadius: "14px",
-						flex: 1,
-						color: "text.secondary",
-						height: 48,
-						"&:hover": {
-							bgcolor: "rgba(255,255,255,0.05)",
-							color: "text.primary",
-						},
-					}}
-				>
-					Later
-				</Button>
-				<Button
-					size="large"
-					variant="contained"
-					loading={updateDialogButton}
-					loadingIndicator={
-						<CircularProgress
-							size={24}
-							color="inherit"
-							value={downloadProgress / downloadSize}
-						/>
-					}
-					disableElevation
-					onClick={handleUpdate}
-					sx={{
-						borderRadius: "14px",
-						flex: 1,
-						height: 48,
-						background: (theme) =>
-							`linear-gradient(135deg, ${theme.palette.primary.main} 0%, ${theme.palette.secondary.main} 100%)`,
-						boxShadow: (theme) =>
-							`0 8px 20px -5px ${theme.palette.primary.main}60`,
-						"&:hover": {
-							background: (theme) =>
-								`linear-gradient(135deg, ${theme.palette.primary.main} 0%, ${theme.palette.secondary.main} 100%)`,
-							opacity: 0.9,
-							boxShadow: (theme) =>
-								`0 12px 25px -5px ${theme.palette.primary.main}80`,
-						},
-					}}
-				>
-					Update
-				</Button>
-			</DialogActions>
+				<DialogFooter className="relative z-1 flex-row gap-3 px-6 pt-0 pb-6">
+					<Button
+						variant="ghost"
+						size="xl"
+						onClick={() => setUpdateDialog(false)}
+						disabled={updateDialogButton}
+						className="h-12 flex-1 rounded-[14px] text-muted-foreground hover:text-foreground"
+					>
+						Later
+					</Button>
+					<Button
+						size="xl"
+						onClick={handleUpdate}
+						disabled={updateDialogButton}
+						className="h-12 flex-1 rounded-[14px] text-white shadow-[0_8px_20px_-5px_color-mix(in_srgb,var(--primary)_38%,transparent)] hover:opacity-90"
+						style={{ background: brandGradient }}
+					>
+						{updateDialogButton ? (
+							<>
+								<Spinner data-icon="inline-start" />
+								{percent !== null ? `${percent}%` : "Updating"}
+							</>
+						) : (
+							"Update"
+						)}
+					</Button>
+				</DialogFooter>
+			</DialogContent>
 		</Dialog>
 	);
 }

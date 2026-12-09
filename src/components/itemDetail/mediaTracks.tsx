@@ -3,9 +3,16 @@ import {
 	type MediaStream,
 	MediaStreamType,
 } from "@jellyfin/sdk/lib/generated-client";
-import MenuItem from "@mui/material/MenuItem";
-import TextField from "@mui/material/TextField";
 import React, { useMemo, useState } from "react";
+import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
+import {
+	Select,
+	SelectContent,
+	SelectGroup,
+	SelectItem,
+	SelectTrigger,
+	SelectValue,
+} from "@/components/ui/select";
 import type MediaQualityInfo from "@/utils/types/mediaQualityInfo";
 
 const titleIncludes = (stream: MediaStream, ...needles: string[]) => {
@@ -110,63 +117,80 @@ type TrackSelectorsProps = Pick<
 	"tracks" | "selection" | "setSelection"
 >;
 
+type TrackSelectProps = {
+	id: string;
+	label: string;
+	value: number;
+	tracks: MediaStream[];
+	onChange: (value: number) => void;
+	/** Adds a "No Subtitle" option with value -1. */
+	allowNone?: boolean;
+};
+
+const TrackSelect = ({
+	id,
+	label,
+	value,
+	tracks,
+	onChange,
+	allowNone,
+}: TrackSelectProps) => (
+	<Field>
+		<FieldLabel htmlFor={id}>{label}</FieldLabel>
+		<Select
+			value={String(value)}
+			onValueChange={(next) => onChange(Number(next))}
+		>
+			<SelectTrigger id={id} className="w-full">
+				<SelectValue />
+			</SelectTrigger>
+			<SelectContent position="popper">
+				<SelectGroup>
+					{allowNone && <SelectItem value="-1">No Subtitle</SelectItem>}
+					{tracks.map((track) => (
+						<SelectItem key={track.Index} value={String(track.Index)}>
+							{track.DisplayTitle}
+						</SelectItem>
+					))}
+				</SelectGroup>
+			</SelectContent>
+		</Select>
+	</Field>
+);
+
 export const TrackSelectors = ({
 	tracks,
 	selection,
 	setSelection,
 }: TrackSelectorsProps) => (
-	<>
+	<FieldGroup className="gap-4">
 		{tracks.video.length > 0 && (
-			<TextField
+			<TrackSelect
+				id="item-track-video"
 				label="Video"
-				select
-				style={{ width: "100%", marginBottom: "1em" }}
 				value={selection.video}
-				variant="filled"
-				onChange={(e) => setSelection({ video: Number(e.target.value) })}
-			>
-				{tracks.video.map((track) => (
-					<MenuItem key={track.Index} value={track.Index}>
-						{track.DisplayTitle}
-					</MenuItem>
-				))}
-			</TextField>
+				tracks={tracks.video}
+				onChange={(video) => setSelection({ video })}
+			/>
 		)}
 		{tracks.audio.length > 0 && (
-			<TextField
+			<TrackSelect
+				id="item-track-audio"
 				label="Audio"
-				select
-				style={{ width: "100%", marginBottom: "1em" }}
 				value={selection.audio}
-				variant="filled"
-				onChange={(e) => setSelection({ audio: Number(e.target.value) })}
-			>
-				{tracks.audio.map((track) => (
-					<MenuItem key={track.Index} value={track.Index}>
-						{track.DisplayTitle}
-					</MenuItem>
-				))}
-			</TextField>
+				tracks={tracks.audio}
+				onChange={(audio) => setSelection({ audio })}
+			/>
 		)}
 		{tracks.subtitle.length > 0 && (
-			<TextField
+			<TrackSelect
+				id="item-track-subtitle"
 				label="Subtitle"
-				select
-				style={{ width: "100%" }}
 				value={selection.subtitle}
-				variant="filled"
-				slotProps={{ select: { MenuProps: { disablePortal: true } } }}
-				onChange={(e) => setSelection({ subtitle: Number(e.target.value) })}
-			>
-				<MenuItem key={-1} value={-1}>
-					No Subtitle
-				</MenuItem>
-				{tracks.subtitle.map((track) => (
-					<MenuItem key={track.Index} value={track.Index}>
-						{track.DisplayTitle}
-					</MenuItem>
-				))}
-			</TextField>
+				tracks={tracks.subtitle}
+				onChange={(subtitle) => setSelection({ subtitle })}
+				allowNone
+			/>
 		)}
-	</>
+	</FieldGroup>
 );

@@ -2,7 +2,7 @@ import { useApiInContext } from "@/utils/store/api";
 import { playItemFromQueue } from "@/utils/store/playback";
 import useQueue from "@/utils/store/queue";
 import { getUserApi } from "@jellyfin/sdk/lib/utils/api/user-api";
-import { IconButton } from "@mui/material";
+import { Button } from "@/components/ui/button";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import React from "react";
 
@@ -23,12 +23,12 @@ const PlayPreviousButton = () => {
 	});
 	const [currentItemIndex] = useQueue((state) => [state.currentItemIndex]);
 	return (
-		<IconButton
+		<Button variant="ghost" size="icon-round"
 			disabled={currentItemIndex === 0}
 			onClick={() => handlePlayNext.mutate()}
 		>
 			<span className="material-symbols-rounded">skip_previous</span>
-		</IconButton>
+		</Button>
 	);
 };
 

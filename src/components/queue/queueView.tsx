@@ -15,12 +15,19 @@ import {
 	verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import type { BaseItemDto } from "@jellyfin/sdk/lib/generated-client";
-import Button from "@mui/material/Button";
-import Collapse from "@mui/material/Collapse";
-import IconButton from "@mui/material/IconButton";
-import Tooltip from "@mui/material/Tooltip";
-import { useSnackbar } from "notistack";
 import React, { useMemo, useState } from "react";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import {
+	Collapsible,
+	CollapsibleContent,
+	CollapsibleTrigger,
+} from "@/components/ui/collapsible";
+import {
+	Tooltip,
+	TooltipContent,
+	TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { getRuntimeCompact } from "@/utils/date/time";
 import { useApiInContext } from "@/utils/store/api";
 import { useCentralStore } from "@/utils/store/central";
@@ -48,7 +55,6 @@ type QueueViewProps = {
 const QueueView = ({ variant, onClose }: QueueViewProps) => {
 	const api = useApiInContext((s) => s.api);
 	const userId = useCentralStore((s) => s.currentUser?.Id ?? undefined);
-	const { enqueueSnackbar, closeSnackbar } = useSnackbar();
 	const [tracks, currentIndex] = useQueue((s) => [
 		s.tracks,
 		s.currentItemIndex,
@@ -81,43 +87,28 @@ const QueueView = ({ variant, onClose }: QueueViewProps) => {
 	const remove = (item: BaseItemDto, index: number) => {
 		removeFromQueue(index);
 		const { title } = getQueueItemText(item);
-		enqueueSnackbar(`Removed "${title}"`, {
-			variant: "default",
-			action: (key) => (
-				<Button
-					color="inherit"
-					size="small"
-					onClick={() => {
-						insertIntoQueue(item, index);
-						closeSnackbar(key);
-					}}
-				>
-					Undo
-				</Button>
-			),
+		toast(`Removed "${title}"`, {
+			action: {
+				label: "Undo",
+				onClick: () => insertIntoQueue(item, index),
+			},
 		});
 	};
 
 	const clearAll = () => {
 		const removed = upcoming;
 		clearUpcoming();
-		enqueueSnackbar(`Cleared ${removed.length} tracks from up next`, {
-			action: (key) => (
-				<Button
-					color="inherit"
-					size="small"
-					onClick={() => {
-						const state = useQueue.getState();
-						reorderQueue([
-							...(state.tracks ?? []).slice(0, state.currentItemIndex + 1),
-							...removed,
-						]);
-						closeSnackbar(key);
-					}}
-				>
-					Undo
-				</Button>
-			),
+		toast(`Cleared ${removed.length} tracks from up next`, {
+			action: {
+				label: "Undo",
+				onClick: () => {
+					const state = useQueue.getState();
+					reorderQueue([
+						...(state.tracks ?? []).slice(0, state.currentItemIndex + 1),
+						...removed,
+					]);
+				},
+			},
 		});
 	};
 
@@ -147,34 +138,50 @@ const QueueView = ({ variant, onClose }: QueueViewProps) => {
 					<span className="queue-summary">{summary}</span>
 				</div>
 				<div className="queue-header-actions">
-					<Tooltip title="Shuffle up next">
-						<span>
-							<IconButton
-								onClick={shuffleUpcoming}
-								disabled={upcoming.length < 2}
-								aria-label="Shuffle up next"
-							>
-								<span className="material-symbols-rounded">shuffle</span>
-							</IconButton>
-						</span>
+					<Tooltip>
+						{/* The span keeps the tooltip working while the button is disabled */}
+						<TooltipTrigger asChild>
+							<span className="inline-flex">
+								<Button
+									variant="ghost"
+									size="icon-round"
+									onClick={shuffleUpcoming}
+									disabled={upcoming.length < 2}
+									aria-label="Shuffle up next"
+								>
+									<span className="material-symbols-rounded">shuffle</span>
+								</Button>
+							</span>
+						</TooltipTrigger>
+						<TooltipContent>Shuffle up next</TooltipContent>
 					</Tooltip>
-					<Tooltip title="Clear up next">
-						<span>
-							<IconButton
-								onClick={clearAll}
-								disabled={upcoming.length === 0}
-								aria-label="Clear up next"
-							>
-								<span className="material-symbols-rounded">
-									playlist_remove
-								</span>
-							</IconButton>
-						</span>
+					<Tooltip>
+						<TooltipTrigger asChild>
+							<span className="inline-flex">
+								<Button
+									variant="ghost"
+									size="icon-round"
+									onClick={clearAll}
+									disabled={upcoming.length === 0}
+									aria-label="Clear up next"
+								>
+									<span className="material-symbols-rounded">
+										playlist_remove
+									</span>
+								</Button>
+							</span>
+						</TooltipTrigger>
+						<TooltipContent>Clear up next</TooltipContent>
 					</Tooltip>
 					{onClose && (
-						<IconButton onClick={onClose} aria-label="Close queue">
+						<Button
+							variant="ghost"
+							size="icon-round"
+							onClick={onClose}
+							aria-label="Close queue"
+						>
 							<span className="material-symbols-rounded">close</span>
-						</IconButton>
+						</Button>
 					)}
 				</div>
 			</header>
@@ -236,21 +243,23 @@ const QueueView = ({ variant, onClose }: QueueViewProps) => {
 				</section>
 
 				{history.length > 0 && (
-					<section className="queue-section">
-						<button
-							type="button"
-							className="queue-section-toggle"
-							onClick={() => setShowHistory((open) => !open)}
-							aria-expanded={showHistory}
-						>
-							<span className="queue-section-label">
-								Previously played · {history.length}
-							</span>
-							<span className="material-symbols-rounded">
-								{showHistory ? "expand_less" : "expand_more"}
-							</span>
-						</button>
-						<Collapse in={showHistory} unmountOnExit>
+					<Collapsible
+						asChild
+						open={showHistory}
+						onOpenChange={setShowHistory}
+					>
+						<section className="queue-section">
+							<CollapsibleTrigger asChild>
+								<button type="button" className="queue-section-toggle">
+									<span className="queue-section-label">
+										Previously played · {history.length}
+									</span>
+									<span className="material-symbols-rounded">
+										{showHistory ? "expand_less" : "expand_more"}
+									</span>
+								</button>
+							</CollapsibleTrigger>
+							<CollapsibleContent>
 							<div className="queue-list">
 								{history.map((item, index) => (
 									<QueueRow
@@ -261,9 +270,10 @@ const QueueView = ({ variant, onClose }: QueueViewProps) => {
 										onRemove={() => remove(item, index)}
 									/>
 								))}
-							</div>
-						</Collapse>
-					</section>
+								</div>
+							</CollapsibleContent>
+						</section>
+					</Collapsible>
 				)}
 			</div>
 		</div>

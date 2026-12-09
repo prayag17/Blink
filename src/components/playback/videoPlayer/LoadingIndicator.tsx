@@ -1,6 +1,6 @@
-import { CircularProgress } from "@mui/material";
 import React from "react";
 import { useShallow } from "zustand/shallow";
+import { Spinner } from "@/components/ui/spinner";
 import { usePlaybackStore } from "@/utils/store/playback";
 
 const LoadingIndicator = () => {
@@ -27,7 +27,7 @@ const LoadingIndicator = () => {
 				alignItems: "center",
 			}}
 		>
-			<CircularProgress size={72} thickness={1.4} />
+			<Spinner className="size-18 text-primary" />
 		</div>
 	);
 };

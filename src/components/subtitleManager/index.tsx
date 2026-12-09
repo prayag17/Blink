@@ -5,31 +5,47 @@ import type {
 	RemoteSubtitleInfo,
 } from "@jellyfin/sdk/lib/generated-client";
 import { MediaStreamType } from "@jellyfin/sdk/lib/generated-client";
-import {
-	Box,
-	Button,
-	Checkbox,
-	Chip,
-	CircularProgress,
-	Dialog,
-	DialogActions,
-	DialogContent,
-	DialogTitle,
-	FormControlLabel,
-	IconButton,
-	MenuItem,
-	Stack,
-	Switch,
-	Tab,
-	Tabs,
-	TextField,
-	Tooltip,
-	Typography,
-} from "@mui/material";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { isAxiosError } from "axios";
-import { enqueueSnackbar } from "notistack";
-import React, { type ReactNode, useRef, useState } from "react";
+import { toast } from "sonner";
+import React, { type ReactNode, useId, useRef, useState } from "react";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import {
+	Dialog,
+	DialogContent,
+	DialogDescription,
+	DialogFooter,
+	DialogHeader,
+	DialogTitle,
+} from "@/components/ui/dialog";
+import {
+	Empty,
+	EmptyContent,
+	EmptyDescription,
+	EmptyHeader,
+	EmptyMedia,
+	EmptyTitle,
+} from "@/components/ui/empty";
+import { Field, FieldLabel } from "@/components/ui/field";
+import {
+	Select,
+	SelectContent,
+	SelectGroup,
+	SelectItem,
+	SelectTrigger,
+	SelectValue,
+} from "@/components/ui/select";
+import { Spinner } from "@/components/ui/spinner";
+import { Switch } from "@/components/ui/switch";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+	Tooltip,
+	TooltipContent,
+	TooltipTrigger,
+} from "@/components/ui/tooltip";
+import { cn } from "@/lib/utils";
 import {
 	canDeleteSubtitle,
 	canEditSubtitle,
@@ -54,14 +70,28 @@ import { useCentralStore } from "@/utils/store/central";
 
 type TabId = "tracks" | "upload" | "search";
 
-const Icon = ({ name, size }: { name: string; size?: string }) => (
+const Icon = ({
+	name,
+	size,
+	className,
+	...props
+}: { name: string; size?: string } & React.HTMLAttributes<HTMLSpanElement>) => (
 	<span
-		className="material-symbols-rounded"
+		className={cn("material-symbols-rounded", className)}
 		style={size ? { fontSize: size } : undefined}
+		{...props}
 	>
 		{name}
 	</span>
 );
+
+/** Shows a spinner in place of the leading icon while busy. */
+const ButtonIcon = ({ name, busy }: { name: string; busy?: boolean }) =>
+	busy ? (
+		<Spinner data-icon="inline-start" />
+	) : (
+		<Icon name={name} data-icon="inline-start" />
+	);
 
 const describeError = (error: unknown) => {
 	if (isAxiosError(error)) {
@@ -75,7 +105,7 @@ const describeError = (error: unknown) => {
 
 const showError = (prefix: string) => (error: unknown) => {
 	console.error(error);
-	enqueueSnackbar(`${prefix}: ${describeError(error)}`, { variant: "error" });
+	toast.error(`${prefix}: ${describeError(error)}`);
 };
 
 const LanguageSelect = ({
@@ -94,30 +124,31 @@ const LanguageSelect = ({
 	);
 	// Keep a value the culture list doesn't know (e.g. "und") selectable.
 	const known = sorted.some((c) => c.ThreeLetterISOLanguageName === value);
+	const id = useId();
 	return (
-		<TextField
-			select
-			fullWidth
-			size="small"
-			label={label}
-			value={value}
-			onChange={(e) => onChange(e.target.value)}
-			slotProps={{
-				select: {
-					MenuProps: { slotProps: { paper: { sx: { maxHeight: 360 } } } },
-				},
-			}}
-		>
-			{!known && value && <MenuItem value={value}>{value}</MenuItem>}
-			{sorted.map((c) => (
-				<MenuItem
-					key={c.ThreeLetterISOLanguageName}
-					value={c.ThreeLetterISOLanguageName ?? ""}
-				>
-					{c.DisplayName}
-				</MenuItem>
-			))}
-		</TextField>
+		<Field>
+			<FieldLabel htmlFor={id}>{label}</FieldLabel>
+			<Select value={value} onValueChange={onChange}>
+				<SelectTrigger id={id} className="w-full">
+					<SelectValue />
+				</SelectTrigger>
+				<SelectContent position="popper" className="max-h-90">
+					<SelectGroup>
+						{!known && value && <SelectItem value={value}>{value}</SelectItem>}
+						{sorted
+							.filter((c) => c.ThreeLetterISOLanguageName)
+							.map((c) => (
+								<SelectItem
+									key={c.ThreeLetterISOLanguageName}
+									value={c.ThreeLetterISOLanguageName ?? ""}
+								>
+									{c.DisplayName}
+								</SelectItem>
+							))}
+					</SelectGroup>
+				</SelectContent>
+			</Select>
+		</Field>
 	);
 };
 
@@ -127,50 +158,36 @@ const FlagFields = ({
 }: {
 	meta: SubtitleMeta;
 	onChange: (patch: Partial<SubtitleMeta>) => void;
-}) => (
-	<Stack direction="row" spacing={2}>
-		<FormControlLabel
-			control={
+}) => {
+	const id = useId();
+	return (
+		<div className="flex flex-wrap gap-6">
+			<Field orientation="horizontal" className="w-auto">
 				<Checkbox
-					size="small"
+					id={`${id}-forced`}
 					checked={meta.isForced}
-					onChange={(e) => onChange({ isForced: e.target.checked })}
+					onCheckedChange={(checked) => onChange({ isForced: checked === true })}
 				/>
-			}
-			label="Forced"
-		/>
-		<FormControlLabel
-			control={
+				<FieldLabel htmlFor={`${id}-forced`}>Forced</FieldLabel>
+			</Field>
+			<Field orientation="horizontal" className="w-auto">
 				<Checkbox
-					size="small"
+					id={`${id}-sdh`}
 					checked={meta.isHearingImpaired}
-					onChange={(e) => onChange({ isHearingImpaired: e.target.checked })}
+					onCheckedChange={(checked) =>
+						onChange({ isHearingImpaired: checked === true })
+					}
 				/>
-			}
-			label="Hearing impaired (SDH)"
-		/>
-	</Stack>
-);
+				<FieldLabel htmlFor={`${id}-sdh`}>Hearing impaired (SDH)</FieldLabel>
+			</Field>
+		</div>
+	);
+};
 
 const FormatBadge = ({ label }: { label: string }) => (
-	<Box
-		sx={{
-			flexShrink: 0,
-			width: "3.25rem",
-			height: "2.25rem",
-			display: "grid",
-			placeItems: "center",
-			borderRadius: "8px",
-			background: "rgb(255 255 255 / 0.08)",
-			fontSize: "0.7rem",
-			fontWeight: 700,
-			letterSpacing: "0.06em",
-			textTransform: "uppercase",
-			color: "text.secondary",
-		}}
-	>
+	<div className="grid h-9 w-13 shrink-0 place-items-center rounded-lg bg-white/8 text-[0.7rem] font-bold tracking-[0.06em] text-muted-foreground uppercase">
 		{label}
-	</Box>
+	</div>
 );
 
 const Row = ({
@@ -186,68 +203,88 @@ const Row = ({
 	actions?: ReactNode;
 	children?: ReactNode;
 }) => (
-	<Box
-		sx={{
-			p: 1.5,
-			borderRadius: "12px",
-			background: "rgb(255 255 255 / 0.035)",
-			border: "1px solid rgb(255 255 255 / 0.06)",
-		}}
-	>
-		<Stack direction="row" spacing={1.5} sx={{ alignItems: "center" }}>
+	<div className="rounded-xl border border-white/6 bg-white/[0.035] p-3">
+		<div className="flex items-center gap-3">
 			{badge}
-			<Box sx={{ flexGrow: 1, minWidth: 0 }}>
-				<Typography noWrap sx={{ fontWeight: 600 }}>
-					{title}
-				</Typography>
+			<div className="min-w-0 flex-1">
+				<p className="truncate font-semibold">{title}</p>
 				{meta && (
-					<Stack
-						direction="row"
-						sx={{ mt: 0.5, gap: 0.5, flexWrap: "wrap", alignItems: "center" }}
-					>
-						{meta}
-					</Stack>
+					<div className="mt-1 flex flex-wrap items-center gap-1">{meta}</div>
 				)}
-			</Box>
+			</div>
 			{actions && (
-				<Stack direction="row" spacing={0.5} sx={{ flexShrink: 0 }}>
-					{actions}
-				</Stack>
+				<div className="flex shrink-0 items-center gap-1">{actions}</div>
 			)}
-		</Stack>
+		</div>
 		{children}
-	</Box>
+	</div>
 );
 
 const Tag = ({ label, color }: { label: string; color?: "primary" }) => (
-	<Chip
-		size="small"
-		variant="outlined"
-		color={color}
-		label={label}
-		sx={{ height: 20, fontSize: "0.7rem" }}
-	/>
+	<Badge
+		variant="outline"
+		className={cn(
+			"h-5 text-[0.7rem]",
+			color === "primary" && "border-primary text-primary",
+		)}
+	>
+		{label}
+	</Badge>
 );
 
 const EmptyState = ({
 	icon,
+	title,
+	description,
 	children,
 }: {
 	icon: string;
-	children: ReactNode;
+	title: ReactNode;
+	description?: ReactNode;
+	children?: ReactNode;
 }) => (
-	<Stack
-		spacing={1}
-		sx={{
-			alignItems: "center",
-			textAlign: "center",
-			py: 5,
-			color: "text.secondary",
-		}}
-	>
-		<Icon name={icon} size="2.5rem" />
-		{children}
-	</Stack>
+	<Empty className="py-10">
+		<EmptyHeader>
+			<EmptyMedia variant="icon">
+				<Icon name={icon} className="text-2xl" />
+			</EmptyMedia>
+			<EmptyTitle>{title}</EmptyTitle>
+			{description && <EmptyDescription>{description}</EmptyDescription>}
+		</EmptyHeader>
+		{children && <EmptyContent>{children}</EmptyContent>}
+	</Empty>
+);
+
+/** Icon button with a tooltip that still shows when the button is disabled. */
+const TipIconButton = ({
+	tip,
+	icon,
+	label,
+	disabled,
+	onClick,
+}: {
+	tip: string;
+	icon: string;
+	label: string;
+	disabled?: boolean;
+	onClick: () => void;
+}) => (
+	<Tooltip>
+		<TooltipTrigger asChild>
+			<span className="inline-flex">
+				<Button
+					variant="ghost"
+					size="icon-round"
+					aria-label={label}
+					disabled={disabled}
+					onClick={onClick}
+				>
+					<Icon name={icon} />
+				</Button>
+			</span>
+		</TooltipTrigger>
+		<TooltipContent>{tip}</TooltipContent>
+	</Tooltip>
 );
 
 type ManagerProps = {
@@ -284,7 +321,7 @@ const TracksTab = ({
 			return saveSubtitleToDisk(api, item, stream);
 		},
 		onSuccess: (saved) => {
-			if (saved) enqueueSnackbar("Subtitle saved.", { variant: "success" });
+			if (saved) toast.success("Subtitle saved.");
 		},
 		onError: showError("Couldn't save the subtitle"),
 	});
@@ -296,7 +333,7 @@ const TracksTab = ({
 		},
 		onSuccess: () => {
 			setConfirmDelete(undefined);
-			enqueueSnackbar("Subtitle deleted.", { variant: "success" });
+			toast.success("Subtitle deleted.");
 		},
 		onError: showError("Couldn't delete the subtitle"),
 		onSettled: () => refreshItem(),
@@ -309,7 +346,7 @@ const TracksTab = ({
 		},
 		onSuccess: () => {
 			setEditing(undefined);
-			enqueueSnackbar("Subtitle updated.", { variant: "success" });
+			toast.success("Subtitle updated.");
 		},
 		onError: showError("Couldn't update the subtitle"),
 		onSettled: () => refreshItem(true),
@@ -319,34 +356,25 @@ const TracksTab = ({
 
 	if (tracks.length === 0) {
 		return (
-			<EmptyState icon="subtitles_off">
-				<Typography>This item has no subtitles yet.</Typography>
+			<EmptyState icon="subtitles_off" title="This item has no subtitles yet.">
 				{canManage && (
-					<Stack direction="row" spacing={1} sx={{ pt: 1 }}>
-						<Button
-							variant="outlined"
-							color="inherit"
-							startIcon={<Icon name="upload" />}
-							onClick={() => onGoTo("upload")}
-						>
+					<div className="flex gap-2">
+						<Button variant="outline" onClick={() => onGoTo("upload")}>
+							<Icon name="upload" data-icon="inline-start" />
 							Upload
 						</Button>
-						<Button
-							variant="outlined"
-							color="inherit"
-							startIcon={<Icon name="travel_explore" />}
-							onClick={() => onGoTo("search")}
-						>
+						<Button variant="outline" onClick={() => onGoTo("search")}>
+							<Icon name="travel_explore" data-icon="inline-start" />
 							Search online
 						</Button>
-					</Stack>
+					</div>
 				)}
 			</EmptyState>
 		);
 	}
 
 	return (
-		<Stack spacing={1}>
+		<div className="flex flex-col gap-2">
 			{tracks.map((stream) => {
 				const index = stream.Index ?? -1;
 				const isEditing = editing?.index === index;
@@ -360,85 +388,71 @@ const TracksTab = ({
 				const actions = isConfirming ? (
 					<>
 						<Button
-							size="small"
-							color="inherit"
+							size="sm"
+							variant="ghost"
 							disabled={remove.isPending}
 							onClick={() => setConfirmDelete(undefined)}
 						>
 							Cancel
 						</Button>
 						<Button
-							size="small"
-							color="error"
-							variant="contained"
-							loading={remove.isPending}
+							size="sm"
+							variant="destructive"
+							disabled={remove.isPending}
 							onClick={() => remove.mutate(stream)}
 						>
+							{remove.isPending && <Spinner data-icon="inline-start" />}
 							Delete
 						</Button>
 					</>
 				) : (
 					<>
-						<Tooltip
-							title={
+						<TipIconButton
+							tip={
 								image
 									? "Image-based subtitles can't be saved as a file"
 									: "Save to this computer"
 							}
-						>
-							<span>
-								<IconButton
-									aria-label="Save subtitle to this computer"
-									disabled={image || saveToDisk.isPending}
-									onClick={() => saveToDisk.mutate(stream)}
-								>
-									<Icon name="download" />
-								</IconButton>
-							</span>
-						</Tooltip>
+							icon="download"
+							label="Save subtitle to this computer"
+							disabled={image || saveToDisk.isPending}
+							onClick={() => saveToDisk.mutate(stream)}
+						/>
 						{canManage && canEditSubtitle(stream) && (
-							<Tooltip title="Edit language and flags (renames the file on the server)">
-								<span>
-									<IconButton
-										aria-label="Edit subtitle"
-										disabled={busy}
-										onClick={() =>
-											setEditing(
-												isEditing
-													? undefined
-													: {
-															index,
-															meta: {
-																language: stream.Language || "und",
-																isForced: Boolean(stream.IsForced),
-																isHearingImpaired: Boolean(
-																	stream.IsHearingImpaired,
-																),
-															},
-														},
-											)
-										}
-									>
-										<Icon name="edit" />
-									</IconButton>
-								</span>
-							</Tooltip>
+							<TipIconButton
+								tip="Edit language and flags (renames the file on the server)"
+								icon="edit"
+								label="Edit subtitle"
+								disabled={busy}
+								onClick={() =>
+									setEditing(
+										isEditing
+											? undefined
+											: {
+													index,
+													meta: {
+														language: stream.Language || "und",
+														isForced: Boolean(stream.IsForced),
+														isHearingImpaired: Boolean(
+															stream.IsHearingImpaired,
+														),
+													},
+												},
+									)
+								}
+							/>
 						)}
 						{canManage && canDeleteSubtitle(stream) && (
-							<Tooltip title="Delete">
-								<span>
-									<IconButton
-										aria-label="Delete subtitle"
-										disabled={busy}
-										onClick={() => {
-											setEditing(undefined);
-											setConfirmDelete(index);
-										}}
-									>
-										<Icon name="delete" />
-									</IconButton>
-								</span>
-							</Tooltip>
+							<TipIconButton
+								tip="Delete"
+								icon="delete"
+								label="Delete subtitle"
+								disabled={busy}
+								onClick={() => {
+									setEditing(undefined);
+									setConfirmDelete(index);
+								}}
+							/>
 						)}
 					</>
 				);
@@ -471,7 +485,7 @@ const TracksTab = ({
 						actions={actions}
 					>
 						{isEditing && editing && (
-							<Stack spacing={1.5} sx={{ mt: 2 }}>
+							<div className="mt-4 flex flex-col gap-3">
 								<LanguageSelect
 									value={editing.meta.language}
 									cultures={cultures}
@@ -491,39 +505,34 @@ const TracksTab = ({
 										})
 									}
 								/>
-								<Stack
-									direction="row"
-									spacing={1}
-									sx={{ justifyContent: "flex-end" }}
-								>
+								<div className="flex justify-end gap-2">
 									<Button
-										color="inherit"
+										variant="ghost"
 										disabled={edit.isPending}
 										onClick={() => setEditing(undefined)}
 									>
 										Cancel
 									</Button>
 									<Button
-										variant="contained"
-										disabled={unchanged}
-										loading={edit.isPending}
+										disabled={unchanged || edit.isPending}
 										onClick={() => edit.mutate({ stream, meta: editing.meta })}
 									>
+										{edit.isPending && <Spinner data-icon="inline-start" />}
 										Save
 									</Button>
-								</Stack>
-							</Stack>
+								</div>
+							</div>
 						)}
 					</Row>
 				);
 			})}
 			{!canManage && (
-				<Typography variant="body2" sx={{ color: "text.secondary", pt: 1 }}>
+				<p className="pt-2 text-sm text-muted-foreground">
 					Ask an administrator for subtitle management permission to add, edit
 					or delete subtitles.
-				</Typography>
+				</p>
 			)}
-		</Stack>
+		</div>
 	);
 };
 
@@ -547,10 +556,7 @@ const UploadTab = ({
 	const pickFile = (picked: File | undefined) => {
 		if (!picked) return;
 		if (!UPLOAD_EXTENSIONS.includes(getFileExtension(picked.name))) {
-			enqueueSnackbar(
-				`Unsupported file type. Use one of: ${UPLOAD_EXTENSIONS.join(", ")}.`,
-				{ variant: "error" },
-			);
+			toast.error(`Unsupported file type. Use one of: ${UPLOAD_EXTENSIONS.join(", ")}.`);
 			return;
 		}
 		const guess = guessSubtitleMeta(picked.name, cultures);
@@ -569,9 +575,7 @@ const UploadTab = ({
 		},
 		onSuccess: () => {
 			setFile(undefined);
-			enqueueSnackbar("Subtitle uploaded. It can take a moment to appear.", {
-				variant: "success",
-			});
+			toast.success("Subtitle uploaded. It can take a moment to appear.");
 			refreshItem(true);
 			onGoTo("tracks");
 		},
@@ -579,17 +583,10 @@ const UploadTab = ({
 	});
 
 	return (
-		<Stack spacing={2}>
-			<Box
-				role="button"
-				tabIndex={0}
+		<div className="flex flex-col gap-4">
+			<button
+				type="button"
 				onClick={() => inputRef.current?.click()}
-				onKeyDown={(e) => {
-					if (e.key === "Enter" || e.key === " ") {
-						e.preventDefault();
-						inputRef.current?.click();
-					}
-				}}
 				onDragOver={(e) => {
 					e.preventDefault();
 					setDragging(true);
@@ -600,44 +597,33 @@ const UploadTab = ({
 					setDragging(false);
 					pickFile(e.dataTransfer.files[0]);
 				}}
-				sx={{
-					cursor: "pointer",
-					borderRadius: "12px",
-					border: "1.5px dashed",
-					borderColor: dragging ? "primary.main" : "rgb(255 255 255 / 0.2)",
-					background: dragging ? "rgb(255 255 255 / 0.06)" : "transparent",
-					transition: "border-color 150ms, background 150ms",
-					py: 4,
-					px: 2,
-					textAlign: "center",
-					"&:focus-visible": {
-						outline: "2px solid",
-						outlineColor: "primary.main",
-					},
-				}}
+				className={cn(
+					"flex cursor-pointer flex-col items-center gap-2 rounded-xl border-[1.5px] border-dashed px-4 py-8 text-center transition-[border-color,background-color] duration-150 outline-none focus-visible:outline-2 focus-visible:outline-primary",
+					dragging
+						? "border-primary bg-white/6"
+						: "border-white/20 bg-transparent",
+				)}
 			>
-				<Stack spacing={1} sx={{ alignItems: "center" }}>
-					<Icon name={file ? "description" : "upload_file"} size="2rem" />
-					<Typography sx={{ fontWeight: 600, wordBreak: "break-all" }}>
-						{file ? file.name : "Choose a subtitle file or drop it here"}
-					</Typography>
-					<Typography variant="body2" sx={{ color: "text.secondary" }}>
-						{file
-							? "Click to choose a different file"
-							: UPLOAD_EXTENSIONS.map((e) => `.${e}`).join("  ")}
-					</Typography>
-				</Stack>
-				<input
-					ref={inputRef}
-					type="file"
-					hidden
-					accept={UPLOAD_EXTENSIONS.map((e) => `.${e}`).join(",")}
-					onChange={(e) => {
-						pickFile(e.target.files?.[0]);
-						e.target.value = "";
-					}}
-				/>
-			</Box>
+				<Icon name={file ? "description" : "upload_file"} size="2rem" />
+				<span className="font-semibold break-all">
+					{file ? file.name : "Choose a subtitle file or drop it here"}
+				</span>
+				<span className="text-sm text-muted-foreground">
+					{file
+						? "Click to choose a different file"
+						: UPLOAD_EXTENSIONS.map((e) => `.${e}`).join("  ")}
+				</span>
+			</button>
+			<input
+				ref={inputRef}
+				type="file"
+				hidden
+				accept={UPLOAD_EXTENSIONS.map((e) => `.${e}`).join(",")}
+				onChange={(e) => {
+					pickFile(e.target.files?.[0]);
+					e.target.value = "";
+				}}
+			/>
 			<LanguageSelect
 				value={meta.language}
 				cultures={cultures}
@@ -647,18 +633,16 @@ const UploadTab = ({
 				meta={meta}
 				onChange={(patch) => setMeta((m) => ({ ...m, ...patch }))}
 			/>
-			<Stack direction="row" sx={{ justifyContent: "flex-end" }}>
+			<div className="flex justify-end">
 				<Button
-					variant="contained"
-					startIcon={<Icon name="upload" />}
-					disabled={!file}
-					loading={upload.isPending}
+					disabled={!file || upload.isPending}
 					onClick={() => upload.mutate()}
 				>
+					<ButtonIcon name="upload" busy={upload.isPending} />
 					Upload
 				</Button>
-			</Stack>
-		</Stack>
+			</div>
+		</div>
 	);
 };
 
@@ -720,9 +704,7 @@ const SearchTab = ({
 		},
 		onSuccess: (subtitleId) => {
 			setAdded((prev) => new Set(prev).add(subtitleId));
-			enqueueSnackbar("Subtitle added. It can take a moment to appear.", {
-				variant: "success",
-			});
+			toast.success("Subtitle added. It can take a moment to appear.");
 			refreshItem(true);
 		},
 		onError: showError("Couldn't download the subtitle"),
@@ -733,70 +715,66 @@ const SearchTab = ({
 		submitted?.language;
 
 	return (
-		<Stack spacing={2}>
-			<Stack
-				component="form"
-				direction={{ xs: "column", sm: "row" }}
-				spacing={1.5}
-				sx={{ alignItems: { sm: "center" } }}
+		<div className="flex flex-col gap-4">
+			<form
+				className="flex flex-col gap-3 sm:flex-row sm:items-end"
 				onSubmit={(e) => {
 					e.preventDefault();
 					setSubmitted({ language, perfectMatch });
 				}}
 			>
-				<Box sx={{ flexGrow: 1 }}>
+				<div className="flex-1">
 					<LanguageSelect
 						value={language}
 						cultures={cultures}
 						onChange={setLanguage}
 					/>
-				</Box>
-				<Tooltip title="Only show subtitles that match this exact release">
-					<FormControlLabel
-						sx={{ flexShrink: 0, mr: 0 }}
-						control={
+				</div>
+				<Tooltip>
+					<TooltipTrigger asChild>
+						<Field orientation="horizontal" className="h-9 w-auto shrink-0">
 							<Switch
-								size="small"
+								id={`${item.Id}-perfect-match`}
 								checked={perfectMatch}
-								onChange={(e) => setPerfectMatch(e.target.checked)}
+								onCheckedChange={setPerfectMatch}
 							/>
-						}
-						label="Exact match"
-					/>
+							<FieldLabel htmlFor={`${item.Id}-perfect-match`}>
+								Exact match
+							</FieldLabel>
+						</Field>
+					</TooltipTrigger>
+					<TooltipContent>
+						Only show subtitles that match this exact release
+					</TooltipContent>
 				</Tooltip>
-				<Button
-					type="submit"
-					variant="contained"
-					startIcon={<Icon name="search" />}
-					loading={results.isFetching}
-					sx={{ flexShrink: 0 }}
-				>
+				<Button type="submit" disabled={results.isFetching} className="shrink-0">
+					<ButtonIcon name="search" busy={results.isFetching} />
 					Search
 				</Button>
-			</Stack>
+			</form>
 
 			{!submitted ? (
-				<EmptyState icon="travel_explore">
-					<Typography>
-						Search your server's subtitle providers for this item.
-					</Typography>
-				</EmptyState>
+				<EmptyState
+					icon="travel_explore"
+					title="Search your server's subtitle providers for this item."
+				/>
 			) : results.isLoading ? (
-				<Stack sx={{ alignItems: "center", py: 5 }}>
-					<CircularProgress size={28} />
-				</Stack>
+				<div className="flex justify-center py-10">
+					<Spinner className="size-7 text-primary" />
+				</div>
 			) : results.isError ? (
-				<EmptyState icon="error">
-					<Typography>{describeError(results.error)}</Typography>
-					<Button color="inherit" onClick={() => results.refetch()}>
+				<EmptyState icon="error" title={describeError(results.error)}>
+					<Button variant="ghost" onClick={() => results.refetch()}>
 						Try again
 					</Button>
 				</EmptyState>
 			) : results.data?.length ? (
-				<Stack spacing={1}>
+				<div className="flex flex-col gap-2">
 					{results.data.map((result) => {
 						const id = result.Id ?? "";
 						const isAdded = added.has(id);
+						const isDownloading =
+							download.isPending && download.variables === id;
 						return (
 							<Row
 								key={id}
@@ -804,12 +782,9 @@ const SearchTab = ({
 								title={result.Name ?? "Untitled"}
 								meta={
 									<>
-										<Typography
-											variant="caption"
-											sx={{ color: "text.secondary", mr: 0.5 }}
-										>
+										<span className="mr-1 text-xs text-muted-foreground">
 											{remoteMeta(result)}
-										</Typography>
+										</span>
 										{result.IsHashMatch && (
 											<Tag label="Exact match" color="primary" />
 										)}
@@ -822,31 +797,30 @@ const SearchTab = ({
 								}
 								actions={
 									<Button
-										size="small"
-										variant={isAdded ? "text" : "outlined"}
-										color="inherit"
-										disabled={!id || isAdded}
-										loading={download.isPending && download.variables === id}
-										startIcon={<Icon name={isAdded ? "check" : "download"} />}
+										size="sm"
+										variant={isAdded ? "ghost" : "outline"}
+										disabled={!id || isAdded || isDownloading}
 										onClick={() => download.mutate(id)}
 									>
+										<ButtonIcon
+											name={isAdded ? "check" : "download"}
+											busy={isDownloading}
+										/>
 										{isAdded ? "Added" : "Download"}
 									</Button>
 								}
 							/>
 						);
 					})}
-				</Stack>
+				</div>
 			) : (
-				<EmptyState icon="search_off">
-					<Typography>No {languageName} subtitles found.</Typography>
-					<Typography variant="body2">
-						Searching needs a subtitle provider plugin, such as Open Subtitles,
-						installed and set up on your server.
-					</Typography>
-				</EmptyState>
+				<EmptyState
+					icon="search_off"
+					title={`No ${languageName} subtitles found.`}
+					description="Searching needs a subtitle provider plugin, such as Open Subtitles, installed and set up on your server."
+				/>
 			)}
-		</Stack>
+		</div>
 	);
 };
 
@@ -900,67 +874,65 @@ const SubtitleManager = ({ item }: { item: BaseItemDto }) => {
 	return (
 		<>
 			<Button
-				fullWidth
-				color="inherit"
-				variant="outlined"
-				startIcon={<Icon name="subtitles" />}
+				variant="outline"
+				className="mt-4 w-full justify-start"
 				onClick={() => setOpen(true)}
-				sx={{
-					mt: "1em",
-					justifyContent: "flex-start",
-					borderColor: "rgb(255 255 255 / 0.15)",
-					textTransform: "none",
-				}}
 			>
+				<Icon name="subtitles" data-icon="inline-start" />
 				Manage subtitles
-				<Box component="span" sx={{ ml: "auto", color: "text.secondary" }}>
-					{subtitleCount}
-				</Box>
+				<span className="ml-auto text-muted-foreground">{subtitleCount}</span>
 			</Button>
-			<Dialog
-				open={open}
-				onClose={() => setOpen(false)}
-				fullWidth
-				maxWidth="sm"
-				slotProps={{ paper: { className: "glass-dialog-paper" } }}
-			>
-				<DialogTitle sx={{ pb: 0 }}>
-					Subtitles
-					<Typography
-						variant="body2"
-						noWrap
-						sx={{ color: "text.secondary", mt: 0.25 }}
-					>
-						{item.Name}
-					</Typography>
-				</DialogTitle>
-				<Tabs
-					value={canManage ? tab : "tracks"}
-					onChange={(_, value: TabId) => setTab(value)}
-					sx={{ px: 3, borderBottom: "1px solid rgb(255 255 255 / 0.1)" }}
+			<Dialog open={open} onOpenChange={setOpen}>
+				<DialogContent
+					showCloseButton={false}
+					className="glass-dialog-paper flex max-h-[90vh] flex-col sm:max-w-xl"
 				>
-					<Tab value="tracks" label={`Tracks (${subtitleCount})`} />
-					{canManage && <Tab value="upload" label="Upload" />}
-					{canManage && <Tab value="search" label="Search online" />}
-				</Tabs>
-				<DialogContent sx={{ minHeight: "20rem", pt: "1.25rem !important" }}>
-					{cultures.isLoading ? (
-						<Stack sx={{ alignItems: "center", py: 5 }}>
-							<CircularProgress size={28} />
-						</Stack>
-					) : !canManage || tab === "tracks" ? (
-						<TracksTab {...managerProps} />
-					) : tab === "upload" ? (
-						<UploadTab {...managerProps} />
-					) : (
-						<SearchTab {...managerProps} />
-					)}
+					<DialogHeader>
+						<DialogTitle>Subtitles</DialogTitle>
+						<DialogDescription className="truncate">
+							{item.Name}
+						</DialogDescription>
+					</DialogHeader>
+					<Tabs
+						value={canManage ? tab : "tracks"}
+						onValueChange={(value) => setTab(value as TabId)}
+						className="min-h-0 flex-1"
+					>
+						<TabsList variant="line" className="w-full justify-start border-b">
+							<TabsTrigger value="tracks" className="flex-none">
+								Tracks ({subtitleCount})
+							</TabsTrigger>
+							{canManage && (
+								<TabsTrigger value="upload" className="flex-none">
+									Upload
+								</TabsTrigger>
+							)}
+							{canManage && (
+								<TabsTrigger value="search" className="flex-none">
+									Search online
+								</TabsTrigger>
+							)}
+						</TabsList>
+						<div className="min-h-80 overflow-y-auto pt-5">
+							{cultures.isLoading ? (
+								<div className="flex justify-center py-10">
+									<Spinner className="size-7 text-primary" />
+								</div>
+							) : !canManage || tab === "tracks" ? (
+								<TracksTab {...managerProps} />
+							) : tab === "upload" ? (
+								<UploadTab {...managerProps} />
+							) : (
+								<SearchTab {...managerProps} />
+							)}
+						</div>
+					</Tabs>
+					<DialogFooter>
+						<Button variant="ghost" onClick={() => setOpen(false)}>
+							Close
+						</Button>
+					</DialogFooter>
 				</DialogContent>
-				<DialogActions>
-					<Button color="inherit" onClick={() => setOpen(false)}>
-						Close
-					</Button>
-				</DialogActions>
 			</Dialog>
 		</>
 	);

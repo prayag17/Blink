@@ -106,9 +106,28 @@ export const APP_THEMES: Record<AppThemeId, AppThemeDef> = {
 
 export const DEFAULT_THEME_ID: AppThemeId = "blink";
 
-function hexChannels(hex: string) {
+function hexToRgb(hex: string): [number, number, number] {
 	const n = Number.parseInt(hex.slice(1), 16);
-	return `${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}`;
+	return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+
+function hexChannels(hex: string) {
+	return hexToRgb(hex).join(", ");
+}
+
+function relativeLuminance(hex: string) {
+	const [r, g, b] = hexToRgb(hex).map((c) => {
+		const s = c / 255;
+		return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+	});
+	return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+/** White or near-black text, whichever reads better on the given color. */
+export function contrastText(hex: string) {
+	const l = relativeLuminance(hex);
+	const contrastWithWhite = 1.05 / (l + 0.05);
+	return contrastWithWhite >= 3 ? "#ffffff" : "rgba(0, 0, 0, 0.87)";
 }
 
 /**
@@ -126,12 +145,9 @@ export function applyThemeCssVars(def: AppThemeDef) {
 	root.setProperty("--clr-background-default", def.background);
 	root.setProperty("--clr-background-dark", def.backgroundDark);
 	root.setProperty("--clr-background-light", def.backgroundLight);
-	// Referenced by existing components; MUI doesn't emit these without CSS-vars mode.
-	root.setProperty("--mui-palette-primary-main", def.accent);
-	root.setProperty(
-		"--mui-palette-primary-mainChannel",
-		hexChannels(def.accent),
-	);
+	root.setProperty("--clr-accent-foreground", contrastText(def.accent));
+	// "r, g, b" form, for rgba(var(--clr-accent-channel), alpha) in SCSS.
+	root.setProperty("--clr-accent-channel", hexChannels(def.accent));
 	document
 		.querySelector('meta[name="theme-color"]')
 		?.setAttribute("content", def.backgroundDark);

@@ -91,39 +91,44 @@
 }
 
 .library-drawer {
-	// Ensure the drawer paper itself gets the styling
-	&.MuiDrawer-paper {
-		width: 280px;
-		margin: 16px;
-		height: calc(100% - 32px) !important; // float in the middle
-		border-radius: 24px;
-		background: rgba(20, 20, 25, 0.75); // Darker, substantial base
-		backdrop-filter: blur(24px) saturate(180%);
-		border: 1px solid rgba(255, 255, 255, 0.06);
-		box-shadow: 
-			0 24px 48px rgba(0, 0, 0, 0.4),
-			0 4px 8px rgba(0, 0, 0, 0.2);
-		overflow: hidden; // Contain scrollbars
+	// The sheet panel floats inset from the window edge
+	width: 280px;
+	margin: 16px;
+	height: calc(100% - 32px) !important;
+	gap: 0;
+	border-radius: 24px;
+	background: rgba(20, 20, 25, 0.75); // Darker, substantial base
+	backdrop-filter: blur(24px) saturate(180%);
+	border: 1px solid rgba(255, 255, 255, 0.06);
+	box-shadow:
+		0 24px 48px rgba(0, 0, 0, 0.4),
+		0 4px 8px rgba(0, 0, 0, 0.2);
+	overflow-x: hidden;
+	overflow-y: auto;
+
+	&-list {
+		display: flex;
+		flex-direction: column;
+		padding: 8px;
+		gap: 2px;
 	}
 
-	.MuiList-root {
-		padding: 8px; // Reduced from 16px
-		gap: 2px; // Reduced gap
-	}
-
-	.MuiDivider-root {
-		border-color: rgba(255, 255, 255, 0.1);
-		margin: 4px 12px; // Reduced margins
+	[data-slot="separator"] {
+		background-color: rgba(255, 255, 255, 0.1);
+		margin: 4px 12px;
+		width: auto;
 	}
 
 	// Navigation Items
-	.MuiListItemButton-root {
-		border-radius: 12px !important; // Slightly smaller radius
-		padding: 8px 12px; // Reduced padding (was 12px 16px)
+	.list-item-link {
+		position: relative;
+		border-radius: 12px;
+		padding: 8px 12px;
 		margin-bottom: 2px;
+		text-decoration: none;
 		transition: all 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
 		color: rgba(255, 255, 255, 0.6);
-		
+
 		&:hover {
 			background: rgba(255, 255, 255, 0.08);
 			color: #fff;
@@ -131,42 +136,39 @@
 		}
 
 		.material-symbols-rounded {
-			margin-right: 12px; // Reduced spacing
-			font-size: 22px; // Slightly smaller icons usually look better with less padding
+			font-size: 22px;
 			transition: all 0.2s ease;
 			color: inherit;
 		}
 
-		.MuiListItemText-primary {
+		&-label {
 			font-weight: 600;
-			font-size: 0.9rem; // Slightly smaller text
+			font-size: 0.9rem;
 			letter-spacing: 0.02em;
 		}
 	}
 
 	// Active State
 	.library-drawer-item.active {
-		.MuiListItemButton-root {
-			background: linear-gradient(90deg, color-mix(in srgb, #{$clr-accent-default} 20%, transparent), color-mix(in srgb, #{$clr-accent-default} 5%, transparent));
-			color: $clr-accent-default;
-			
-			.material-symbols-rounded {
-				font-variation-settings: 'FILL' 1;
-				color: $clr-accent-default;
-			}
+		background: linear-gradient(90deg, color-mix(in srgb, #{$clr-accent-default} 20%, transparent), color-mix(in srgb, #{$clr-accent-default} 5%, transparent));
+		color: $clr-accent-default;
 
-			// Active Indicator Bar
-			&::before {
-				content: '';
-				position: absolute;
-				left: 0;
-				top: 50%;
-				transform: translateY(-50%);
-				height: 24px;
-				width: 4px;
-				background: $clr-accent-default;
-				border-radius: 0 4px 4px 0;
-			}
+		.material-symbols-rounded {
+			font-variation-settings: 'FILL' 1;
+			color: $clr-accent-default;
+		}
+
+		// Active Indicator Bar
+		&::before {
+			content: '';
+			position: absolute;
+			left: 0;
+			top: 50%;
+			transform: translateY(-50%);
+			height: 24px;
+			width: 4px;
+			background: $clr-accent-default;
+			border-radius: 0 4px 4px 0;
 		}
 	}
 

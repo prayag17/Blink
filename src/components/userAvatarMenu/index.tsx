@@ -1,18 +1,15 @@
-import {
-	Avatar,
-	Divider,
-	IconButton,
-	ListItemIcon,
-	Menu,
-	MenuItem,
-} from "@mui/material";
 import { useNavigate } from "@tanstack/react-router";
-import React, {
-	type MouseEventHandler,
-	useCallback,
-	useMemo,
-	useState,
-} from "react";
+import React, { useCallback } from "react";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Button } from "@/components/ui/button";
+import {
+	DropdownMenu,
+	DropdownMenuContent,
+	DropdownMenuGroup,
+	DropdownMenuItem,
+	DropdownMenuSeparator,
+	DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import useSignOut from "@/utils/hooks/useSignOut";
 import { useApiInContext } from "@/utils/store/api";
 import { useCentralStore } from "@/utils/store/central";
@@ -22,94 +19,57 @@ export const UserAvatarMenu = () => {
 	const user = useCentralStore((s) => s.currentUser);
 	const navigate = useNavigate();
 
-	const [anchorEl, setAnchorEl] = useState<HTMLButtonElement | null>(null);
-	const openMenu = Boolean(anchorEl);
-
-	const handleMenuOpen: MouseEventHandler<HTMLButtonElement> = useCallback(
-		(event) => {
-			setAnchorEl(event.currentTarget);
-		},
-		[],
-	);
-
-	const handleMenuClose = useCallback(() => {
-		setAnchorEl(null);
-	}, []);
-
 	const signOut = useSignOut();
 	const handleLogout = useCallback(async () => {
-		setAnchorEl(null);
 		await signOut();
 	}, [signOut]);
 
-	const menuButtonSx = useMemo(() => ({ p: 0 }), []);
-	const menuStyle = useMemo(() => ({ mt: 2 }), []);
-
 	return (
-		<div>
-			<IconButton sx={menuButtonSx} onClick={handleMenuOpen}>
-				{!!user?.Id &&
-					(user?.PrimaryImageTag === undefined ? (
-						<Avatar className="appBar-avatar" alt={user?.Name ?? "image"}>
-							<span className="material-symbols-rounded appBar-avatar-icon">
-								account_circle
-							</span>
-						</Avatar>
-					) : (
-						<Avatar
-							className="appBar-avatar"
-							src={`${api?.basePath}/Users/${user?.Id}/Images/Primary`}
-							alt={user?.Name ?? "image"}
-						>
-							<span className="material-symbols-rounded appBar-avatar-icon">
-								account_circle
-							</span>
-						</Avatar>
-					))}
-			</IconButton>
-			<Menu
-				anchorEl={anchorEl}
-				open={openMenu}
-				onClose={handleMenuClose}
-				sx={menuStyle}
-				disableScrollLock
-				slotProps={{ paper: { className: "glass" } }}
-			>
-				<MenuItem
-					onClick={() => {
-						handleLogout();
-						handleMenuClose();
-					}}
+		<DropdownMenu modal={false}>
+			<DropdownMenuTrigger asChild>
+				<Button
+					variant="ghost"
+					size="icon-round"
+					aria-label={user?.Name ? `${user.Name} account menu` : "Account menu"}
 				>
-					<ListItemIcon>
+					{!!user?.Id && (
+						<Avatar size="lg" className="appBar-avatar">
+							{user?.PrimaryImageTag !== undefined && (
+								<AvatarImage
+									src={`${api?.basePath}/Users/${user?.Id}/Images/Primary`}
+									alt={user?.Name ?? "image"}
+								/>
+							)}
+							<AvatarFallback>
+								<span className="material-symbols-rounded appBar-avatar-icon">
+									account_circle
+								</span>
+							</AvatarFallback>
+						</Avatar>
+					)}
+				</Button>
+			</DropdownMenuTrigger>
+			<DropdownMenuContent align="end" sideOffset={12} className="w-auto min-w-44">
+				<DropdownMenuGroup>
+					<DropdownMenuItem onSelect={handleLogout}>
 						<span className="material-symbols-rounded">logout</span>
-					</ListItemIcon>
-					Logout
-				</MenuItem>
-				<Divider />
-				<MenuItem
-					onClick={() => {
-						navigate({ to: "/settings/preferences" });
-						handleMenuClose();
-					}}
-				>
-					<ListItemIcon>
+						Logout
+					</DropdownMenuItem>
+				</DropdownMenuGroup>
+				<DropdownMenuSeparator />
+				<DropdownMenuGroup>
+					<DropdownMenuItem
+						onSelect={() => navigate({ to: "/settings/preferences" })}
+					>
 						<span className="material-symbols-rounded">tune</span>
-					</ListItemIcon>
-					Preferences
-				</MenuItem>
-				<MenuItem
-					onClick={() => {
-						navigate({ to: "/settings/about" });
-						handleMenuClose();
-					}}
-				>
-					<ListItemIcon>
+						Preferences
+					</DropdownMenuItem>
+					<DropdownMenuItem onSelect={() => navigate({ to: "/settings/about" })}>
 						<span className="material-symbols-rounded">info</span>
-					</ListItemIcon>
-					About
-				</MenuItem>
-			</Menu>
-		</div>
+						About
+					</DropdownMenuItem>
+				</DropdownMenuGroup>
+			</DropdownMenuContent>
+		</DropdownMenu>
 	);
 };

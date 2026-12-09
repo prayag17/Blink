@@ -1,22 +1,26 @@
-import {
-	Avatar,
-	alpha,
-	Button,
-	Chip,
-	Dialog,
-	DialogActions,
-	DialogContent,
-	DialogContentText,
-	DialogTitle,
-	IconButton,
-	Stack,
-	Tooltip,
-} from "@mui/material";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
-import { useSnackbar } from "notistack";
+import { toast } from "sonner";
 import React, { useState } from "react";
 import AddServerDialog from "@/components/addServerDialog";
+import {
+	AlertDialog,
+	AlertDialogCancel,
+	AlertDialogContent,
+	AlertDialogDescription,
+	AlertDialogFooter,
+	AlertDialogHeader,
+	AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Spinner } from "@/components/ui/spinner";
+import {
+	Tooltip,
+	TooltipContent,
+	TooltipTrigger,
+} from "@/components/ui/tooltip";
+import { cn } from "@/lib/utils";
 import CircularPageLoadingAnimation from "@/components/circularPageLoadingAnimation";
 import {
 	SettingsGroup,
@@ -46,7 +50,6 @@ type PendingAction = { type: "switch" | "remove"; server: ServerInfo } | null;
 function ChangeServerRoute() {
 	const queryClient = useQueryClient();
 	const createApi = useApiInContext((s) => s.createApi);
-	const { enqueueSnackbar } = useSnackbar();
 	const [addServerDialogOpen, setAddServerDialogOpen] = useState(false);
 	const [pending, setPending] = useState<PendingAction>(null);
 	const [busy, setBusy] = useState(false);
@@ -77,10 +80,7 @@ function ChangeServerRoute() {
 			window.location.href = "/";
 		} catch (error) {
 			console.error("Failed to switch server", error);
-			enqueueSnackbar(
-				`Couldn't switch to ${serverName(server)}. Try again, or remove and re-add the server.`,
-				{ variant: "error" },
-			);
+			toast.error(`Couldn't switch to ${serverName(server)}. Try again, or remove and re-add the server.`);
 			setBusy(false);
 			setPending(null);
 		}
@@ -91,12 +91,10 @@ function ChangeServerRoute() {
 		try {
 			await delServer(server.id);
 			await queryClient.invalidateQueries({ queryKey: ["servers"] });
-			enqueueSnackbar(`Removed ${serverName(server)}`, { variant: "success" });
+			toast.success(`Removed ${serverName(server)}`);
 		} catch (error) {
 			console.error("Failed to remove server", error);
-			enqueueSnackbar(`Couldn't remove ${serverName(server)}. Try again.`, {
-				variant: "error",
-			});
+			toast.error(`Couldn't remove ${serverName(server)}. Try again.`);
 		}
 		setBusy(false);
 		setPending(null);
@@ -123,68 +121,52 @@ function ChangeServerRoute() {
 								title={serverName(server)}
 								description={server.address}
 								leading={
-									<Avatar
-										variant="rounded"
-										sx={(theme) => ({
-											mr: 2,
-											width: 42,
-											height: 42,
-											borderRadius: "12px",
-											bgcolor: isActive
-												? alpha(theme.palette.primary.main, 0.16)
-												: "rgb(255 255 255 / 0.06)",
-											color: isActive ? "primary.main" : "text.primary",
-										})}
+									<div
+										className={cn(
+											"mr-4 flex size-[42px] shrink-0 items-center justify-center rounded-xl",
+											isActive
+												? "bg-primary/16 text-primary"
+												: "bg-white/6 text-foreground",
+										)}
 									>
 										<span className="material-symbols-rounded">dns</span>
-									</Avatar>
+									</div>
 								}
 								control={
 									isActive ? (
-										<Chip
-											size="small"
-											color="primary"
-											variant="outlined"
-											label="Connected"
-											icon={
-												<span
-													className="material-symbols-rounded"
-													style={{ fontSize: 16 }}
-												>
-													check
-												</span>
-											}
-										/>
+										<Badge variant="outline" className="border-primary text-primary">
+											<span
+												className="material-symbols-rounded text-base"
+												data-icon="inline-start"
+											>
+												check
+											</span>
+											Connected
+										</Badge>
 									) : (
-										<Stack
-											direction="row"
-											spacing={0.5}
-											sx={{ alignItems: "center" }}
-										>
+										<div className="flex items-center gap-1">
 											<Button
-												size="small"
-												variant="outlined"
-												color="inherit"
+												size="sm"
+												variant="outline"
 												onClick={() => setPending({ type: "switch", server })}
-												sx={{
-													textTransform: "none",
-													borderColor: "rgb(255 255 255 / 0.2)",
-												}}
 											>
 												Switch
 											</Button>
-											<Tooltip title="Remove server">
-												<IconButton
-													aria-label={`Remove ${serverName(server)}`}
-													onClick={() => setPending({ type: "remove", server })}
-													sx={{ color: "text.secondary" }}
-												>
-													<span className="material-symbols-rounded">
-														delete
-													</span>
-												</IconButton>
+											<Tooltip>
+												<TooltipTrigger asChild>
+													<Button
+														variant="ghost"
+														size="icon-round"
+														className="text-muted-foreground"
+														aria-label={`Remove ${serverName(server)}`}
+														onClick={() => setPending({ type: "remove", server })}
+													>
+														<span className="material-symbols-rounded">delete</span>
+													</Button>
+												</TooltipTrigger>
+												<TooltipContent>Remove server</TooltipContent>
 											</Tooltip>
-										</Stack>
+										</div>
 									)
 								}
 							/>
@@ -194,72 +176,53 @@ function ChangeServerRoute() {
 						title="Add a server"
 						description="Connect Blink to another Jellyfin server."
 						leading={
-							<Avatar
-								variant="rounded"
-								sx={{
-									mr: 2,
-									width: 42,
-									height: 42,
-									borderRadius: "12px",
-									bgcolor: "transparent",
-									border: "1px dashed rgb(255 255 255 / 0.25)",
-									color: "text.secondary",
-								}}
-							>
+							<div className="mr-4 flex size-[42px] shrink-0 items-center justify-center rounded-xl border border-dashed border-white/25 text-muted-foreground">
 								<span className="material-symbols-rounded">add</span>
-							</Avatar>
+							</div>
 						}
 						onClick={() => setAddServerDialogOpen(true)}
 					/>
 				</SettingsGroup>
 			</SettingsSection>
 
-			<Dialog
+			<AlertDialog
 				open={Boolean(pending)}
-				onClose={() => !busy && setPending(null)}
-				maxWidth="xs"
-				fullWidth
+				onOpenChange={(open) => !open && !busy && setPending(null)}
 			>
-				{pending && (
-					<>
-						<DialogTitle>
-							{pending.type === "switch"
-								? `Switch to ${serverName(pending.server)}?`
-								: `Remove ${serverName(pending.server)}?`}
-						</DialogTitle>
-						<DialogContent>
-							<DialogContentText>
-								{pending.type === "switch"
-									? `You'll be signed out of ${serverName(activeServer)} and asked to sign in on ${serverName(pending.server)}.`
-									: "Blink will forget this server. You can add it again at any time."}
-							</DialogContentText>
-						</DialogContent>
-						<DialogActions sx={{ px: 3, pb: 2.5 }}>
-							<Button
-								color="inherit"
-								onClick={() => setPending(null)}
-								disabled={busy}
-								sx={{ textTransform: "none" }}
-							>
-								Cancel
-							</Button>
-							<Button
-								variant="contained"
-								color={pending.type === "remove" ? "error" : "primary"}
-								loading={busy}
-								onClick={() =>
-									pending.type === "switch"
-										? handleSwitch(pending.server)
-										: handleRemove(pending.server)
-								}
-								sx={{ textTransform: "none" }}
-							>
-								{pending.type === "switch" ? "Switch server" : "Remove server"}
-							</Button>
-						</DialogActions>
-					</>
-				)}
-			</Dialog>
+				<AlertDialogContent>
+					{pending && (
+						<>
+							<AlertDialogHeader>
+								<AlertDialogTitle>
+									{pending.type === "switch"
+										? `Switch to ${serverName(pending.server)}?`
+										: `Remove ${serverName(pending.server)}?`}
+								</AlertDialogTitle>
+								<AlertDialogDescription>
+									{pending.type === "switch"
+										? `You'll be signed out of ${serverName(activeServer)} and asked to sign in on ${serverName(pending.server)}.`
+										: "Blink will forget this server. You can add it again at any time."}
+								</AlertDialogDescription>
+							</AlertDialogHeader>
+							<AlertDialogFooter>
+								<AlertDialogCancel disabled={busy}>Cancel</AlertDialogCancel>
+								<Button
+									variant={pending.type === "remove" ? "destructive" : "default"}
+									disabled={busy}
+									onClick={() =>
+										pending.type === "switch"
+											? handleSwitch(pending.server)
+											: handleRemove(pending.server)
+									}
+								>
+									{busy && <Spinner data-icon="inline-start" />}
+									{pending.type === "switch" ? "Switch server" : "Remove server"}
+								</Button>
+							</AlertDialogFooter>
+						</>
+					)}
+				</AlertDialogContent>
+			</AlertDialog>
 
 			<AddServerDialog
 				open={addServerDialogOpen}

@@ -264,11 +264,10 @@
 	&-options {
 		display: flex;
 		align-items: center;
-		justify-content: space-between;
 		margin: -0.25rem 0;
 	}
 
-	&-submit.MuiButton-root {
+	&-submit {
 		height: 48px;
 		border-radius: 12px;
 		font-weight: 700;

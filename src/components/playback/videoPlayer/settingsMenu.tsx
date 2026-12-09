@@ -1,24 +1,29 @@
-import {
-	IconButton,
-	ListItemIcon,
-	MenuItem,
-	MenuList,
-	Popover,
-	Switch,
-	TextField,
-	Typography,
-} from "@mui/material";
-import { toNumber } from "lodash";
-import React, {
-	type ChangeEventHandler,
-	useCallback,
-	useEffect,
-	useMemo,
-	useState,
-	useTransition,
-} from "react";
+import React, { useState, useTransition } from "react";
 import { useShallow } from "zustand/shallow";
 import SubtitleStyleEditor from "@/components/subtitleStyleEditor";
+import { Button } from "@/components/ui/button";
+import {
+	Field,
+	FieldGroup,
+	FieldLabel,
+	FieldSeparator,
+} from "@/components/ui/field";
+import { Item, ItemActions, ItemContent, ItemMedia, ItemTitle } from "@/components/ui/item";
+import {
+	Popover,
+	PopoverContent,
+	PopoverTitle,
+	PopoverTrigger,
+} from "@/components/ui/popover";
+import {
+	Select,
+	SelectContent,
+	SelectGroup,
+	SelectItem,
+	SelectTrigger,
+	SelectValue,
+} from "@/components/ui/select";
+import { Switch } from "@/components/ui/switch";
 import { useApiInContext } from "@/utils/store/api";
 import {
 	changeAudioTrack,
@@ -26,26 +31,19 @@ import {
 	usePlaybackStore,
 } from "@/utils/store/playback";
 
-type VideoPlayerSettingsMenuProps = {
-	settingsMenuRef: HTMLButtonElement | null;
-	handleClose: () => void;
-};
+/** The cog button in the video player and the settings popover it opens. */
+const VideoPlayerSettingsMenu = () => {
+	const [open, setOpen] = useState(false);
+	const [view, setView] = useState<"main" | "subtitleStyle">("main");
 
-const VideoPlayerSettingsMenu = ({
-	settingsMenuRef,
-	handleClose,
-}: VideoPlayerSettingsMenuProps) => {
-	const settingsMenuOpen = useMemo(() => {
-		return Boolean(settingsMenuRef);
-	}, [settingsMenuRef]);
+	const handleOpenChange = (next: boolean) => {
+		setOpen(next);
+		// Always reopen on the main view
+		if (!next) setView("main");
+	};
+	const handleClose = () => handleOpenChange(false);
 
 	const api = useApiInContext((state) => state.api);
-
-	const [view, setView] = useState<"main" | "subtitleStyle">("main");
-	// Always reopen on the main view
-	useEffect(() => {
-		if (!settingsMenuOpen) setView("main");
-	}, [settingsMenuOpen]);
 
 	const {
 		mediaSource,
@@ -62,140 +60,143 @@ const VideoPlayerSettingsMenu = ({
 	);
 
 	const [subtitleIsChanging, startSubtitleChange] = useTransition();
-	const handleSubtitleChange: ChangeEventHandler<
-		HTMLInputElement | HTMLTextAreaElement
-	> = useCallback(
-		(e) => {
-			startSubtitleChange(() => {
-				if (mediaSource.subtitle.allTracks) {
-					changeSubtitleTrack(
-						toNumber(e.target.value),
-						mediaSource.subtitle.allTracks,
-					);
-					handleClose();
-				}
-			});
-		},
-		[mediaSource.subtitle?.allTracks],
-	);
+	const handleSubtitleChange = (value: string) => {
+		startSubtitleChange(() => {
+			if (mediaSource.subtitle.allTracks) {
+				changeSubtitleTrack(Number(value), mediaSource.subtitle.allTracks);
+				handleClose();
+			}
+		});
+	};
 
 	const [audioTackIsChanging, startAudioTrackChange] = useTransition();
-	const handleAudioTrackChange: ChangeEventHandler<
-		HTMLInputElement | HTMLTextAreaElement
-	> = (e) => {
-		// setPlaying(false);
+	const handleAudioTrackChange = (value: string) => {
 		startAudioTrackChange(() => {
 			if (api && mediaSource.audio.allTracks) {
-				changeAudioTrack(toNumber(e.target.value), api);
+				changeAudioTrack(Number(value), api);
 				handleClose();
 				setIsBuffering(true);
 			}
 		});
-
-		// setPlaying(true);
 	};
 
 	return (
-		<Popover
-			anchorEl={settingsMenuRef}
-			open={settingsMenuOpen}
-			onClose={handleClose}
-			slotProps={{
-				paper: {
-					style: {
-						maxHeight: "min(36em, 80vh)",
-						overflowY: "auto",
-						display: "flex",
-						flexDirection: "column",
-						gap: "1em",
-						width: "24em",
-						padding: "1em",
-						borderRadius: "12px",
-					},
-					className: "glass",
-				},
-			}}
-			anchorOrigin={{
-				vertical: "bottom",
-				horizontal: "right",
-			}}
-			transformOrigin={{
-				vertical: "top",
-				horizontal: "right",
-			}}
-		>
-			{view === "subtitleStyle" ? (
-				<>
-					<div style={{ display: "flex", alignItems: "center", gap: "0.5em" }}>
-						<IconButton
-							size="small"
-							onClick={() => setView("main")}
-							aria-label="Back"
-						>
-							<span className="material-symbols-rounded">arrow_back</span>
-						</IconButton>
-						<Typography variant="subtitle1" sx={{ fontWeight: 500 }}>
-							Subtitle appearance
-						</Typography>
-					</div>
-					<SubtitleStyleEditor />
-				</>
-			) : (
-				<>
-					<TextField
-						select
-						label="Audio"
-						variant="outlined"
-						value={mediaSource.audio?.track}
-						onChange={handleAudioTrackChange}
-						fullWidth
-						disabled={audioTackIsChanging}
-					>
-						{mediaSource.audio?.allTracks?.map((sub) => (
-							<MenuItem key={sub.Index} value={sub.Index}>
-								{sub.DisplayTitle}
-							</MenuItem>
-						))}
-					</TextField>
-					<TextField
-						select
-						label="Subtitles"
-						variant="outlined"
-						value={mediaSource.subtitle?.track}
-						onChange={handleSubtitleChange}
-						fullWidth
-						disabled={mediaSource.subtitle?.track === -2 || subtitleIsChanging}
-					>
-						<MenuItem key={-1} value={-1}>
-							No Subtitle
-						</MenuItem>
-						{mediaSource.subtitle?.allTracks?.map((sub) => (
-							<MenuItem key={sub.Index} value={sub.Index}>
-								{sub.DisplayTitle}
-							</MenuItem>
-						))}
-					</TextField>
-					<MenuList disablePadding>
-						<MenuItem onClick={() => setView("subtitleStyle")}>
-							<ListItemIcon>
-								<span className="material-symbols-rounded">subtitles</span>
-							</ListItemIcon>
-							<Typography sx={{ flexGrow: 1 }}>Subtitle appearance</Typography>
-							<span className="material-symbols-rounded">chevron_right</span>
-						</MenuItem>
-						<MenuItem onClick={toggleShowStatsForNerds}>
-							<Typography
-								sx={{
-									flexGrow: 1,
-								}}
+		<Popover open={open} onOpenChange={handleOpenChange}>
+			<PopoverTrigger asChild>
+				<Button variant="ghost" size="icon-round" aria-label="Player settings">
+					<span className="material-symbols-rounded">settings</span>
+				</Button>
+			</PopoverTrigger>
+			<PopoverContent
+				align="end"
+				className="glass max-h-[min(36em,80vh)] w-[24em] gap-4 overflow-y-auto rounded-xl p-4"
+			>
+				{view === "subtitleStyle" ? (
+					<>
+						<div className="flex items-center gap-2">
+							<Button
+								variant="ghost"
+								size="icon-round-sm"
+								onClick={() => setView("main")}
+								aria-label="Back"
 							>
-								Stats for Nerds
-							</Typography>
-							<Switch checked={showStatsForNerds} />
-						</MenuItem>
-					</MenuList>
-				</>
-			)}
+								<span className="material-symbols-rounded">arrow_back</span>
+							</Button>
+							<PopoverTitle className="text-base">Subtitle appearance</PopoverTitle>
+						</div>
+						<SubtitleStyleEditor />
+					</>
+				) : (
+					<>
+						<PopoverTitle className="sr-only">Player settings</PopoverTitle>
+						<FieldGroup className="gap-4">
+							<Field data-disabled={audioTackIsChanging || undefined}>
+								<FieldLabel htmlFor="player-audio-track">Audio</FieldLabel>
+								<Select
+									value={
+										mediaSource.audio?.track !== undefined
+											? String(mediaSource.audio.track)
+											: undefined
+									}
+									onValueChange={handleAudioTrackChange}
+									disabled={audioTackIsChanging}
+								>
+									<SelectTrigger id="player-audio-track" className="w-full">
+										<SelectValue placeholder="Audio track" />
+									</SelectTrigger>
+									<SelectContent position="popper">
+										<SelectGroup>
+											{mediaSource.audio?.allTracks?.map((track) => (
+												<SelectItem key={track.Index} value={String(track.Index)}>
+													{track.DisplayTitle}
+												</SelectItem>
+											))}
+										</SelectGroup>
+									</SelectContent>
+								</Select>
+							</Field>
+							<Field
+								data-disabled={
+									mediaSource.subtitle?.track === -2 ||
+									subtitleIsChanging ||
+									undefined
+								}
+							>
+								<FieldLabel htmlFor="player-subtitle-track">Subtitles</FieldLabel>
+								<Select
+									value={
+										mediaSource.subtitle?.track !== undefined
+											? String(mediaSource.subtitle.track)
+											: undefined
+									}
+									onValueChange={handleSubtitleChange}
+									disabled={mediaSource.subtitle?.track === -2 || subtitleIsChanging}
+								>
+									<SelectTrigger id="player-subtitle-track" className="w-full">
+										<SelectValue placeholder="Subtitles" />
+									</SelectTrigger>
+									<SelectContent position="popper">
+										<SelectGroup>
+											<SelectItem value="-1">No Subtitle</SelectItem>
+											{mediaSource.subtitle?.allTracks?.map((track) => (
+												<SelectItem key={track.Index} value={String(track.Index)}>
+													{track.DisplayTitle}
+												</SelectItem>
+											))}
+										</SelectGroup>
+									</SelectContent>
+								</Select>
+							</Field>
+							<FieldSeparator />
+						</FieldGroup>
+						<div className="flex flex-col gap-1">
+							<Item asChild size="sm" className="hover:bg-muted">
+								<button type="button" onClick={() => setView("subtitleStyle")}>
+									<ItemMedia>
+										<span className="material-symbols-rounded">subtitles</span>
+									</ItemMedia>
+									<ItemContent>
+										<ItemTitle>Subtitle appearance</ItemTitle>
+									</ItemContent>
+									<ItemActions>
+										<span className="material-symbols-rounded">chevron_right</span>
+									</ItemActions>
+								</button>
+							</Item>
+							<Field orientation="horizontal" className="px-3 py-2">
+								<FieldLabel htmlFor="player-stats-for-nerds" className="flex-1">
+									Stats for Nerds
+								</FieldLabel>
+								<Switch
+									id="player-stats-for-nerds"
+									checked={showStatsForNerds}
+									onCheckedChange={toggleShowStatsForNerds}
+								/>
+							</Field>
+						</div>
+					</>
+				)}
+			</PopoverContent>
 		</Popover>
 	);
 };

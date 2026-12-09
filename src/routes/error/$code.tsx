@@ -1,7 +1,7 @@
-import { Button, Typography } from "@mui/material";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { relaunch } from "@tauri-apps/plugin-process";
 import React from "react";
+import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/error/$code")({
 	component: ErrorRoute,
@@ -22,29 +22,18 @@ function ErrorRoute() {
 					>
 						report
 					</span>
-					<Typography
-						variant="h5"
-						sx={{
-							fontWeight: 500,
-						}}
-					>
-						Error connecting server.
-					</Typography>
-					<Typography variant="subtitle2" style={{ opacity: 0.6 }}>
+					<h1 className="text-2xl font-medium">Error connecting server.</h1>
+					<p className="text-sm font-medium text-muted-foreground">
 						Check your internet connection or contact your server administrator
-					</Typography>
+					</p>
 					<div
 						className="flex flex-center"
 						style={{ gap: "1em", marginTop: "0.5em" }}
 					>
-						<Button
-							component={Link}
-							to="/setup/server/list"
-							variant="contained"
-						>
-							Change Server
+						<Button asChild size="lg">
+							<Link to="/setup/server/list">Change Server</Link>
 						</Button>
-						<Button variant="contained" onClick={async () => await relaunch()}>
+						<Button size="lg" onClick={async () => await relaunch()}>
 							Restart Blink
 						</Button>
 					</div>

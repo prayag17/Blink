@@ -1,7 +1,7 @@
 import { useApiInContext } from "@/utils/store/api";
 import { usePhotosPlayback } from "@/utils/store/photosPlayback";
 import { createFileRoute } from "@tanstack/react-router";
-import React, { type MouseEvent, useCallback, useMemo, useState } from "react";
+import React, { useCallback, useMemo, useState } from "react";
 
 import { AnimatePresence, motion } from "motion/react";
 //@ts-ignore
@@ -11,15 +11,16 @@ import { save } from "@tauri-apps/plugin-dialog";
 
 import "./photos.scss";
 import getImageUrlsApi from "@/utils/methods/getImageUrlsApi";
+import { Button } from "@/components/ui/button";
 import {
-	IconButton,
-	ListItemIcon,
-	ListItemText,
-	Menu,
-	MenuItem,
-} from "@mui/material";
+	ContextMenu,
+	ContextMenuContent,
+	ContextMenuGroup,
+	ContextMenuItem,
+	ContextMenuTrigger,
+} from "@/components/ui/context-menu";
 import { download } from "@tauri-apps/plugin-upload";
-import { useSnackbar } from "notistack";
+import { toast } from "sonner";
 
 export const Route = createFileRoute("/_api/player/photos")({
 	component: PhotosPlayer,
@@ -29,7 +30,6 @@ function PhotosPlayer() {
 	const api = useApiInContext((s) => s.api);
 	const [photos, startIndex] = usePhotosPlayback((s) => [s.photos, s.index]);
 	const [currentIndex, setCurrentIndex] = useState(startIndex);
-	const { enqueueSnackbar } = useSnackbar();
 	const currentPhoto = useMemo(
 		() => photos?.[currentIndex],
 		[photos, currentIndex],
@@ -77,22 +77,6 @@ function PhotosPlayer() {
 		setCurrentIndex(currentIndex + 1);
 	}, [currentIndex]);
 
-	const [contextMenu, setContextMenu] = useState<{
-		mouseX: number;
-		mouseY: number;
-	} | null>(null);
-	const handleShowContextMenu = (e: MouseEvent) => {
-		e.preventDefault();
-		if (contextMenu === null) {
-			setContextMenu({ mouseX: e.clientX + 2, mouseY: e.clientY - 6 });
-		} else {
-			setContextMenu(null);
-		}
-	};
-	const handleContextMenuClose = useCallback(() => {
-		setContextMenu(null);
-	}, []);
-
 	const handleImageDownload = useCallback(async () => {
 		const pathToSave = await save({
 			filters: [
@@ -108,7 +92,7 @@ function PhotosPlayer() {
 				`${api?.basePath}/Items/${currentPhoto?.Id}/Download?ApiKey=${api?.accessToken}`,
 				pathToSave,
 			);
-			enqueueSnackbar("Image download queued.", { variant: "info" });
+			toast.info("Image download queued.");
 		}
 	}, [currentIndex]);
 
@@ -130,31 +114,36 @@ function PhotosPlayer() {
 					className="photos-currentPhoto"
 				/>
 			</AnimatePresence>
-			<div className="photos-actions" onContextMenu={handleShowContextMenu}>
-				<IconButton onClick={handlePhotosChangePrev}>
-					<span className="material-symbols-rounded">chevron_left</span>
-				</IconButton>
-				<IconButton onClick={handlePhotosChangeNext}>
-					<span className="material-symbols-rounded">chevron_right</span>
-				</IconButton>
-			</div>
-			<Menu
-				open={!!contextMenu?.mouseX}
-				onClose={handleContextMenuClose}
-				anchorReference="anchorPosition"
-				anchorPosition={
-					contextMenu !== null
-						? { left: contextMenu.mouseX, top: contextMenu.mouseY }
-						: undefined
-				}
-			>
-				<MenuItem onClick={handleImageDownload}>
-					<ListItemIcon>
-						<span className="material-symbols-rounded">download</span>
-					</ListItemIcon>
-					<ListItemText>Download</ListItemText>
-				</MenuItem>
-			</Menu>
+			<ContextMenu>
+				<ContextMenuTrigger asChild>
+					<div className="photos-actions">
+						<Button
+							variant="ghost"
+							size="icon-round"
+							onClick={handlePhotosChangePrev}
+							aria-label="Previous photo"
+						>
+							<span className="material-symbols-rounded">chevron_left</span>
+						</Button>
+						<Button
+							variant="ghost"
+							size="icon-round"
+							onClick={handlePhotosChangeNext}
+							aria-label="Next photo"
+						>
+							<span className="material-symbols-rounded">chevron_right</span>
+						</Button>
+					</div>
+				</ContextMenuTrigger>
+				<ContextMenuContent>
+					<ContextMenuGroup>
+						<ContextMenuItem onSelect={handleImageDownload}>
+							<span className="material-symbols-rounded">download</span>
+							Download
+						</ContextMenuItem>
+					</ContextMenuGroup>
+				</ContextMenuContent>
+			</ContextMenu>
 			<div className="photos-overlay">
 				<div className="photos-preview-container">{allPhotos}</div>
 			</div>

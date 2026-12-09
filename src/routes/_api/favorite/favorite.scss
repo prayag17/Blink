@@ -30,28 +30,27 @@
             }
         }
 
-        .MuiTabs-root {
-            min-height: 40px;
-            // Negative margins cancel the scroller padding below, so the layout is unchanged
+        .favorite-tabs {
+            // Scroll sideways when there are more sections than fit
             margin: calc(1em - 8px) 0 -16px -12px;
-            
-            .MuiTabs-indicator {
-                display: none; // Hide default indicator
+            overflow-x: auto;
+            scrollbar-width: none;
+
+            [data-slot="tabs-list"] {
+                height: auto;
+                padding: 8px 0 16px; // Room for the selected pill's shadow
+                background: transparent;
+                border-radius: 0;
             }
 
-            // Tabs clip their content; pad the scroller so the selected pill's shadow fits
-            .MuiTabs-scroller {
-                padding: 8px 0 16px;
-            }
-
-            .MuiTab-root {
-                text-transform: none;
+            [data-slot="tabs-trigger"] {
+                flex: none;
+                height: auto;
                 font-size: 0.9rem;
                 font-weight: 500;
                 color: rgba(255, 255, 255, 0.6);
                 padding: 8px 20px;
                 min-height: 36px;
-                min-width: fit-content;
                 border-radius: 100px;
                 margin-right: 8px;
                 transition: all $transition-time-fast ease;
@@ -68,7 +67,7 @@
                     border-color: rgba(255, 255, 255, 0.2);
                 }
 
-                &.Mui-selected {
+                &[data-state="active"] {
                     color: #fff;
                     font-weight: 600;
                     background-color: $clr-accent-default;
@@ -121,20 +120,6 @@
             // Adjust for different card types if needed
             &.grid-landscape {
                 grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-            }
-        }
-
-        .empty-state {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            height: 300px;
-            color: rgba(255, 255, 255, 0.4);
-            
-            h3 {
-                margin-top: 1em;
-                font-weight: 400;
             }
         }
     }

@@ -1,7 +1,5 @@
-import Button from "@mui/material/Button";
-import Typography from "@mui/material/Typography";
-import React from "react";
-import { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
+import { Button } from "@/components/ui/button";
 
 const ShowMoreText = ({
 	content,
@@ -14,53 +12,36 @@ const ShowMoreText = ({
 }) => {
 	const [displayFull, setDisplayFull] = useState(false);
 	const [isOverflowing, setIsOverflowing] = useState(false);
-	const textRef = useRef<HTMLDivElement>(null);
+	const textRef = useRef<HTMLParagraphElement>(null);
 
 	useEffect(() => {
 		if (textRef.current) {
-			if (textRef.current.offsetHeight < textRef.current.scrollHeight) {
-				setIsOverflowing(true);
-			} else {
-				setIsOverflowing(false);
-			}
-			// textRef.current.
+			setIsOverflowing(
+				textRef.current.offsetHeight < textRef.current.scrollHeight,
+			);
 		}
 	}, []);
 	return (
 		<div
-			className="flex flex-column"
 			{...extraProps}
-			style={{
-				alignItems: "flex-end",
-				gap: "1em",
-				opacity: 0.8,
-			}}
+			className="flex flex-col items-end gap-4 opacity-80"
 		>
-			<Typography
+			<p
 				ref={textRef}
 				key={displayFull ? "full" : "collapsed"}
+				className="w-full overflow-hidden text-sm font-light text-ellipsis"
 				style={{
 					display: "-webkit-box",
-					textOverflow: "ellipsis",
-					overflow: "hidden",
 					WebkitLineClamp: displayFull ? "none" : (collapsedLines ?? 2),
 					WebkitBoxOrient: "vertical",
-					width: "100%",
-				}}
-				variant="subtitle2"
-				sx={{
-					fontWeight: 300,
 				}}
 			>
 				{content}
-			</Typography>
+			</p>
 			{content.length > 0 && isOverflowing && (
 				<Button
-					//@ts-ignore
-					color="white"
-					variant="outlined"
+					variant="outline"
 					onClick={() => setDisplayFull((state) => !state)}
-					// key={displayFull}
 				>
 					{displayFull ? "Show less" : "Show more"}
 				</Button>

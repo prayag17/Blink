@@ -1,5 +1,4 @@
 import type { BaseItemKind } from "@jellyfin/sdk/lib/generated-client";
-import { Typography } from "@mui/material";
 import React from "react";
 import { getTypeIcon } from "../utils/iconsCollection";
 
@@ -45,12 +44,8 @@ const CarouselTickers = React.memo(
 					</div>
 				)}
 				<div>
-					<Typography variant="subtitle1" className="carousel-ticker-title">
-						{itemName}
-					</Typography>
-					<Typography variant="caption" className="carousel-ticker-year">
-						{itemYear}
-					</Typography>
+					<p className="carousel-ticker-title text-base">{itemName}</p>
+					<span className="carousel-ticker-year text-xs">{itemYear}</span>
 				</div>
 			</div>
 		);

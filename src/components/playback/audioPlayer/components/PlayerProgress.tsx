@@ -1,6 +1,6 @@
-import Slider from "@mui/material/Slider";
-import Typography from "@mui/material/Typography";
 import React, { useEffect, useState } from "react";
+import { Slider } from "@/components/ui/slider";
+import { cn } from "@/lib/utils";
 import { getRuntimeMusic } from "@/utils/date/time";
 
 interface PlayerProgressProps {
@@ -33,46 +33,37 @@ const PlayerProgress = ({
 		}
 	}, [progress, isScrubbing]);
 
-	const handleChange = (_: Event, value: number | number[]) => {
+	const handleChange = ([value]: number[]) => {
 		setIsScrubbing(true);
-		const newValue = Array.isArray(value) ? value[0] : value;
-		setSliderValue(newValue);
-		onSeek?.(newValue);
+		setSliderValue(value);
+		onSeek?.(value);
 	};
 
-	const handleChangeCommitted = (_: unknown, value: number | number[]) => {
+	const handleChangeCommitted = ([value]: number[]) => {
 		setIsScrubbing(false);
-		const newValue = Array.isArray(value) ? value[0] : value;
-		onSeekCommit(newValue);
+		onSeekCommit(value);
 	};
+
+	const slider = (
+		<Slider
+			className={layout === "bare" ? className : undefined}
+			value={[sliderValue]}
+			step={1}
+			max={duration || 1}
+			onValueChange={handleChange}
+			onValueCommit={handleChangeCommitted}
+			aria-label="Seek"
+		/>
+	);
 
 	if (layout === "bare") {
-		return (
-			<Slider
-				className={className}
-				value={sliderValue}
-				step={1}
-				size="small"
-				max={duration}
-				onChange={handleChange}
-				onChangeCommitted={handleChangeCommitted}
-				aria-label="Seek"
-			/>
-		);
+		return slider;
 	}
 
 	if (layout === "stacked") {
 		return (
 			<div className="player-progress-stacked">
-				<Slider
-					value={sliderValue}
-					step={1}
-					size="small"
-					max={duration}
-					onChange={handleChange}
-					onChangeCommitted={handleChangeCommitted}
-					aria-label="Seek"
-				/>
+				{slider}
 				<div className="player-progress-stacked-times">
 					<span>{getRuntimeMusic(sliderValue)}</span>
 					<span>-{getRuntimeMusic(Math.max(duration - sliderValue, 0))}</span>
@@ -83,51 +74,15 @@ const PlayerProgress = ({
 
 	return (
 		<div
-			className={className}
-			style={{
-				width: "100%",
-				display: "flex",
-				gap: "1em",
-				alignItems: "center",
-				justifyContent: "center",
-			}}
+			className={cn("flex w-full items-center justify-center gap-4", className)}
 		>
-			<Typography
-				variant="subtitle2"
-				style={{
-					opacity: 0.8,
-					minWidth: "3.5em",
-					textAlign: "right",
-					fontVariantNumeric: "tabular-nums",
-				}}
-				sx={{
-					fontWeight: 300,
-				}}
-			>
+			<span className="player-progress-time min-w-[3.5em] text-right text-sm font-light tabular-nums opacity-80">
 				{getRuntimeMusic(sliderValue)}
-			</Typography>
-			<Slider
-				value={sliderValue}
-				step={1}
-				size="small"
-				max={duration}
-				onChange={handleChange}
-				onChangeCommitted={handleChangeCommitted}
-			/>
-			<Typography
-				variant="subtitle2"
-				style={{
-					opacity: 0.8,
-					minWidth: "3.5em",
-					textAlign: "left",
-					fontVariantNumeric: "tabular-nums",
-				}}
-				sx={{
-					fontWeight: 300,
-				}}
-			>
+			</span>
+			{slider}
+			<span className="player-progress-time min-w-[3.5em] text-left text-sm font-light tabular-nums opacity-80">
 				{getRuntimeMusic(duration)}
-			</Typography>
+			</span>
 		</div>
 	);
 };

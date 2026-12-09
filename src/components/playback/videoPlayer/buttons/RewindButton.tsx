@@ -1,4 +1,4 @@
-import { IconButton } from "@mui/material";
+import { Button } from "@/components/ui/button";
 import React from "react";
 import { useShallow } from "zustand/shallow";
 import { usePlaybackStore } from "@/utils/store/playback";
@@ -21,13 +21,13 @@ const RewindButton = () => {
 	}, [seekBackward]);
 
 	return (
-		<IconButton
+		<Button variant="ghost" size="icon-round"
 			onClick={() => {
 				seekBackward(15);
 			}}
 		>
 			<span className="material-symbols-rounded fill">fast_rewind</span>
-		</IconButton>
+		</Button>
 	);
 };
 

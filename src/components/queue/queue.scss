@@ -24,7 +24,7 @@
 			gap: 0.125rem;
 			flex-shrink: 0;
 
-			.MuiIconButton-root {
+			[data-slot="button"] {
 				color: rgb(255 255 255 / 0.75);
 				&:hover {
 					color: white;
@@ -283,7 +283,7 @@
 		font-variant-numeric: tabular-nums;
 	}
 
-	&-remove.MuiIconButton-root {
+	&-remove {
 		flex-shrink: 0;
 		color: rgb(255 255 255 / 0.7);
 		opacity: 0;
@@ -314,7 +314,7 @@
 }
 
 // Queue drawer (mini player / video player)
-.queue-drawer-paper.MuiPaper-root {
+.queue-drawer-paper {
 	width: 420px;
 	max-width: 100%;
 	padding: 1.25rem 1rem 0 1.25rem;

@@ -1,63 +1,28 @@
-import {
-	ListItem,
-	ListItemButton,
-	type ListItemProps,
-	ListItemText,
-} from "@mui/material";
-import { createLink, Link } from "@tanstack/react-router";
+import { createLink } from "@tanstack/react-router";
 import React, { forwardRef, type ReactNode } from "react";
+import { Item, ItemContent, ItemMedia, ItemTitle } from "@/components/ui/item";
+import { cn } from "@/lib/utils";
 
-interface MUIListItemLinkProps extends ListItemProps<"a"> {
+interface ListItemLinkProps extends React.ComponentPropsWithoutRef<"a"> {
 	icon?: ReactNode;
 	primary: string;
-	className?: string;
 }
 
-const CreatedListItemLink = forwardRef<HTMLAnchorElement, MUIListItemLinkProps>(
-	(props, ref) => (
-		<ListItem component="a" ref={ref} {...props}>
-			<ListItemButton
-				sx={{
-					color: "inherit",
-					textDecoration: "none",
-				}}
-			>
-				<div className="material-symbols-rounded">{props.icon}</div>
-				<ListItemText primary={props.primary} />
-			</ListItemButton>
-		</ListItem>
+const CreatedListItemLink = forwardRef<HTMLAnchorElement, ListItemLinkProps>(
+	({ icon, primary, className, ...props }, ref) => (
+		<Item asChild size="sm" className={cn("list-item-link", className)}>
+			<a ref={ref} {...props}>
+				<ItemMedia>
+					<span className="material-symbols-rounded">{icon}</span>
+				</ItemMedia>
+				<ItemContent>
+					<ItemTitle className="list-item-link-label">{primary}</ItemTitle>
+				</ItemContent>
+			</a>
+		</Item>
 	),
 );
 
 const ListItemLink = createLink(CreatedListItemLink);
 
 export default ListItemLink;
-
-/* export default function ListItemLink(props: ListItemLinkProps) {
-	const { icon, primary, to, className } = props;
-
-	return (
-		<li>
-			{/* @ts-expect-error /*}
-			<ListItem
-				component={Link}
-				activeClassName="active"
-				className={className}
-				to={to}
-			>
-				<ListItemButton
-					style={{
-						borderRadius: "100px",
-						gap: "0.85em",
-						color: "white",
-						textDecoration: "none",
-					}}
-				>
-					<div className="material-symbols-rounded">{icon}</div>
-					<ListItemText primary={primary} />
-				</ListItemButton>
-			</ListItem>
-		</li>
-	);
-}
- */

@@ -1,28 +1,24 @@
-import {
-	Avatar,
-	alpha,
-	Box,
-	Divider,
-	IconButton,
-	List,
-	ListItemButton,
-	type ListItemButtonProps,
-	Stack,
-	Tooltip,
-	Typography,
-} from "@mui/material";
 import { useQuery } from "@tanstack/react-query";
 import {
 	createFileRoute,
-	createLink,
+	Link,
 	Outlet,
 	useLocation,
 	useNavigate,
 } from "@tanstack/react-router";
-import React, { forwardRef, useEffect } from "react";
+import React, { useEffect } from "react";
 import { useShallow } from "zustand/shallow";
 import blinkIcon from "@/assets/icon.svg";
 import BackButton from "@/components/buttons/backButton";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Button } from "@/components/ui/button";
+import { Separator } from "@/components/ui/separator";
+import {
+	Tooltip,
+	TooltipContent,
+	TooltipTrigger,
+} from "@/components/ui/tooltip";
+import { cn } from "@/lib/utils";
 import useSignOut from "@/utils/hooks/useSignOut";
 import { getSystemInfoQueryOptions } from "@/utils/queries/about";
 import { useApiInContext } from "@/utils/store/api";
@@ -43,11 +39,10 @@ const NAV_ITEMS = [
 const NAV_ITEM_HEIGHT = 44;
 const NAV_ITEM_GAP = 2;
 
-const NavLinkButton = createLink(
-	forwardRef<HTMLAnchorElement, ListItemButtonProps<"a">>((props, ref) => (
-		<ListItemButton component="a" ref={ref} {...props} />
-	)),
-);
+// Theme-tinted glow, echoing the login screens
+const ASIDE_BACKGROUND = `radial-gradient(140% 55% at 0% 0%, color-mix(in srgb, var(--primary) 16%, transparent), transparent 62%),
+	radial-gradient(120% 45% at 100% 100%, color-mix(in srgb, var(--clr-secondary-default) 14%, transparent), transparent 65%),
+	var(--clr-background-dark)`;
 
 function SettingsRoute() {
 	const setBackdrop = useBackdropStore(useShallow((s) => s.setBackdrop));
@@ -75,206 +70,124 @@ function SettingsRoute() {
 			: undefined;
 
 	return (
-		<Box
-			sx={{
-				display: "grid",
-				gridTemplateColumns: { xs: "1fr", md: "17rem 1fr" },
-				gridTemplateRows: { xs: "auto minmax(0, 1fr)", md: "minmax(0, 1fr)" },
-				width: "100vw",
-				height: "100vh",
-				bgcolor: "background.default",
-			}}
-		>
-			<Box
-				component="aside"
-				sx={(theme) => ({
-					display: "flex",
-					flexDirection: { xs: "row", md: "column" },
-					alignItems: { xs: "center", md: "stretch" },
-					gap: { xs: 1, md: 4 },
-					px: { xs: 1.5, md: 2 },
-					py: { xs: 1, md: 2.5 },
-					overflowX: { xs: "auto", md: "hidden" },
-					overflowY: { md: "auto" },
-					borderRight: { md: "1px solid rgb(255 255 255 / 0.06)" },
-					borderBottom: { xs: "1px solid rgb(255 255 255 / 0.06)", md: 0 },
-					// Theme-tinted glow, echoing the login screens
-					background: `radial-gradient(140% 55% at 0% 0%, ${alpha(theme.palette.primary.main, 0.16)}, transparent 62%),
-						radial-gradient(120% 45% at 100% 100%, ${alpha(theme.palette.secondary.main, 0.14)}, transparent 65%),
-						${theme.palette.background.paper}`,
-				})}
+		<div className="grid h-screen w-screen grid-cols-1 grid-rows-[auto_minmax(0,1fr)] bg-background md:grid-cols-[17rem_1fr] md:grid-rows-[minmax(0,1fr)]">
+			<aside
+				className="flex flex-row items-center gap-2 overflow-x-auto border-b border-white/6 px-3 py-2 md:flex-col md:items-stretch md:gap-8 md:overflow-x-hidden md:overflow-y-auto md:border-r md:border-b-0 md:px-4 md:py-5"
+				style={{ background: ASIDE_BACKGROUND }}
 			>
-				<Stack direction="row" spacing={0.5} sx={{ flexShrink: 0 }}>
+				<div className="flex shrink-0 flex-row gap-1">
 					<BackButton />
-					<Tooltip title="Home">
-						<IconButton
-							aria-label="Home"
-							onClick={() => navigate({ to: "/home" })}
-						>
-							<span className="material-symbols-rounded">home</span>
-						</IconButton>
+					<Tooltip>
+						<TooltipTrigger asChild>
+							<Button
+								variant="ghost"
+								size="icon-round"
+								aria-label="Home"
+								onClick={() => navigate({ to: "/home" })}
+							>
+								<span className="material-symbols-rounded">home</span>
+							</Button>
+						</TooltipTrigger>
+						<TooltipContent>Home</TooltipContent>
 					</Tooltip>
-				</Stack>
+				</div>
 
-				<Stack
-					direction="row"
-					spacing={1.5}
-					sx={{
-						display: { xs: "none", md: "flex" },
-						alignItems: "center",
-						px: 1,
-					}}
-				>
-					<Box
-						sx={(theme) => ({
-							width: 46,
-							height: 46,
-							flexShrink: 0,
-							p: "2px",
-							borderRadius: "50%",
-							background: `linear-gradient(135deg, ${theme.palette.primary.main}, ${theme.palette.secondary.main})`,
-						})}
-					>
-						<Avatar
-							src={avatarSrc}
-							alt=""
-							sx={{
-								width: "100%",
-								height: "100%",
-								border: "2px solid",
-								borderColor: "background.paper",
-								bgcolor: "background.default",
-								color: "text.primary",
-								fontWeight: 700,
-							}}
-						>
-							{user?.Name?.charAt(0).toUpperCase()}
+				<div className="hidden flex-row items-center gap-3 px-2 md:flex">
+					<div className="size-[46px] shrink-0 rounded-full bg-linear-135 from-primary to-(--clr-secondary-default) p-0.5">
+						<Avatar className="size-full border-2 border-surface">
+							{avatarSrc && <AvatarImage src={avatarSrc} alt="" />}
+							<AvatarFallback className="bg-background font-bold text-foreground">
+								{user?.Name?.charAt(0).toUpperCase()}
+							</AvatarFallback>
 						</Avatar>
-					</Box>
-					<Box sx={{ minWidth: 0 }}>
-						<Typography noWrap sx={{ fontWeight: 700, lineHeight: 1.3 }}>
-							{user?.Name}
-						</Typography>
-						<Typography variant="body2" noWrap sx={{ color: "text.secondary" }}>
-							{serverInfo.data?.ServerName ?? " "}
-						</Typography>
-					</Box>
-				</Stack>
+					</div>
+					<div className="min-w-0">
+						<p className="truncate leading-[1.3] font-bold">{user?.Name}</p>
+						<p className="truncate text-sm text-muted-foreground">
+							{serverInfo.data?.ServerName ?? " "}
+						</p>
+					</div>
+				</div>
 
-				<Box sx={{ position: "relative", flexShrink: 0 }}>
+				<div className="relative shrink-0">
 					{activeIndex >= 0 && (
-						<Box
+						<div
 							aria-hidden
-							sx={(theme) => ({
-								display: { xs: "none", md: "block" },
-								position: "absolute",
-								left: 0,
-								right: 0,
-								top: 0,
+							className="absolute inset-x-0 top-0 hidden rounded-xl bg-primary/14 transition-transform duration-260 ease-[cubic-bezier(0.2,0.8,0.2,1)] motion-reduce:transition-none md:block"
+							style={{
 								height: NAV_ITEM_HEIGHT,
-								borderRadius: "12px",
-								bgcolor: alpha(theme.palette.primary.main, 0.14),
 								transform: `translateY(${activeIndex * (NAV_ITEM_HEIGHT + NAV_ITEM_GAP)}px)`,
-								transition: "transform 260ms cubic-bezier(0.2, 0.8, 0.2, 1)",
-								"@media (prefers-reduced-motion: reduce)": {
-									transition: "none",
-								},
-							})}
+							}}
 						/>
 					)}
-					<List
-						component="nav"
+					<nav
 						aria-label="Settings"
-						disablePadding
-						sx={{
-							position: "relative",
-							display: "flex",
-							flexDirection: { xs: "row", md: "column" },
-							gap: `${NAV_ITEM_GAP}px`,
-						}}
+						className="relative flex flex-row md:flex-col"
+						style={{ gap: NAV_ITEM_GAP }}
 					>
 						{NAV_ITEMS.map((item, index) => {
 							const active = index === activeIndex;
 							return (
-								<NavLinkButton
+								<Link
 									key={item.to}
 									to={item.to}
 									aria-current={active ? "page" : undefined}
-									sx={(theme) => ({
-										height: NAV_ITEM_HEIGHT,
-										flexGrow: 0,
-										gap: 1.5,
-										px: 1.5,
-										borderRadius: "12px",
-										color: active ? "text.primary" : "text.secondary",
-										bgcolor: {
-											xs: active
-												? alpha(theme.palette.primary.main, 0.14)
-												: "transparent",
-											md: "transparent",
-										},
-										"&:hover": { bgcolor: "rgb(255 255 255 / 0.04)" },
-										transition: "color 150ms ease",
-									})}
+									className={cn(
+										"flex grow-0 items-center gap-3 rounded-xl px-3 no-underline transition-colors duration-150 hover:bg-white/4",
+										active
+											? "bg-primary/14 text-foreground md:bg-transparent"
+											: "text-muted-foreground",
+									)}
+									style={{ height: NAV_ITEM_HEIGHT }}
 								>
-									<Box
-										component="span"
-										className="material-symbols-rounded"
-										sx={{
-											fontSize: 21,
-											color: active ? "primary.main" : "inherit",
-											fontVariationSettings: active ? "'FILL' 1" : undefined,
-											transition: "color 150ms ease",
-										}}
+									<span
+										className={cn(
+											"material-symbols-rounded text-[21px] transition-colors duration-150",
+											active && "fill text-primary",
+										)}
 									>
 										{item.icon}
-									</Box>
-									<Typography
-										noWrap
-										sx={{
-											fontSize: "0.9375rem",
-											fontWeight: active ? 600 : 500,
-										}}
+									</span>
+									<span
+										className={cn(
+											"truncate text-[0.9375rem]",
+											active ? "font-semibold" : "font-medium",
+										)}
 									>
 										{item.label}
-									</Typography>
-								</NavLinkButton>
+									</span>
+								</Link>
 							);
 						})}
-					</List>
-				</Box>
+					</nav>
+				</div>
 
-				<Box sx={{ display: { xs: "none", md: "block" }, mt: "auto" }}>
-					<Divider sx={{ borderColor: "rgb(255 255 255 / 0.06)", mb: 1.5 }} />
-					<Stack
-						direction="row"
-						spacing={1.25}
-						sx={{ alignItems: "center", pl: 1 }}
-					>
-						<Box
-							component="img"
-							src={blinkIcon}
-							alt=""
-							sx={{ width: 22, height: 22, flexShrink: 0 }}
-						/>
-						<Typography
-							variant="body2"
-							noWrap
-							sx={{ flexGrow: 1, color: "text.secondary" }}
-						>
+				<div className="mt-auto hidden md:block">
+					<Separator className="mb-3 bg-white/6" />
+					<div className="flex flex-row items-center gap-2.5 pl-2">
+						<img src={blinkIcon} alt="" className="size-[22px] shrink-0" />
+						<p className="grow truncate text-sm text-muted-foreground">
 							Blink {version}
-						</Typography>
-						<Tooltip title="Sign out">
-							<IconButton aria-label="Sign out" onClick={signOut} size="small">
-								<span className="material-symbols-rounded">logout</span>
-							</IconButton>
+						</p>
+						<Tooltip>
+							<TooltipTrigger asChild>
+								<Button
+									variant="ghost"
+									size="icon-round-sm"
+									aria-label="Sign out"
+									onClick={signOut}
+								>
+									<span className="material-symbols-rounded">logout</span>
+								</Button>
+							</TooltipTrigger>
+							<TooltipContent>Sign out</TooltipContent>
 						</Tooltip>
-					</Stack>
-				</Box>
-			</Box>
-			<Box sx={{ minWidth: 0, minHeight: 0 }}>
+					</div>
+				</div>
+			</aside>
+			<div className="min-h-0 min-w-0">
 				<Outlet />
-			</Box>
-		</Box>
+			</div>
+		</div>
 	);
 }

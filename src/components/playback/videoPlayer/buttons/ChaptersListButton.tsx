@@ -1,6 +1,13 @@
-import { IconButton, Menu, MenuItem } from "@mui/material";
 import React from "react";
 import { useShallow } from "zustand/shallow";
+import { Button } from "@/components/ui/button";
+import {
+	DropdownMenu,
+	DropdownMenuContent,
+	DropdownMenuGroup,
+	DropdownMenuItem,
+	DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { ticksToSec } from "@/utils/date/time";
 import { usePlaybackStore } from "@/utils/store/playback";
 
@@ -11,47 +18,38 @@ const ChaptersListButton = () => {
 			seekTo: state.seekTo,
 		})),
 	);
-	const [showChapterList, setShowChapterList] =
-		React.useState<null | HTMLElement>(null);
-	const handleShowChapterList = (event: React.MouseEvent<HTMLElement>) => {
-		setShowChapterList(event.currentTarget);
-	};
 
 	return (
-		<>
-			<IconButton
-				disabled={itemChapters?.length === 0}
-				onClick={handleShowChapterList}
+		<DropdownMenu modal={false}>
+			<DropdownMenuTrigger asChild>
+				<Button
+					variant="ghost"
+					size="icon-round"
+					disabled={!itemChapters?.length}
+					aria-label="Chapters"
+				>
+					<span className="material-symbols-rounded">list</span>
+				</Button>
+			</DropdownMenuTrigger>
+			<DropdownMenuContent
+				side="top"
+				align="center"
+				className="max-h-[60vh] w-auto min-w-48"
 			>
-				<span className="material-symbols-rounded">list</span>
-			</IconButton>
-			<Menu
-				open={Boolean(showChapterList)}
-				anchorEl={showChapterList}
-				onClose={() => setShowChapterList(null)}
-				anchorOrigin={{
-					vertical: "top",
-					horizontal: "center",
-				}}
-				transformOrigin={{
-					vertical: "bottom",
-					horizontal: "center",
-				}}
-			>
-				{itemChapters?.length &&
-					itemChapters?.map((chapter) => (
-						<MenuItem
-							key={chapter.Name}
-							onClick={() => {
-								seekTo(ticksToSec(chapter.StartPositionTicks ?? 0));
-								setShowChapterList(null); // Close the chapter list menu
-							}}
+				<DropdownMenuGroup>
+					{itemChapters?.map((chapter) => (
+						<DropdownMenuItem
+							key={`${chapter.Name}-${chapter.StartPositionTicks}`}
+							onSelect={() =>
+								seekTo(ticksToSec(chapter.StartPositionTicks ?? 0))
+							}
 						>
 							{chapter.Name}
-						</MenuItem>
+						</DropdownMenuItem>
 					))}
-			</Menu>
-		</>
+				</DropdownMenuGroup>
+			</DropdownMenuContent>
+		</DropdownMenu>
 	);
 };
 

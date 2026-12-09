@@ -107,27 +107,57 @@ body {
     border-radius: 16px !important;
 }
 
+// Menu and select items inside a glass popup
 .glass-menu-paper {
-    .MuiMenuItem-root {
+    [data-slot="select-item"],
+    [data-slot="dropdown-menu-item"] {
         font-family: inherit;
         transition: background-color 0.2s;
         border-radius: 8px;
-        margin: 4px;
 
-        &:hover {
-           background-color: rgba(255, 255, 255, 0.1); 
+        &:hover,
+        &[data-highlighted] {
+           background-color: rgba(255, 255, 255, 0.1);
         }
-        &.Mui-selected {
-            background-color: rgba(255, 255, 255, 0.2) !important;
+        &[data-state="checked"] {
+            background-color: rgba(255, 255, 255, 0.2);
             color: white;
-            &:hover {
-                background-color: rgba(255, 255, 255, 0.25) !important; 
+            &:hover,
+            &[data-highlighted] {
+                background-color: rgba(255, 255, 255, 0.25);
             }
         }
     }
 }
 
+// Indeterminate progress line under the search box
+.search-dialog-progress {
+    &-bar {
+        background-image: linear-gradient(90deg, var(--clr-accent-default), var(--clr-secondary-default));
+        animation: search-progress 1.2s ease-in-out infinite;
+    }
+}
 
+@keyframes search-progress {
+    from { transform: translateX(-100%); }
+    to { transform: translateX(300%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .search-dialog-progress-bar {
+        animation-duration: 3s;
+    }
+}
+
+.search-dialog-results {
+    &::-webkit-scrollbar {
+        width: 8px;
+    }
+    &::-webkit-scrollbar-thumb {
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 4px;
+    }
+}
 
 @keyframes fadeInPage {
 	from {
@@ -173,23 +203,21 @@ h1 {
 	display: none;
 }
 
-.MuiChip-label {
-	display: flex;
-	align-items: center;
-	justify-content: center;
-}
+// Base layer, like the icon font's own CSS (src/styles/index.css), so
+// Tailwind utilities and component styles can override the icon size.
+@layer base {
+	.material-symbols-rounded {
+		--fill: 0;
+		--wght: 300;
+		--grad: 25;
+		--opsz: 40;
 
-.material-symbols-rounded {
-	--fill: 0;
-	--wght: 300;
-	--grad: 25;
-	--opsz: 40;
-	
-	font-variation-settings: "FILL" var(--fill, 0), "wght" var(--wght, 300), "GRAD" var(--grad, 25), "opsz" var(--opsz, 40);
-	font-size: 1.1em;
-	transition: all $transition-time-default;
-	&.fill{
-		--fill: 1;
+		font-variation-settings: "FILL" var(--fill, 0), "wght" var(--wght, 300), "GRAD" var(--grad, 25), "opsz" var(--opsz, 40);
+		font-size: 1.1em;
+		transition: all $transition-time-default;
+		&.fill{
+			--fill: 1;
+		}
 	}
 }
 
@@ -211,10 +239,6 @@ h1 {
 }
 
 // Normalize listItemIcons for material symbols
-.MuiListItemIcon-root {
-	font-size: 24px;
-}
-
 .animate-icon {
 	position: relative;
 	&::after {

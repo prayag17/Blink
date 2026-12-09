@@ -1,6 +1,13 @@
-import { IconButton, Paper, Typography } from "@mui/material";
 import React, { type RefObject, useEffect, useState } from "react";
 import { useShallow } from "zustand/shallow";
+import { Button } from "@/components/ui/button";
+import {
+	Card,
+	CardAction,
+	CardContent,
+	CardHeader,
+	CardTitle,
+} from "@/components/ui/card";
 import { usePlaybackStore } from "@/utils/store/playback";
 
 interface StatsForNerdsProps {
@@ -87,57 +94,24 @@ const StatsForNerds = ({ playerRef }: StatsForNerdsProps) => {
 	if (!showStatsForNerds) return null;
 
 	return (
-		<Paper
-			className="glass"
-			sx={{
-				position: "absolute",
-				top: "2em",
-				left: "2em",
-				padding: "1em",
-				color: "white",
-				zIndex: 100,
-				maxWidth: "400px",
-				fontSize: "0.8rem",
-				fontFamily: "monospace",
-			}}
+		<Card
+			size="sm"
+			className="glass absolute top-8 left-8 z-100 max-w-[400px] font-mono text-xs text-white"
 		>
-			<div
-				style={{
-					display: "flex",
-					justifyContent: "space-between",
-					alignItems: "center",
-					marginBottom: "0.5em",
-				}}
-			>
-				<Typography
-					variant="subtitle2"
-					sx={{
-						fontWeight: "bold",
-					}}
-				>
-					Stats for Nerds
-				</Typography>
-				<IconButton
-					size="small"
-					onClick={toggleShowStatsForNerds}
-					sx={{ color: "white" }}
-				>
-					<span
-						className="material-symbols-rounded"
-						style={{ fontSize: "1.2rem" }}
+			<CardHeader>
+				<CardTitle className="font-bold">Stats for Nerds</CardTitle>
+				<CardAction>
+					<Button
+						variant="ghost"
+						size="icon-round-sm"
+						onClick={toggleShowStatsForNerds}
+						aria-label="Close stats for nerds"
 					>
-						close
-					</span>
-				</IconButton>
-			</div>
-
-			<div
-				style={{
-					display: "grid",
-					gridTemplateColumns: "auto 1fr",
-					gap: "0.5em 1em",
-				}}
-			>
+						<span className="material-symbols-rounded">close</span>
+					</Button>
+				</CardAction>
+			</CardHeader>
+			<CardContent className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2">
 				<span>Video ID:</span> <span>{itemId}</span>
 				<span>Media Source ID:</span> <span>{mediaSourceId}</span>
 				<span>Play Session ID:</span> <span>{playsessionId}</span>
@@ -152,7 +126,7 @@ const StatsForNerds = ({ playerRef }: StatsForNerdsProps) => {
 						: "-"}
 				</span>
 				<span>Stream URL:</span>{" "}
-				<span style={{ wordBreak: "break-all" }}>{playbackStream}</span>
+				<span className="break-all">{playbackStream}</span>
 				<span>Resolution:</span> <span>{videoStats.resolution}</span>
 				<span>Volume:</span> <span>{Math.round(volume * 100)}%</span>
 				<span>Buffer Health:</span> <span>{videoStats.buffered}</span>
@@ -161,8 +135,8 @@ const StatsForNerds = ({ playerRef }: StatsForNerdsProps) => {
 					{videoStats.droppedFrames} / {videoStats.totalFrames}
 				</span>
 				<span>Is Buffering:</span> <span>{isBuffering ? "Yes" : "No"}</span>
-			</div>
-		</Paper>
+			</CardContent>
+		</Card>
 	);
 };
 

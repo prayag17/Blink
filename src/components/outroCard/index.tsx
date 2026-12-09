@@ -1,8 +1,8 @@
 import { useApiInContext } from "@/utils/store/api";
 import { playItemFromQueue } from "@/utils/store/playback";
 import useQueue from "@/utils/store/queue";
-import { Button, Typography } from "@mui/material";
 import React from "react";
+import { Button } from "@/components/ui/button";
 import { getTypeIcon } from "../utils/iconsCollection";
 
 import "./outroCard.scss";
@@ -26,7 +26,7 @@ const OutroCard = (props: { handleShowCredits: () => void }) => {
 	if (!item || !item.Type) return null;
 	return (
 		<div className="outro-card">
-			<Typography variant="h4">Up Next</Typography>
+			<h2 className="text-4xl">Up Next</h2>
 			<div className="outro-card-content">
 				{item?.ImageTags?.Primary ? (
 					<img
@@ -49,38 +49,25 @@ const OutroCard = (props: { handleShowCredits: () => void }) => {
 						{getTypeIcon(item.Type)}
 					</div>
 				)}
-				<Typography variant="h5" className="outro-card-content-title">
-					{item.Name}
-				</Typography>
-				<Typography variant="subtitle2" className="outro-card-content-overview">
+				<h3 className="outro-card-content-title text-2xl">{item.Name}</h3>
+				<p className="outro-card-content-overview text-sm font-medium">
 					{item.Overview}
-				</Typography>
+				</p>
 				<div className="outro-card-content-buttons">
 					<Button
+						size="lg"
+						variant="contrast"
 						onClick={() => handlePlayNext.mutate()}
-						//@ts-ignore
-						color="white"
-						variant="contained"
-						startIcon={
-							<div
-								className="material-symbols-rounded fill"
-								style={{
-									zIndex: 1,
-									fontSize: "2em",
-								}}
-							>
-								play_arrow
-							</div>
-						}
 					>
+						<span
+							className="material-symbols-rounded fill text-[2em]"
+							data-icon="inline-start"
+						>
+							play_arrow
+						</span>
 						Play Now
 					</Button>
-					<Button
-						onClick={props.handleShowCredits}
-						//@ts-ignore
-						color="white"
-						variant="outlined"
-					>
+					<Button size="lg" variant="outline" onClick={props.handleShowCredits}>
 						Watch Credits
 					</Button>
 				</div>

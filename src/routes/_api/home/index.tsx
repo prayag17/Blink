@@ -13,7 +13,6 @@ import {
 import { getLibraryApi } from "@jellyfin/sdk/lib/utils/api/library-api";
 import { getShowApi } from "@jellyfin/sdk/lib/utils/api/show-api";
 import { getUserViewApi } from "@jellyfin/sdk/lib/utils/api/user-view-api";
-import Typography from "@mui/material/Typography";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { ErrorBoundary } from "react-error-boundary";
 import { useShallow } from "zustand/shallow";
@@ -184,7 +183,7 @@ function HomeContent({ api, user }: { api: Api; user: UserDto }) {
 			<ErrorBoundary
 				fallback={
 					<div className="error">
-						<Typography>Error with Carousel</Typography>
+						<p>Error with Carousel</p>
 					</div>
 				}
 			>
@@ -212,7 +211,7 @@ function HomeContent({ api, user }: { api: Api; user: UserDto }) {
 			<ErrorBoundary
 				fallback={
 					<div className="error">
-						<Typography>Error with Libraries</Typography>
+						<p>Error with Libraries</p>
 					</div>
 				}
 			>
@@ -264,7 +263,7 @@ function HomeContent({ api, user }: { api: Api; user: UserDto }) {
 			<ErrorBoundary
 				fallback={
 					<div className="error">
-						<Typography>Error with resumeItemsVideo</Typography>
+						<p>Error with resumeItemsVideo</p>
 					</div>
 				}
 			>
@@ -315,7 +314,7 @@ function HomeContent({ api, user }: { api: Api; user: UserDto }) {
 			<ErrorBoundary
 				fallback={
 					<div className="error">
-						<Typography>Error with resumeItemsAudio</Typography>
+						<p>Error with resumeItemsAudio</p>
 					</div>
 				}
 			>
@@ -344,7 +343,7 @@ function HomeContent({ api, user }: { api: Api; user: UserDto }) {
 			<ErrorBoundary
 				fallback={
 					<div className="error">
-						<Typography>Error with LatestMediaSections</Typography>
+						<p>Error with LatestMediaSections</p>
 					</div>
 				}
 			>

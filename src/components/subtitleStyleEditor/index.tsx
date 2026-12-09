@@ -1,19 +1,19 @@
-import {
-	Box,
-	Button,
-	ButtonBase,
-	MenuItem,
-	Select,
-	Slider,
-	Stack,
-	Switch,
-	ToggleButton,
-	ToggleButtonGroup,
-	Typography,
-} from "@mui/material";
 import React, { Fragment, type ReactNode, useId, useState } from "react";
 import { useShallow } from "zustand/shallow";
 import ColorPickerPopover from "@/components/colorPicker";
+import { Button } from "@/components/ui/button";
+import {
+	Select,
+	SelectContent,
+	SelectGroup,
+	SelectItem,
+	SelectTrigger,
+	SelectValue,
+} from "@/components/ui/select";
+import { Slider } from "@/components/ui/slider";
+import { Switch } from "@/components/ui/switch";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { cn } from "@/lib/utils";
 import {
 	SettingsGroup,
 	SettingsGroupLabel,
@@ -76,78 +76,58 @@ function ColorSwatches({
 	const [pickerAnchor, setPickerAnchor] = useState<HTMLElement | null>(null);
 	const current = value.toLowerCase();
 	const isCustom = !swatches.some((s) => s.hex === current);
-	const ringSx = {
-		width: 28,
-		height: 28,
-		borderRadius: "50%",
-		border: "2px solid rgb(255 255 255 / 0.25)",
-		transition: "transform 120ms ease, box-shadow 120ms ease",
-		"&:hover": { transform: "scale(1.08)" },
-		"&.Mui-focusVisible": {
-			outline: "2px solid white",
-			outlineOffset: "2px",
-		},
-	} as const;
-	const selectedSx = {
-		borderColor: "common.white",
-		boxShadow: "inset 0 0 0 2px rgb(0 0 0 / 0.55)",
-	} as const;
+	const ring =
+		"flex size-7 shrink-0 items-center justify-center rounded-full border-2 border-white/25 transition-[transform,box-shadow] duration-120 outline-none hover:scale-108 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white";
+	const selectedRing = "border-white shadow-[inset_0_0_0_2px_rgb(0_0_0/0.55)]";
 
 	return (
-		<Stack
-			component="fieldset"
-			direction="row"
+		<fieldset
 			aria-labelledby={ids.labelId}
-			sx={{ flexWrap: "wrap", gap: 1, border: 0, m: 0, p: 0, minWidth: 0 }}
+			className="m-0 flex min-w-0 flex-wrap gap-2 border-0 p-0"
 		>
 			{swatches.map((s) => {
 				const selected = current === s.hex;
 				return (
-					<ButtonBase
+					<button
+						type="button"
 						key={s.hex}
 						aria-label={s.name}
 						aria-pressed={selected}
 						onClick={() => onChange(s.hex)}
-						sx={[ringSx, { bgcolor: s.hex }, selected && selectedSx]}
+						className={cn(ring, selected && selectedRing)}
+						style={{ backgroundColor: s.hex }}
 					/>
 				);
 			})}
-			<ButtonBase
+			<button
+				type="button"
 				aria-label="Custom color"
 				aria-haspopup="dialog"
 				aria-pressed={isCustom}
-				onClick={(e) => setPickerAnchor(e.currentTarget)}
-				sx={[
-					ringSx,
-					{
-						background: isCustom
-							? value
-							: "conic-gradient(#ff5252, #ffeb3b, #69f0ae, #40c4ff, #e040fb, #ff5252)",
-					},
-					isCustom && selectedSx,
-				]}
+				onClick={(e) => {
+					const target = e.currentTarget;
+					setPickerAnchor((prev) => (prev ? null : target));
+				}}
+				className={cn(ring, isCustom && selectedRing)}
+				style={{
+					background: isCustom
+						? value
+						: "conic-gradient(#ff5252, #ffeb3b, #69f0ae, #40c4ff, #e040fb, #ff5252)",
+				}}
 			>
 				{!isCustom && (
-					<Box
-						component="span"
-						className="material-symbols-rounded"
-						sx={{
-							fontSize: 16,
-							color: "white",
-							textShadow: "0 1px 3px rgb(0 0 0 / 0.6)",
-						}}
-					>
+					<span className="material-symbols-rounded text-base text-white [text-shadow:0_1px_3px_rgb(0_0_0/0.6)]">
 						add
-					</Box>
+					</span>
 				)}
-			</ButtonBase>
+			</button>
 			<ColorPickerPopover
 				anchorEl={pickerAnchor}
 				onClose={() => setPickerAnchor(null)}
 				value={value}
 				onChange={onChange}
 			/>
-		</Stack>
+		</fieldset>
 	);
 }
 
@@ -167,40 +147,24 @@ function ValueSlider({
 	ids: Ids;
 }) {
 	return (
-		<Stack
-			direction="row"
-			spacing={2}
-			sx={{ alignItems: "center", width: "100%", minWidth: { sm: "15rem" } }}
-		>
+		<div className="flex w-full items-center gap-4 sm:min-w-60">
 			<Slider
-				size="small"
 				min={min}
 				max={max}
 				step={step}
-				value={value}
-				onChange={(_, v) => onChange(v as number)}
-				getAriaValueText={(v) => `${v}%`}
-				slotProps={{
-					input: {
-						"aria-labelledby": ids.labelId,
-						"aria-describedby": ids.descriptionId,
-					},
-				}}
+				value={[value]}
+				onValueChange={([v]) => onChange(v)}
+				aria-labelledby={ids.labelId}
+				aria-describedby={ids.descriptionId}
+				aria-valuetext={`${value}%`}
 			/>
-			<Typography
-				variant="body2"
+			<span
 				aria-hidden
-				sx={{
-					width: "3rem",
-					flexShrink: 0,
-					textAlign: "right",
-					fontVariantNumeric: "tabular-nums",
-					color: "text.secondary",
-				}}
+				className="w-12 shrink-0 text-right text-sm text-muted-foreground tabular-nums"
 			>
 				{value}%
-			</Typography>
-		</Stack>
+			</span>
+		</div>
 	);
 }
 
@@ -214,46 +178,31 @@ export function SubtitleStylePreview({
 	// Render as if on a ~720p picture so the preview text is legible
 	const lineCss = getSubtitleLineCss(style, 400);
 	return (
-		<Box
+		<div
 			aria-hidden
-			sx={{
-				position: sticky ? "sticky" : "relative",
-				top: sticky ? 0 : undefined,
-				zIndex: 2,
-				height: "9.5rem",
-				borderRadius: "14px",
-				overflow: "hidden",
-				display: "flex",
-				alignItems: "flex-end",
-				justifyContent: "center",
-				p: 2.5,
-				boxShadow: sticky ? "0 12px 24px rgb(0 0 0 / 0.45)" : "none",
+			className={cn(
+				"z-2 flex h-38 items-end justify-center overflow-hidden rounded-[14px] p-5",
+				sticky
+					? "sticky top-0 shadow-[0_12px_24px_rgb(0_0_0/0.45)]"
+					: "relative",
+			)}
+			style={{
 				// A bright-ish scene so edge and background settings stay visible
 				background: `radial-gradient(circle at 22% 28%, #f3c98b 0%, transparent 42%),
 					radial-gradient(circle at 82% 72%, #5f8fbf 0%, transparent 50%),
 					linear-gradient(160deg, #c9d6df 0%, #52616b 58%, #1e2022 100%)`,
 			}}
 		>
-			<Box sx={{ textAlign: "center", maxWidth: "90%" }}>
-				<Box
-					component="span"
-					sx={{
-						display: "inline",
-						whiteSpace: "pre-line",
-						lineHeight: 1.35,
-						px: "0.35em",
-						py: "0.08em",
-						borderRadius: "0.15em",
-						boxDecorationBreak: "clone",
-						WebkitBoxDecorationBreak: "clone",
-					}}
+			<div className="max-w-[90%] text-center">
+				<span
+					className="inline rounded-[0.15em] px-[0.35em] py-[0.08em] leading-[1.35] whitespace-pre-line box-decoration-clone"
 					style={lineCss}
 				>
 					{"Subtitles will look like this.\n"}
 					<i>Italics too.</i>
-				</Box>
-			</Box>
-		</Box>
+				</span>
+			</div>
+		</div>
 	);
 }
 
@@ -269,7 +218,6 @@ type Field = {
 
 type Group = { title: string; fields: Field[] };
 
-const selectSx = { minWidth: { sm: "15rem" } } as const;
 
 function useSubtitleStyleGroups() {
 	const { style, setStyle, resetStyle } = useSubtitleStyleStore(
@@ -289,24 +237,32 @@ function useSubtitleStyleGroups() {
 					title: "Font",
 					control: (ids) => (
 						<Select
-							size="small"
-							fullWidth
 							value={style.fontFamily}
-							onChange={(e) =>
-								setStyle({ fontFamily: e.target.value as SubtitleFontKey })
+							onValueChange={(v) =>
+								setStyle({ fontFamily: v as SubtitleFontKey })
 							}
-							inputProps={{ "aria-labelledby": ids.labelId }}
-							sx={selectSx}
 						>
-							{(Object.keys(SUBTITLE_FONTS) as SubtitleFontKey[]).map((key) => (
-								<MenuItem
-									key={key}
-									value={key}
-									sx={{ fontFamily: SUBTITLE_FONTS[key].css }}
-								>
-									{SUBTITLE_FONTS[key].label}
-								</MenuItem>
-							))}
+							<SelectTrigger
+								aria-labelledby={ids.labelId}
+								className="w-full sm:min-w-60"
+							>
+								<SelectValue />
+							</SelectTrigger>
+							<SelectContent position="popper">
+								<SelectGroup>
+									{(Object.keys(SUBTITLE_FONTS) as SubtitleFontKey[]).map(
+										(key) => (
+											<SelectItem
+												key={key}
+												value={key}
+												style={{ fontFamily: SUBTITLE_FONTS[key].css }}
+											>
+												{SUBTITLE_FONTS[key].label}
+											</SelectItem>
+										),
+									)}
+								</SelectGroup>
+							</SelectContent>
 						</Select>
 					),
 				},
@@ -328,22 +284,24 @@ function useSubtitleStyleGroups() {
 					key: "weight",
 					title: "Weight",
 					control: (ids) => (
-						<ToggleButtonGroup
-							size="small"
-							exclusive
-							fullWidth
+						<ToggleGroup
+							type="single"
+							variant="outline"
+							spacing={0}
 							aria-labelledby={ids.labelId}
-							value={style.fontWeight}
-							onChange={(_, v) => v && setStyle({ fontWeight: v })}
-							sx={[
-								selectSx,
-								{ "& .MuiToggleButton-root": { textTransform: "none" } },
-							]}
+							value={String(style.fontWeight)}
+							onValueChange={(v) =>
+								v &&
+								setStyle({
+									fontWeight: Number(v) as SubtitleStyle["fontWeight"],
+								})
+							}
+							className="w-full sm:min-w-60 *:flex-1"
 						>
-							<ToggleButton value={400}>Regular</ToggleButton>
-							<ToggleButton value={500}>Medium</ToggleButton>
-							<ToggleButton value={700}>Bold</ToggleButton>
-						</ToggleButtonGroup>
+							<ToggleGroupItem value="400">Regular</ToggleGroupItem>
+							<ToggleGroupItem value="500">Medium</ToggleGroupItem>
+							<ToggleGroupItem value="700">Bold</ToggleGroupItem>
+						</ToggleGroup>
 					),
 				},
 				{
@@ -383,20 +341,26 @@ function useSubtitleStyleGroups() {
 					description: "Keeps text readable over bright scenes.",
 					control: (ids) => (
 						<Select
-							size="small"
-							fullWidth
 							value={style.edgeStyle}
-							onChange={(e) =>
-								setStyle({ edgeStyle: e.target.value as SubtitleEdgeStyle })
+							onValueChange={(v) =>
+								setStyle({ edgeStyle: v as SubtitleEdgeStyle })
 							}
-							inputProps={{ "aria-labelledby": ids.labelId }}
-							sx={selectSx}
 						>
-							{EDGE_OPTIONS.map((o) => (
-								<MenuItem key={o.value} value={o.value}>
-									{o.label}
-								</MenuItem>
-							))}
+							<SelectTrigger
+								aria-labelledby={ids.labelId}
+								className="w-full sm:min-w-60"
+							>
+								<SelectValue />
+							</SelectTrigger>
+							<SelectContent position="popper">
+								<SelectGroup>
+									{EDGE_OPTIONS.map((o) => (
+										<SelectItem key={o.value} value={o.value}>
+											{o.label}
+										</SelectItem>
+									))}
+								</SelectGroup>
+							</SelectContent>
 						</Select>
 					),
 				},
@@ -457,23 +421,20 @@ function useSubtitleStyleGroups() {
 					description:
 						"For widescreen films that show black bars above and below.",
 					control: (ids) => (
-						<ToggleButtonGroup
-							size="small"
-							exclusive
-							fullWidth
+						<ToggleGroup
+							type="single"
+							variant="outline"
+							spacing={0}
 							aria-labelledby={ids.labelId}
 							value={style.placement}
-							onChange={(_, v: SubtitlePlacement | null) =>
-								v && setStyle({ placement: v })
+							onValueChange={(v) =>
+								v && setStyle({ placement: v as SubtitlePlacement })
 							}
-							sx={[
-								selectSx,
-								{ "& .MuiToggleButton-root": { textTransform: "none" } },
-							]}
+							className="w-full sm:min-w-60 *:flex-1"
 						>
-							<ToggleButton value="screen">In the bars</ToggleButton>
-							<ToggleButton value="picture">On the picture</ToggleButton>
-						</ToggleButtonGroup>
+							<ToggleGroupItem value="screen">In the bars</ToggleGroupItem>
+							<ToggleGroupItem value="picture">On the picture</ToggleGroupItem>
+						</ToggleGroup>
 					),
 				},
 				{
@@ -499,15 +460,12 @@ function useSubtitleStyleGroups() {
 					inline: true,
 					control: (ids) => (
 						<Switch
-							edge="end"
 							checked={style.liftWithControls}
-							onChange={(_, checked) => setStyle({ liftWithControls: checked })}
-							slotProps={{
-								input: {
-									"aria-labelledby": ids.labelId,
-									"aria-describedby": ids.descriptionId,
-								},
-							}}
+							onCheckedChange={(checked) =>
+								setStyle({ liftWithControls: checked })
+							}
+							aria-labelledby={ids.labelId}
+							aria-describedby={ids.descriptionId}
 						/>
 					),
 				},
@@ -521,13 +479,14 @@ function useSubtitleStyleGroups() {
 function ResetButton({ onClick }: { onClick: () => void }) {
 	return (
 		<Button
-			variant="text"
-			size="small"
-			color="inherit"
+			variant="ghost"
+			size="sm"
 			onClick={onClick}
-			startIcon={<span className="material-symbols-rounded">restart_alt</span>}
-			sx={{ alignSelf: "flex-start", color: "text.secondary" }}
+			className="self-start text-muted-foreground"
 		>
+			<span className="material-symbols-rounded" data-icon="inline-start">
+				restart_alt
+			</span>
 			Reset appearance
 		</Button>
 	);
@@ -565,19 +524,17 @@ function CompactField({ field }: { field: Field }) {
 	const id = useId();
 	const ids = { labelId: `${id}-label` };
 	return (
-		<Stack
-			direction={field.inline ? "row" : "column"}
-			spacing={field.inline ? 2 : 0.75}
-			sx={{
-				alignItems: field.inline ? "center" : "stretch",
-				justifyContent: "space-between",
-			}}
+		<div
+			className={cn(
+				"flex justify-between",
+				field.inline ? "flex-row items-center gap-4" : "flex-col gap-1.5",
+			)}
 		>
-			<Typography id={ids.labelId} variant="body2" sx={{ fontWeight: 500 }}>
+			<span id={ids.labelId} className="text-sm font-medium">
 				{field.title}
-			</Typography>
+			</span>
 			{field.control(ids)}
-		</Stack>
+		</div>
 	);
 }
 
@@ -585,25 +542,21 @@ function CompactField({ field }: { field: Field }) {
 const SubtitleStyleEditor = () => {
 	const { groups, reset } = useSubtitleStyleGroups();
 	return (
-		<Stack spacing={2.5}>
+		<div className="flex flex-col gap-5">
 			{groups.map((group) => (
-				<Stack key={group.title} spacing={1.5} component="section">
-					<Typography
-						component="h3"
-						variant="body2"
-						sx={{ color: "text.secondary", fontWeight: 600 }}
-					>
+				<section key={group.title} className="flex flex-col gap-3">
+					<h3 className="text-sm font-semibold text-muted-foreground">
 						{group.title}
-					</Typography>
+					</h3>
 					{group.fields
 						.filter((f) => !f.hidden)
 						.map((f) => (
 							<CompactField key={f.key} field={f} />
 						))}
-				</Stack>
+				</section>
 			))}
 			<ResetButton onClick={reset} />
-		</Stack>
+		</div>
 	);
 };
 

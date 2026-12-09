@@ -1,13 +1,3 @@
-import {
-	Box,
-	IconButton,
-	InputAdornment,
-	Popover,
-	Slider,
-	Stack,
-	TextField,
-	Tooltip,
-} from "@mui/material";
 import React, {
 	type KeyboardEvent,
 	type PointerEvent,
@@ -15,6 +5,23 @@ import React, {
 	useRef,
 	useState,
 } from "react";
+import { Button } from "@/components/ui/button";
+import {
+	InputGroup,
+	InputGroupAddon,
+	InputGroupInput,
+} from "@/components/ui/input-group";
+import {
+	Popover,
+	PopoverAnchor,
+	PopoverContent,
+} from "@/components/ui/popover";
+import { Slider } from "@/components/ui/slider";
+import {
+	Tooltip,
+	TooltipContent,
+	TooltipTrigger,
+} from "@/components/ui/tooltip";
 
 type Hsv = { h: number; s: number; v: number };
 
@@ -89,7 +96,7 @@ function SaturationArea({
 	};
 
 	return (
-		<Box
+		<div
 			ref={ref}
 			role="slider"
 			tabIndex={0}
@@ -107,37 +114,21 @@ function SaturationArea({
 					updateFromPointer(e);
 			}}
 			onKeyDown={handleKeyDown}
-			sx={{
-				position: "relative",
-				height: 148,
-				borderRadius: "12px",
-				cursor: "crosshair",
-				touchAction: "none",
-				outline: "none",
-				boxShadow: "inset 0 0 0 1px rgb(255 255 255 / 0.08)",
+			className="relative h-[148px] cursor-crosshair touch-none rounded-xl shadow-[inset_0_0_0_1px_rgb(255_255_255/0.08)] outline-none focus-visible:shadow-[0_0_0_2px_rgb(255_255_255/0.9)]"
+			style={{
 				background: `linear-gradient(to top, #000, transparent),
 					linear-gradient(to right, #fff, hsl(${hsv.h} 100% 50%))`,
-				"&:focus-visible": {
-					boxShadow: "0 0 0 2px rgb(255 255 255 / 0.9)",
-				},
 			}}
 		>
-			<Box
-				sx={{
-					position: "absolute",
+			<div
+				className="pointer-events-none absolute size-[18px] -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white shadow-[0_0_0_1px_rgb(0_0_0/0.35),0_2px_6px_rgb(0_0_0/0.5)]"
+				style={{
 					left: `${hsv.s * 100}%`,
 					top: `${(1 - hsv.v) * 100}%`,
-					width: 18,
-					height: 18,
-					borderRadius: "50%",
-					border: "2px solid white",
-					boxShadow: "0 0 0 1px rgb(0 0 0 / 0.35), 0 2px 6px rgb(0 0 0 / 0.5)",
-					transform: "translate(-50%, -50%)",
-					bgcolor: hsvToHex(hsv),
-					pointerEvents: "none",
+					backgroundColor: hsvToHex(hsv),
 				}}
 			/>
-		</Box>
+		</div>
 	);
 }
 
@@ -181,119 +172,79 @@ export default function ColorPickerPopover({
 		.EyeDropper;
 
 	return (
-		<Popover
-			open={open}
-			anchorEl={anchorEl}
-			onClose={onClose}
-			anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
-			transformOrigin={{ vertical: "top", horizontal: "center" }}
-			slotProps={{
-				paper: {
-					className: "glass",
-					sx: {
-						mt: 1,
-						p: 1.5,
-						width: 264,
-						borderRadius: "18px",
-						backgroundImage: "none",
-					},
-				},
-			}}
-		>
-			<Stack spacing={2}>
+		<Popover open={open} onOpenChange={(next) => !next && onClose()}>
+			<PopoverAnchor virtualRef={{ current: anchorEl }} />
+			<PopoverContent
+				side="bottom"
+				align="center"
+				className="glass flex w-66 flex-col gap-4 rounded-[18px] p-3"
+				onInteractOutside={(e) => {
+					// The anchor toggles the picker itself
+					if (anchorEl?.contains(e.target as Node)) e.preventDefault();
+				}}
+			>
 				<SaturationArea hsv={hsv} onChange={commit} />
-				<Box sx={{ px: 1 }}>
+				<div className="px-2">
 					<Slider
 						min={0}
 						max={359}
-						value={Math.round(hsv.h)}
-						onChange={(_, h) => commit({ ...hsv, h: h as number })}
+						value={[Math.round(hsv.h)]}
+						onValueChange={([h]) => commit({ ...hsv, h })}
 						aria-label="Hue"
-						sx={{
-							height: 10,
-							py: "9px !important",
-							"& .MuiSlider-rail": {
-								opacity: 1,
-								background:
-									"linear-gradient(to right, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00)",
-							},
-							"& .MuiSlider-track": { display: "none" },
-							"& .MuiSlider-thumb": {
-								width: 18,
-								height: 18,
-								bgcolor: `hsl(${hsv.h} 100% 50%)`,
-								border: "2px solid white",
-								boxShadow:
-									"0 0 0 1px rgb(0 0 0 / 0.35), 0 2px 6px rgb(0 0 0 / 0.5)",
-								"&::before": { display: "none" },
-							},
-						}}
+						className="py-2 [&_[data-slot=slider-range]]:hidden [&_[data-slot=slider-thumb]]:size-[18px] [&_[data-slot=slider-thumb]]:border-2 [&_[data-slot=slider-thumb]]:border-white [&_[data-slot=slider-thumb]]:bg-(--hue) [&_[data-slot=slider-thumb]]:shadow-[0_0_0_1px_rgb(0_0_0/0.35),0_2px_6px_rgb(0_0_0/0.5)] [&_[data-slot=slider-track]]:h-2.5! [&_[data-slot=slider-track]]:bg-[linear-gradient(to_right,#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00)]"
+						style={{ "--hue": `hsl(${hsv.h} 100% 50%)` } as React.CSSProperties}
 					/>
-				</Box>
-				<Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
-					<Box
+				</div>
+				<div className="flex items-center gap-2">
+					<div
 						aria-hidden
-						sx={{
-							width: 36,
-							height: 36,
-							flexShrink: 0,
-							borderRadius: "10px",
-							bgcolor: hsvToHex(hsv),
-							boxShadow: "inset 0 0 0 1px rgb(255 255 255 / 0.15)",
-						}}
+						className="size-9 shrink-0 rounded-[10px] shadow-[inset_0_0_0_1px_rgb(255_255_255/0.15)]"
+						style={{ backgroundColor: hsvToHex(hsv) }}
 					/>
-					<TextField
-						size="small"
-						value={hexText}
-						onChange={(e) => {
-							const text = e.target.value.replace("#", "").slice(0, 6);
-							setHexText(text);
-							const match = HEX_RE.exec(text);
-							if (match) {
-								const hex = `#${match[1].toLowerCase()}`;
-								setHsv(hexToHsv(hex));
-								onChange(hex);
-							}
-						}}
-						onBlur={() => setHexText(hsvToHex(hsv).slice(1))}
-						slotProps={{
-							htmlInput: {
-								"aria-label": "Hex color",
-								spellCheck: false,
-								style: {
-									fontVariantNumeric: "tabular-nums",
-									textTransform: "uppercase",
-								},
-							},
-							input: {
-								startAdornment: (
-									<InputAdornment position="start" sx={{ mr: 0.25 }}>
-										#
-									</InputAdornment>
-								),
-							},
-						}}
-						sx={{ flexGrow: 1 }}
-					/>
+					<InputGroup className="flex-1">
+						<InputGroupAddon>#</InputGroupAddon>
+						<InputGroupInput
+							value={hexText}
+							aria-label="Hex color"
+							spellCheck={false}
+							className="uppercase tabular-nums"
+							onChange={(e) => {
+								const text = e.target.value.replace("#", "").slice(0, 6);
+								setHexText(text);
+								const match = HEX_RE.exec(text);
+								if (match) {
+									const hex = `#${match[1].toLowerCase()}`;
+									setHsv(hexToHsv(hex));
+									onChange(hex);
+								}
+							}}
+							onBlur={() => setHexText(hsvToHex(hsv).slice(1))}
+						/>
+					</InputGroup>
 					{EyeDropper && (
-						<Tooltip title="Pick from screen">
-							<IconButton
-								aria-label="Pick a color from the screen"
-								onClick={async () => {
-									try {
-										const result = await new EyeDropper().open();
-										commit(hexToHsv(result.sRGBHex));
-									} catch {
-										// Cancelled
-									}
-								}}
-							>
-								<span className="material-symbols-rounded">colorize</span>
-							</IconButton>
+						<Tooltip>
+							<TooltipTrigger asChild>
+								<Button
+									variant="ghost"
+									size="icon-round"
+									aria-label="Pick a color from the screen"
+									onClick={async () => {
+										try {
+											const result = await new EyeDropper().open();
+											commit(hexToHsv(result.sRGBHex));
+										} catch {
+											// Cancelled
+										}
+									}}
+								>
+									<span className="material-symbols-rounded">colorize</span>
+								</Button>
+							</TooltipTrigger>
+							<TooltipContent>Pick from screen</TooltipContent>
 						</Tooltip>
 					)}
-				</Stack>
-			</Stack>
+				</div>
+			</PopoverContent>
 		</Popover>
 	);
 }

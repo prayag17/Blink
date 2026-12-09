@@ -1,7 +1,14 @@
 import { getUserViewApi } from "@jellyfin/sdk/lib/utils/api/user-view-api";
-import { Divider, Drawer, List, ListItem, ListItemButton } from "@mui/material";
 import { useQuery } from "@tanstack/react-query";
-import React, { useMemo } from "react";
+import React from "react";
+import { Item, ItemContent, ItemMedia, ItemTitle } from "@/components/ui/item";
+import { Separator } from "@/components/ui/separator";
+import {
+	Sheet,
+	SheetContent,
+	SheetDescription,
+	SheetTitle,
+} from "@/components/ui/sheet";
 import { useApiInContext } from "@/utils/store/api";
 import { useCentralStore } from "@/utils/store/central";
 import ListItemLink from "../listItemLink";
@@ -31,76 +38,78 @@ export const NavigationDrawer = ({ open, onClose }: NavigationDrawerProps) => {
 		networkMode: "always",
 	});
 
-	const drawerPaperProps = useMemo(() => {
-		return {
-			className: "glass library-drawer",
-			elevation: 6,
-		};
-	}, []);
-
 	return (
-		<Drawer
-			open={open}
-			slotProps={{ paper: drawerPaperProps }}
-			className="library-drawer"
-			onClose={onClose}
-		>
-			<List>
-				<ListItem>
-					<ListItemButton onClick={onClose}>
-						<span className="material-symbols-rounded">menu_open</span>
-						<div style={{ marginLeft: "8px" }}>Close</div>
-					</ListItemButton>
-				</ListItem>
-			</List>
-			<Divider variant="middle" />
-			<List>
-				<ListItemLink
-					className="library-drawer-item"
-					to="/home"
-					icon="home"
-					primary="Home"
-					onClick={onClose}
-				/>
-				{libraries.isSuccess &&
-					libraries.data?.Items?.map((library) => (
-						<ListItemLink
-							className="library-drawer-item"
-							key={library.Id}
-							to="/library/$id"
-							params={{ id: library.Id ?? "" }}
-							icon={
-								library.CollectionType && getTypeIcon(library.CollectionType)
-							}
-							primary={library.Name ?? "Library"}
-							onClick={onClose}
-						/>
-					))}
-			</List>
-			<Divider variant="middle" />
-			<List>
-				<ListItemLink
-					to="/settings/preferences"
-					icon="settings"
-					primary="Settings"
-					className="library-drawer-item"
-					onClick={onClose}
-				/>
-				<ListItemLink
-					to="/settings/changeServer"
-					icon="dns"
-					primary="Change Server"
-					className="library-drawer-item"
-					onClick={onClose}
-				/>
-				<ListItemLink
-					to="/settings/about"
-					icon="info"
-					primary="About"
-					className="library-drawer-item"
-					onClick={onClose}
-				/>
-			</List>
-		</Drawer>
+		<Sheet open={open} onOpenChange={(next) => !next && onClose()}>
+			<SheetContent
+				side="left"
+				showCloseButton={false}
+				className="library-drawer"
+			>
+				<SheetTitle className="sr-only">Navigation</SheetTitle>
+				<SheetDescription className="sr-only">
+					Libraries, settings and other pages
+				</SheetDescription>
+				<nav className="library-drawer-list">
+					<Item asChild size="sm" className="list-item-link">
+						<button type="button" onClick={onClose}>
+							<ItemMedia>
+								<span className="material-symbols-rounded">menu_open</span>
+							</ItemMedia>
+							<ItemContent>
+								<ItemTitle className="list-item-link-label">Close</ItemTitle>
+							</ItemContent>
+						</button>
+					</Item>
+				</nav>
+				<Separator />
+				<nav className="library-drawer-list">
+					<ListItemLink
+						className="library-drawer-item"
+						to="/home"
+						icon="home"
+						primary="Home"
+						onClick={onClose}
+					/>
+					{libraries.isSuccess &&
+						libraries.data?.Items?.map((library) => (
+							<ListItemLink
+								className="library-drawer-item"
+								key={library.Id}
+								to="/library/$id"
+								params={{ id: library.Id ?? "" }}
+								icon={
+									library.CollectionType && getTypeIcon(library.CollectionType)
+								}
+								primary={library.Name ?? "Library"}
+								onClick={onClose}
+							/>
+						))}
+				</nav>
+				<Separator />
+				<nav className="library-drawer-list">
+					<ListItemLink
+						to="/settings/preferences"
+						icon="settings"
+						primary="Settings"
+						className="library-drawer-item"
+						onClick={onClose}
+					/>
+					<ListItemLink
+						to="/settings/changeServer"
+						icon="dns"
+						primary="Change Server"
+						className="library-drawer-item"
+						onClick={onClose}
+					/>
+					<ListItemLink
+						to="/settings/about"
+						icon="info"
+						primary="About"
+						className="library-drawer-item"
+						onClick={onClose}
+					/>
+				</nav>
+			</SheetContent>
+		</Sheet>
 	);
 };

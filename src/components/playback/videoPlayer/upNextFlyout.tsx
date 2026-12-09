@@ -1,7 +1,8 @@
-import { Box, Button, IconButton, Typography } from "@mui/material";
 import { AnimatePresence, motion } from "motion/react";
 import React, { useEffect, useMemo, useState } from "react";
 import { useShallow } from "zustand/shallow";
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import getImageUrlsApi from "@/utils/methods/getImageUrlsApi";
 import { useApiInContext } from "@/utils/store/api";
 import { usePlaybackStore } from "@/utils/store/playback";
@@ -66,40 +67,16 @@ const UpNextFlyout = () => {
 	return (
 		<AnimatePresence>
 			<motion.div
-				className={
-					areControlsVisible
-						? "video-player-up_next_flyout floating"
-						: "video-player-up_next_flyout"
-				}
 				initial={{ opacity: 0, y: 50, scale: 0.95 }}
 				animate={{ opacity: 1, y: 0, scale: 1 }}
 				exit={{ opacity: 0, y: 20, scale: 0.95 }}
 				transition={{ duration: 0.4, ease: [0.4, 0, 0.2, 1] }}
-				style={{
-					background: "rgba(20, 20, 20, 0.6)",
-					backdropFilter: "blur(16px) saturate(180%)",
-					border: "1px solid rgba(255, 255, 255, 0.1)",
-					boxShadow: "0 8px 32px 0 rgba(0, 0, 0, 0.3)",
-					borderRadius: "24px",
-					padding: "16px",
-					display: "flex",
-					gap: "16px",
-					maxWidth: "500px",
-					width: "100%",
-					overflow: "hidden",
-				}}
+				className={cn(
+					"video-player-up_next_flyout flex w-full max-w-[500px] gap-4 overflow-hidden rounded-3xl border border-white/10 bg-[rgba(20,20,20,0.6)] p-4 shadow-[0_8px_32px_0_rgba(0,0,0,0.3)] backdrop-blur-lg backdrop-saturate-[1.8]",
+					areControlsVisible && "floating",
+				)}
 			>
-				<Box
-					sx={{
-						position: "relative",
-						width: "160px",
-						minWidth: "160px",
-						borderRadius: "8px",
-						overflow: "hidden",
-						aspectRatio: "16/9",
-						boxShadow: "0 4px 12px rgba(0,0,0,0.3)",
-					}}
-				>
+				<div className="relative aspect-video w-40 min-w-40 overflow-hidden rounded-lg shadow-[0_4px_12px_rgba(0,0,0,0.3)]">
 					<img
 						src={getImageUrlsApi(api).getItemImageUrlById(item.Id, "Primary", {
 							tag: item.ImageTags?.Primary,
@@ -107,109 +84,45 @@ const UpNextFlyout = () => {
 							fillWidth: 320,
 						})}
 						alt="next item thumbnail"
-						style={{
-							width: "100%",
-							height: "100%",
-							objectFit: "cover",
-						}}
+						className="size-full object-cover"
 					/>
-					<Box
-						sx={{
-							position: "absolute",
-							inset: 0,
-							background:
-								"linear-gradient(to top, rgba(0,0,0,0.6) 0%, transparent 100%)",
-						}}
-					/>
-				</Box>
+					<div className="absolute inset-0 bg-linear-to-t from-black/60 to-transparent" />
+				</div>
 
-				<Box
-					sx={{
-						display: "flex",
-						flexDirection: "column",
-						flex: 1,
-						minWidth: 0,
-						justifyContent: "center",
-					}}
-				>
-					<Typography
-						variant="overline"
-						sx={{
-							color: "primary.main",
-							fontWeight: 700,
-							lineHeight: 1,
-							mb: 0.5,
-							letterSpacing: 1.2,
-						}}
-					>
-						UP NEXT
-					</Typography>
-					<Typography
-						variant="h6"
-						sx={{
-							fontWeight: 600,
-							lineHeight: 1.2,
-							mb: 0.5,
-							fontSize: "1.1rem",
-						}}
-						noWrap
-					>
+				<div className="flex min-w-0 flex-1 flex-col justify-center">
+					<span className="mb-1 text-xs leading-none font-bold tracking-[0.1em] text-primary uppercase">
+						Up next
+					</span>
+					<h3 className="mb-1 truncate text-[1.1rem] leading-tight font-semibold">
 						{item.SeriesName || item.Name}
-					</Typography>
-					<Typography
-						variant="body2"
-						sx={{
-							color: "text.secondary",
-							mb: 2,
-							display: "-webkit-box",
-							WebkitLineClamp: 1,
-							WebkitBoxOrient: "vertical",
-							overflow: "hidden",
-							opacity: 0.8,
-						}}
-					>
+					</h3>
+					<p className="mb-4 line-clamp-1 text-sm text-muted-foreground opacity-80">
 						{item.SeriesName
 							? `S${item.ParentIndexNumber}:E${item.IndexNumber} - ${item.Name}`
 							: item.Overview || ""}
-					</Typography>
+					</p>
 
-					<Box sx={{ display: "flex", gap: 1, mt: "auto" }}>
+					<div className="mt-auto flex gap-2">
 						<Button
 							onClick={skipSegment}
-							variant="contained"
-							color="primary"
-							startIcon={
-								<span className="material-symbols-rounded fill">
-									play_arrow
-								</span>
-							}
-							sx={{
-								borderRadius: "8px",
-								textTransform: "none",
-								fontWeight: 600,
-								boxShadow:
-									"0 4px 12px rgba(var(--mui-palette-primary-mainChannel), 0.3)",
-								flex: 1,
-							}}
+							className="flex-1 rounded-lg font-semibold shadow-[0_4px_12px_rgba(var(--clr-accent-channel),0.3)]"
 						>
+							<span className="material-symbols-rounded fill" data-icon="inline-start">
+								play_arrow
+							</span>
 							Play Now
 						</Button>
-						<IconButton
+						<Button
+							variant="outline"
+							size="icon"
 							onClick={() => setIsHidden(true)}
-							sx={{
-								borderRadius: "8px",
-								border: "1px solid rgba(255,255,255,0.1)",
-								color: "text.secondary",
-								"&:hover": {
-									bgcolor: "rgba(255,255,255,0.1)",
-									color: "white",
-								},
-							}}
+							aria-label="Dismiss up next"
+							className="rounded-lg text-muted-foreground"
 						>
 							<span className="material-symbols-rounded">close</span>
-						</IconButton>
-					</Box>
-				</Box>
+						</Button>
+					</div>
+				</div>
 			</motion.div>
 		</AnimatePresence>
 	);

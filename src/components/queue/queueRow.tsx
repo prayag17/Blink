@@ -1,9 +1,13 @@
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import type { BaseItemDto } from "@jellyfin/sdk/lib/generated-client";
-import IconButton from "@mui/material/IconButton";
-import Tooltip from "@mui/material/Tooltip";
 import React from "react";
+import { Button } from "@/components/ui/button";
+import {
+	Tooltip,
+	TooltipContent,
+	TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { getRuntimeMusic } from "@/utils/date/time";
 import getImageUrlsApi from "@/utils/methods/getImageUrlsApi";
 import { useApiInContext } from "@/utils/store/api";
@@ -122,18 +126,22 @@ export const QueueRow = React.forwardRef<
 				{item.RunTimeTicks ? getRuntimeMusic(item.RunTimeTicks) : ""}
 			</span>
 			{onRemove && (
-				<Tooltip title="Remove from queue">
-					<IconButton
-						size="small"
-						className="queue-row-remove"
-						aria-label={`Remove ${title} from queue`}
-						onClick={(e) => {
-							e.stopPropagation();
-							onRemove();
-						}}
-					>
-						<span className="material-symbols-rounded">close</span>
-					</IconButton>
+				<Tooltip>
+					<TooltipTrigger asChild>
+						<Button
+							variant="ghost"
+							size="icon-round-sm"
+							className="queue-row-remove"
+							aria-label={`Remove ${title} from queue`}
+							onClick={(e) => {
+								e.stopPropagation();
+								onRemove();
+							}}
+						>
+							<span className="material-symbols-rounded">close</span>
+						</Button>
+					</TooltipTrigger>
+					<TooltipContent>Remove from queue</TooltipContent>
 				</Tooltip>
 			)}
 		</div>

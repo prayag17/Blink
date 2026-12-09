@@ -1,6 +1,4 @@
 import type { TrickplayInfoDto } from "@jellyfin/sdk/lib/generated-client";
-import { Slider, Tooltip, Typography } from "@mui/material";
-import type { Instance } from "@popperjs/core";
 import React, {
 	type MouseEvent,
 	useCallback,
@@ -10,6 +8,12 @@ import React, {
 	useState,
 } from "react";
 import { useShallow } from "zustand/shallow";
+import {
+	Popover,
+	PopoverAnchor,
+	PopoverContent,
+} from "@/components/ui/popover";
+import { Slider } from "@/components/ui/slider";
 import { ticksToMs } from "@/utils/date/time";
 import { useApiInContext } from "@/utils/store/api";
 import { usePlaybackStore } from "@/utils/store/playback";
@@ -74,11 +78,11 @@ const BubbleSlider = () => {
 		x: 0,
 		y: 0,
 	});
-	const popperRef = useRef<Instance>(null);
 	const areaRef = useRef<HTMLDivElement>(null);
 	const rafRef = useRef<number | null>(null);
 
 	const [hoverProgress, setHoverProgress] = useState(0);
+	const [isHovering, setIsHovering] = useState(false);
 
 	useEffect(() => {
 		return () => {
@@ -110,10 +114,9 @@ const BubbleSlider = () => {
 					const width = rect.width;
 					const distX = clientX - rect.left;
 					const percentageCovered = distX / width;
-					setHoverProgress(percentageCovered * (itemDuration ?? 0));
-					if (popperRef.current != null) {
-						popperRef.current.update();
-					}
+					setHoverProgress(
+						Math.min(Math.max(percentageCovered, 0), 1) * (itemDuration ?? 0),
+					);
 				}
 				rafRef.current = null;
 			});
@@ -121,13 +124,10 @@ const BubbleSlider = () => {
 		[itemDuration],
 	);
 
-	const chapterMarks = useMemo(() => {
-		const marks: { value: number }[] = [];
-		itemChapters?.forEach((val) => {
-			marks.push({ value: val.StartPositionTicks ?? 0 });
-		});
-		return marks;
-	}, [itemChapters]);
+	const chapterMarks = useMemo(
+		() => itemChapters?.map((chapter) => chapter.StartPositionTicks ?? 0) ?? [],
+		[itemChapters],
+	);
 
 	const sliderDisplayFormat = (value: number) => {
 		const currentChapter = itemChapters?.filter((chapter, index) => {
@@ -212,139 +212,75 @@ const BubbleSlider = () => {
 		const chapterName = currentChapter?.[0]?.Name;
 
 		return (
-			<div
-				className="flex flex-column video-osb-bubble"
-				style={{
-					display: "flex",
-					flexDirection: "column",
-					alignItems: "center",
-					width: "100%",
-				}}
-			>
+			<div className="video-osb-bubble flex w-full flex-col items-center">
 				{trickplayStyle && (
 					<div className="video-osd-trickplayBubble" style={trickplayStyle} />
 				)}
-				<div
-					style={{
-						padding: "8px 12px",
-						textAlign: "center",
-						width: "100%",
-						boxSizing: "border-box",
-					}}
-				>
+				<div className="w-full px-3 py-2 text-center">
 					{chapterName && (
-						<Typography
-							variant="subtitle2"
-							sx={{
-								fontWeight: "bold",
-								mb: 0.5,
-								color: "white",
-								textShadow: "0 2px 4px rgba(0,0,0,0.5)",
-							}}
-						>
+						<p className="mb-1 text-sm font-bold text-white [text-shadow:0_2px_4px_rgba(0,0,0,0.5)]">
 							{chapterName}
-						</Typography>
+						</p>
 					)}
-					<Typography
-						variant="body2"
-						sx={{
-							color: "rgba(255,255,255,0.9)",
-							fontVariantNumeric: "tabular-nums",
-							fontWeight: 500,
-						}}
-					>
+					<p className="text-sm font-medium text-white/90 tabular-nums">
 						{ticksDisplay(value)}
-					</Typography>
+					</p>
 				</div>
 			</div>
 		);
 	};
 
-	const virtualAnchorEl = useMemo(() => {
-		return {
-			getBoundingClientRect: () => {
-				return new DOMRect(
-					positionRef.current.x,
-					areaRef.current?.getBoundingClientRect().y ?? 0,
-					0,
-					0,
-				);
-			},
-		};
-	}, []);
+	// The bubble follows the cursor along the seek bar.
+	const virtualAnchorRef = useRef({
+		getBoundingClientRect: () =>
+			new DOMRect(
+				positionRef.current.x,
+				areaRef.current?.getBoundingClientRect().y ?? 0,
+				0,
+				0,
+			),
+	});
+
+	const max = itemDuration || 1;
 
 	return (
-		<Tooltip
-			// title={sliderDisplayFormat(
-			// 	positionRef.current.x - areaRef.current!.getBoundingClientRect().x,
-			// )}
-			title={sliderDisplayFormat(hoverProgress)}
-			placement="top"
-			slotProps={{
-				popper: {
-					popperRef,
-					anchorEl: virtualAnchorEl,
-					// disablePortal: true,
-				},
-				tooltip: {
-					className: "glass",
-					style: {
-						width: "auto",
-						maxWidth: "none",
-						overflow: "hidden",
-						padding: "0",
-						borderRadius: "12px",
-					},
-				},
-			}}
-		>
-			<Slider
-				value={isUserSeeking ? seekValue : currentTime}
-				max={itemDuration ?? 0}
-				step={1}
-				onChange={(_, newValue) => {
-					// setIsUserSeeking(true);
-					Array.isArray(newValue)
-						? handleStartSeek(newValue[0])
-						: handleStartSeek(newValue);
-				}}
-				onChangeCommitted={(_, newValue) => {
-					// setIsUserSeeking(false);
-					// Array.isArray(newValue)
-					// 	? setSeekValue(newValue[0])
-					// 	: setSeekValue(newValue);
-					if (Array.isArray(newValue)) {
-						handleStopSeek(newValue[0]);
-					} else {
-						handleStopSeek(newValue);
-					}
-				}}
-				sx={{
-					"& .MuiSlider-thumb": {
-						width: 14,
-						height: 14,
-						transition: "0.1s ease-in-out",
-						opacity: 0,
-						"&.Mui-active": {
-							width: 20,
-							height: 20,
-							opacity: 1,
-						},
-					},
-					"&:hover .MuiSlider-thumb": {
-						opacity: 1,
-					},
-					"& .MuiSlider-rail": {
-						opacity: 0.28,
-						background: "white",
-					},
-				}}
-				marks={chapterMarks}
-				valueLabelDisplay="off"
+		<Popover open={isHovering} modal={false}>
+			<PopoverAnchor virtualRef={virtualAnchorRef} />
+			<div
 				ref={areaRef}
+				className="video-player-seek-slider relative py-3"
+				onMouseEnter={() => setIsHovering(true)}
+				onMouseLeave={() => setIsHovering(false)}
 				onMouseMove={handleSliderHover}
-			/>
-		</Tooltip>
+			>
+				<Slider
+					value={[(isUserSeeking ? seekValue : currentTime) ?? 0]}
+					max={max}
+					step={1}
+					onValueChange={([newValue]) => handleStartSeek(newValue)}
+					onValueCommit={([newValue]) => handleStopSeek(newValue)}
+					aria-label="Seek"
+				/>
+				{chapterMarks.map((mark) => (
+					<span
+						key={mark}
+						aria-hidden
+						className="video-player-seek-slider-mark"
+						style={{ left: `${(mark / max) * 100}%` }}
+					/>
+				))}
+			</div>
+			<PopoverContent
+				side="top"
+				sideOffset={12}
+				updatePositionStrategy="always"
+				onOpenAutoFocus={(event) => event.preventDefault()}
+				onCloseAutoFocus={(event) => event.preventDefault()}
+				className="glass pointer-events-none w-auto max-w-none gap-0 overflow-hidden rounded-xl p-0"
+			>
+				{sliderDisplayFormat(hoverProgress)}
+			</PopoverContent>
+		</Popover>
 	);
 };
 

@@ -1,4 +1,3 @@
-import { Typography } from "@mui/material";
 import React from "react";
 import { useShallow } from "zustand/shallow";
 import ticksDisplay from "@/utils/methods/ticksDisplay";
@@ -17,10 +16,10 @@ const ProgressDisplay = () => {
 		);
 	return (
 		<div className="video-player-osd-controls-timeline-text">
-			<Typography>
+			<p>
 				{ticksDisplay(isUserSeeking ? (seekValue ?? 0) : (currentTime ?? 0))}
-			</Typography>
-			<Typography>{ticksDisplay(itemDuration ?? 0)}</Typography>
+			</p>
+			<p>{ticksDisplay(itemDuration ?? 0)}</p>
 		</div>
 	);
 };

@@ -66,7 +66,7 @@
             }
 
             // Disabled state
-            &.Mui-disabled {
+            &:disabled {
                 background-color: transparent;
                 border-color: transparent;
                 color: rgba(255, 255, 255, 0.1);

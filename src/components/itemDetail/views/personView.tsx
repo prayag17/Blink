@@ -2,14 +2,12 @@ import {
 	type BaseItemDto,
 	BaseItemKind,
 } from "@jellyfin/sdk/lib/generated-client";
-import Divider from "@mui/material/Divider";
-import Tab from "@mui/material/Tab";
-import Tabs from "@mui/material/Tabs";
-import Typography from "@mui/material/Typography";
 import { useQueries } from "@tanstack/react-query";
 import { AnimatePresence, motion } from "motion/react";
 import React, { useState } from "react";
 import { Card } from "@/components/card/card";
+import { Separator } from "@/components/ui/separator";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
 	getPersonItemsQueryOptions,
 	personTabs,
@@ -53,20 +51,18 @@ const PersonView = ({ item }: { item: BaseItemDto }) => {
 				<>
 					{item.PremiereDate && (
 						<div>
-							<Typography variant="h6">Birth</Typography>
-							<Typography variant="subtitle1" sx={{ opacity: 0.8 }}>
+							<h3 className="text-xl font-medium">Birth</h3>
+							<p className="text-base opacity-80">
 								{new Date(item.PremiereDate).toDateString()}
-							</Typography>
+							</p>
 						</div>
 					)}
 					{item.EndDate && (
 						<div>
-							<Typography variant="h6" sx={{ mt: 2 }}>
-								Death
-							</Typography>
-							<Typography variant="subtitle2" sx={{ opacity: 0.8 }}>
+							<h3 className="mt-4 text-xl font-medium">Death</h3>
+							<p className="text-sm font-medium opacity-80">
 								{new Date(item.EndDate).toDateString()}
-							</Typography>
+							</p>
 						</div>
 					)}
 				</>
@@ -75,24 +71,29 @@ const PersonView = ({ item }: { item: BaseItemDto }) => {
 			<div className="item-detail-person-container">
 				<div className="item-detail-person-header">
 					<Tabs
-						variant="scrollable"
-						value={activeTab}
-						onChange={(_, newTab: number) => {
+						value={String(activeTab)}
+						onValueChange={(value) => {
+							const newTab = Number(value);
 							setAnimationDirection(
 								newTab > activeTab ? "forward" : "backwards",
 							);
 							setPickedTab(newTab);
 						}}
 					>
-						{personTabs.map((tab, index) => (
-							<Tab
-								key={tab.key}
-								label={tab.title}
-								disabled={tabQueries[index].data?.TotalRecordCount === 0}
-							/>
-						))}
+						<TabsList variant="line" className="max-w-full justify-start overflow-x-auto">
+							{personTabs.map((tab, index) => (
+								<TabsTrigger
+									key={tab.key}
+									value={String(index)}
+									className="flex-none px-3"
+									disabled={tabQueries[index].data?.TotalRecordCount === 0}
+								>
+									{tab.title}
+								</TabsTrigger>
+							))}
+						</TabsList>
 					</Tabs>
-					<Divider />
+					<Separator />
 				</div>
 				<AnimatePresence>
 					{personTabs.map((tab, index) => {

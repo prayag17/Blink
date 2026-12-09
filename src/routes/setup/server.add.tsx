@@ -1,18 +1,20 @@
-import LoadingButton from "@mui/lab/LoadingButton";
-import { yellow } from "@mui/material/colors";
-import Grid from "@mui/material/Grid";
-import TextField from "@mui/material/TextField";
-import Typography from "@mui/material/Typography";
 import { useMutation } from "@tanstack/react-query";
-
-import { useSnackbar } from "notistack";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import React, { type FormEvent, useState } from "react";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { Field, FieldLabel } from "@/components/ui/field";
+import {
+	InputGroup,
+	InputGroupAddon,
+	InputGroupInput,
+} from "@/components/ui/input-group";
+import { Spinner } from "@/components/ui/spinner";
 import { setDefaultServer, setServer } from "@/utils/storage/servers";
 import { jellyfin, useApiInContext } from "@/utils/store/api";
 // SCSS
 import "./server.scss";
-import { Paper, Stack } from "@mui/material";
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import logo from "../../assets/logoBlackTransparent.png";
 
 export const Route = createFileRoute("/setup/server/add")({
@@ -22,8 +24,6 @@ export const Route = createFileRoute("/setup/server/add")({
 function ServerSetup() {
 	const [serverIp, setServerIp] = useState("");
 	const createApi = useApiInContext((s) => s.createApi);
-
-	const { enqueueSnackbar } = useSnackbar();
 
 	const navigate = useNavigate();
 
@@ -42,134 +42,75 @@ function ServerSetup() {
 				setDefaultServer(bestServer.systemInfo?.Id);
 				setServer(bestServer.systemInfo?.Id, bestServer);
 
-				enqueueSnackbar("Client added successfully", {
-					variant: "success",
-				});
+				toast.success("Client added successfully");
 
 				navigate({ to: "/login", replace: true });
 			}
 		},
 		onError: (err) => {
 			console.error(err);
-			enqueueSnackbar(`${JSON.stringify(err)}`, { variant: "error" });
-			enqueueSnackbar("Something went wrong", { variant: "error" });
+			toast.error(`${JSON.stringify(err)}`);
+			toast.error("Something went wrong");
 		},
 		onSettled: (bestServer) => {
 			console.log(bestServer);
 			if (!bestServer) {
-				enqueueSnackbar("Provided server address is not a Jellyfin server.", {
-					variant: "error",
-				});
+				toast.error("Provided server address is not a Jellyfin server.");
 			}
 		},
 	});
 
 	return (
 		<div className="centered serverContainer flex flex-column flex-center">
-			<Paper
-				sx={{
-					p: 4,
-					width: "100%",
-					maxWidth: "40em",
-					backgroundColor: "rgba(20, 20, 30, 0.7)",
-					backdropFilter: "blur(24px) saturate(180%)",
-					backgroundImage:
-						"linear-gradient(rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0))",
-					border: "1px solid rgba(255, 255, 255, 0.08)",
-					boxShadow: "0 20px 50px rgba(0,0,0,0.5)",
-					borderRadius: 4,
-					overflow: "hidden",
-				}}
-			>
-				<Stack
-					spacing={2}
-					sx={{
-						width: "30em",
-						alignItems: "center",
-					}}
-				>
-					<img
-						src={logo}
-						alt="Blink"
-						style={{
-							width: "200px",
-							height: "auto",
-							objectFit: "contain",
-						}}
-					/>
+			<Card className="glass w-full max-w-[40em] rounded-2xl p-8">
+				<CardContent className="flex w-[30em] max-w-full flex-col items-center gap-4 self-center px-0">
+					<img src={logo} alt="Blink" className="h-auto w-[200px] object-contain" />
 
-					<Typography
-						variant="body1"
-						sx={{
-							color: "text.secondary",
-							textAlign: "center",
-							maxWidth: "80%",
-							lineHeight: 1.5,
-						}}
-					>
+					<p className="max-w-[80%] text-center text-base leading-normal text-muted-foreground">
 						Enter your Jellyfin server address to get started
-					</Typography>
+					</p>
 
 					<form
 						onSubmit={(e) => checkServer.mutate(e)}
-						className="flex flex-column"
-						style={{ gap: "1em", width: "100%" }}
+						className="flex w-full flex-col gap-4"
 					>
-						<TextField
-							className="textbox"
-							placeholder="https://jellyfin.example.com"
-							fullWidth
-							variant="outlined"
-							// inputRef={serverIp}
-							onChange={(event) => {
-								setServerIp(event.target.value);
-							}}
-							slotProps={{
-								input: {
-									startAdornment: (
-										<span
-											className="material-symbols-rounded"
-											style={{ opacity: 0.5, marginRight: "12px" }}
-										>
-											dns
-										</span>
-									),
-								},
-							}}
-						/>
-						<LoadingButton
-							variant="contained"
-							sx={{ width: "100%", borderRadius: 2, height: 48 }}
-							size="large"
-							loading={checkServer.isPending}
+						<Field>
+							<FieldLabel htmlFor="server-address" className="sr-only">
+								Server address
+							</FieldLabel>
+							<InputGroup className="textbox h-12">
+								<InputGroupAddon>
+									<span className="material-symbols-rounded text-xl opacity-50">
+										dns
+									</span>
+								</InputGroupAddon>
+								<InputGroupInput
+									id="server-address"
+									placeholder="https://jellyfin.example.com"
+									autoComplete="url"
+									inputMode="url"
+									onChange={(event) => {
+										setServerIp(event.target.value);
+									}}
+								/>
+							</InputGroup>
+						</Field>
+						<Button
+							className="w-full"
+							size="xl"
+							disabled={checkServer.isPending}
 							type="submit"
 						>
+							{checkServer.isPending && <Spinner data-icon="inline-start" />}
 							Connect
-						</LoadingButton>
+						</Button>
 					</form>
-				</Stack>
-			</Paper>
-			<Stack
-				direction="row"
-				spacing={1}
-				sx={{
-					alignItems: "center",
-					mt: 3,
-					opacity: 0.6,
-				}}
-			>
-				<span
-					className="material-symbols-rounded"
-					style={{
-						color: yellow[700],
-					}}
-				>
-					info
-				</span>
-				<Typography variant="subtitle1">
-					Example: https://demo.jellyfin.org/stable
-				</Typography>
-			</Stack>
+				</CardContent>
+			</Card>
+			<div className="mt-6 flex flex-row items-center gap-2 opacity-60">
+				<span className="material-symbols-rounded text-[#fbc02d]">info</span>
+				<p className="text-base">Example: https://demo.jellyfin.org/stable</p>
+			</div>
 		</div>
 	);
 }

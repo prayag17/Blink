@@ -7,14 +7,13 @@ import type {
 	BaseItemDto,
 	BaseItemDtoQueryResult,
 } from "@jellyfin/sdk/lib/generated-client";
-import { Typography } from "@mui/material";
 import React from "react";
 
 import { getRuntimeMusic } from "@/utils/date/time";
 import { useApiInContext } from "@/utils/store/api";
 import { useCentralStore } from "@/utils/store/central";
 import { setQueue } from "@/utils/store/queue";
-import { useSnackbar } from "notistack";
+import { toast } from "sonner";
 import lyricsIcon from "../../assets/icons/lyrics.svg";
 import LikeButton from "../buttons/likeButton";
 
@@ -36,8 +35,6 @@ export default function AlbumMusicTrack(props: AlbumMusicTrackProps) {
 	const user = useCentralStore((state) => state.currentUser);
 	const api = useApiInContext((s) => s.api);
 
-	const { enqueueSnackbar } = useSnackbar();
-
 	const handlePlayback = (
 		index: number,
 		item: BaseItemDto,
@@ -45,9 +42,7 @@ export default function AlbumMusicTrack(props: AlbumMusicTrackProps) {
 	) => {
 		if (!user?.Id || !api) {
 			console.error("User not logged in");
-			enqueueSnackbar("You need to be logged in to play music", {
-				variant: "error",
-			});
+			toast.error("You need to be logged in to play music");
 			return;
 		}
 		if (item.Id) {
@@ -78,29 +73,16 @@ export default function AlbumMusicTrack(props: AlbumMusicTrackProps) {
 		>
 			<div className="index-container">
 				<span className="material-symbols-rounded fill ">play_arrow</span>
-				<Typography className="index">{track.IndexNumber ?? "-"}</Typography>
+				<p className="index">{track.IndexNumber ?? "-"}</p>
 			</div>
 			<div className="item-info-track-info">
-				<Typography className="item-info-track-info-name">
-					{track.Name}
-				</Typography>
-				<Typography
-					variant="subtitle2"
-					style={{
-						opacity: 0.6,
-						display: "flex",
-						alignItems: "center",
-						gap: "0.6em",
-					}}
-					sx={{
-						fontWeight: 300,
-					}}
-				>
+				<p className="item-info-track-info-name">{track.Name}</p>
+				<p className="flex items-center gap-[0.6em] text-sm font-light opacity-60">
 					{track.HasLyrics && <img src={lyricsIcon} alt="lyrics" />}
 					{track.Artists?.join(", ")}
-				</Typography>
+				</p>
 			</div>
-			<Typography>{getRuntimeMusic(track.RunTimeTicks ?? 0)}</Typography>
+			<p>{getRuntimeMusic(track.RunTimeTicks ?? 0)}</p>
 			<div className="flex flex-align-center">
 				<LikeButton
 					itemId={track.Id}

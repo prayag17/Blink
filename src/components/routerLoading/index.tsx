@@ -1,6 +1,6 @@
-import { CircularProgress } from "@mui/material";
 import { useRouterState } from "@tanstack/react-router";
 import React from "react";
+import { Spinner } from "@/components/ui/spinner";
 
 export default function RouterLoading() {
 	const routeLoading = useRouterState().isLoading;
@@ -21,7 +21,7 @@ export default function RouterLoading() {
 				zIndex: 10000,
 			}}
 		>
-			<CircularProgress size={72} thickness={2} />
+			<Spinner className="size-18 text-primary" />
 		</div>
 	);
 }

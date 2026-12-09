@@ -2,7 +2,6 @@ import {
 	type BaseItemDto,
 	BaseItemKind,
 } from "@jellyfin/sdk/lib/generated-client";
-import Typography from "@mui/material/Typography";
 import { motion } from "motion/react";
 import React, { type ReactNode, useEffect, useRef } from "react";
 import LikeButton from "@/components/buttons/likeButton";
@@ -158,9 +157,7 @@ const ItemDetailLayout = ({
 			<div className={aside ? "item-detail" : "item-detail single"}>
 				<div className="fullWidth">
 					{(item.Taglines?.length ?? 0) > 0 && (
-						<Typography variant="h5" sx={{ mb: 2, fontWeight: 300 }}>
-							{item.Taglines?.[0]}
-						</Typography>
+						<p className="mb-4 text-2xl font-light">{item.Taglines?.[0]}</p>
 					)}
 					<ShowMoreText content={item.Overview ?? ""} collapsedLines={4} />
 					{main}

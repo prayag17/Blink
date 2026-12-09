@@ -1,30 +1,71 @@
 import { getGenreApi } from "@jellyfin/sdk/lib/utils/api/genre-api";
-import {
-	Accordion,
-	AccordionDetails,
-	AccordionSummary,
-	Button,
-	Checkbox,
-	Dialog,
-	DialogActions,
-	DialogContent,
-	DialogTitle,
-	FormControlLabel,
-	FormGroup,
-	IconButton,
-	Stack,
-	Tooltip,
-	Typography,
-} from "@mui/material";
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { getRouteApi } from "@tanstack/react-router";
 import React, { useMemo, useRef, useState } from "react";
 import { useShallow } from "zustand/shallow";
+import {
+	Accordion,
+	AccordionContent,
+	AccordionItem,
+	AccordionTrigger,
+} from "@/components/ui/accordion";
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import {
+	Dialog,
+	DialogContent,
+	DialogFooter,
+	DialogHeader,
+	DialogTitle,
+} from "@/components/ui/dialog";
+import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
+import {
+	Tooltip,
+	TooltipContent,
+	TooltipTrigger,
+} from "@/components/ui/tooltip";
 import type { FILTERS } from "@/utils/constants/library";
 import { getLibraryQueryOptions } from "@/utils/queries/library";
 import { useLibraryStateStore } from "@/utils/store/libraryState";
 
 const route = getRouteApi("/_api/library/$id");
+
+/** One collapsible group of filter checkboxes. */
+const FilterSection = ({
+	value,
+	title,
+	children,
+}: {
+	value: string;
+	title: string;
+	children: React.ReactNode;
+}) => (
+	<AccordionItem value={value} className="border-white/12">
+		<AccordionTrigger className="hover:no-underline">{title}</AccordionTrigger>
+		<AccordionContent className="px-3 pt-1 pb-3">
+			<FieldGroup className="gap-3">{children}</FieldGroup>
+		</AccordionContent>
+	</AccordionItem>
+);
+
+const FilterCheckbox = ({
+	id,
+	label,
+	checked,
+	onToggle,
+}: {
+	id: string;
+	label: string;
+	checked: boolean;
+	onToggle: () => void;
+}) => (
+	<Field orientation="horizontal">
+		<Checkbox id={id} checked={checked} onCheckedChange={onToggle} />
+		<FieldLabel htmlFor={id} className="font-normal">
+			{label}
+		</FieldLabel>
+	</Field>
+);
 
 const FILTER_LABELS: Record<FILTERS, string> = {
 	isPlayed: "Played",
@@ -163,301 +204,139 @@ export const FiltersDialog: React.FC<FiltersDialogProps> = React.memo(
 		const restoreGenres = () => setLocalGenreIds(initialGenres);
 
 		return (
-			<Dialog
-				open={open}
-				onClose={onClose}
-				fullWidth
-				maxWidth="sm"
-				keepMounted
-				slotProps={{
-					paper: { className: "glass-dialog-paper" },
-				}}
-			>
-				<DialogTitle>Filters</DialogTitle>
+			<Dialog open={open} onOpenChange={(next) => !next && onClose()}>
 				<DialogContent
-					dividers
-					sx={{ borderColor: "rgba(255, 255, 255, 0.1)" }}
+					showCloseButton={false}
+					className="glass-dialog-paper flex max-h-[90vh] flex-col sm:max-w-xl"
 				>
-					<Stack spacing={1.25}>
-						<Accordion
-							disableGutters
-							sx={{
-								backgroundColor: "transparent",
-								boxShadow: "none",
-								m: 0,
-								"&:before": { display: "none" },
-								"&:not(:last-of-type)": {
-									borderBottom: "1px solid rgba(255,255,255,0.12)",
-								},
-							}}
-						>
-							<AccordionSummary
-								sx={{
-									minHeight: 40,
-									"& .MuiAccordionSummary-content": { my: 0 },
-								}}
-								expandIcon={
-									<span className="material-symbols-rounded">expand_more</span>
-								}
-							>
-								<Typography variant="subtitle2">General</Typography>
-							</AccordionSummary>
-							<AccordionDetails sx={{ px: 1.5, py: 1.25 }}>
-								<FormGroup>
+					<DialogHeader>
+						<DialogTitle>Filters</DialogTitle>
+					</DialogHeader>
+					<div className="-mx-4 min-h-0 overflow-y-auto border-y border-white/10 px-4">
+						<Accordion type="multiple">
+							<FilterSection value="general" title="General">
+								{(
+									[
+										"isPlayed",
+										"isUnPlayed",
+										"isResumable",
+										"isFavorite",
+									] as FILTERS[]
+								).map((k) => (
+									<FilterCheckbox
+										key={k}
+										id={`filter-${k}`}
+										label={FILTER_LABELS[k]}
+										checked={!!localFilters[k]}
+										onToggle={() => handleToggle(k)}
+									/>
+								))}
+							</FilterSection>
+
+							{isVideoCollection && (
+								<FilterSection value="video" title="Video features">
 									{(
 										[
-											"isPlayed",
-											"isUnPlayed",
-											"isResumable",
-											"isFavorite",
+											"hasSubtitles",
+											"hasTrailer",
+											"hasSpecialFeature",
+											"hasThemeSong",
+											"hasThemeVideo",
 										] as FILTERS[]
 									).map((k) => (
-										<FormControlLabel
+										<FilterCheckbox
 											key={k}
-											control={
-												<Checkbox
-													checked={!!localFilters[k]}
-													onChange={() => handleToggle(k)}
-													size="small"
-												/>
-											}
+											id={`filter-${k}`}
 											label={FILTER_LABELS[k]}
+											checked={!!localFilters[k]}
+											onToggle={() => handleToggle(k)}
 										/>
 									))}
-								</FormGroup>
-							</AccordionDetails>
+								</FilterSection>
+							)}
+
+							{isVideoCollection && (
+								<FilterSection value="resolution" title="Resolution">
+									{(["isSD", "isHD", "is4K", "is3D"] as FILTERS[]).map((k) => (
+										<FilterCheckbox
+											key={k}
+											id={`filter-${k}`}
+											label={FILTER_LABELS[k]}
+											checked={!!localFilters[k]}
+											onToggle={() => handleToggle(k)}
+										/>
+									))}
+								</FilterSection>
+							)}
+
+							{isVideoCollection && (
+								<FilterSection value="mediaType" title="Media type">
+									{(["BluRay", "Dvd", "Iso", "VideoFile"] as const).map((k) => (
+										<FilterCheckbox
+											key={k}
+											id={`filter-media-${k}`}
+											label={k}
+											checked={!!(localVideoTypes as any)[k]}
+											onToggle={() =>
+												setLocalVideoTypes((prev) => ({
+													...(prev || {}),
+													[k]: !(prev as any)?.[k],
+												}))
+											}
+										/>
+									))}
+								</FilterSection>
+							)}
+
+							{/* Genres (all collection types) */}
+							{(genresData?.Items?.length || 0) > 0 && (
+								<FilterSection value="genres" title="Genres">
+									{(genresData?.Items || []).map((g: any) => (
+										<FilterCheckbox
+											key={g.Id}
+											id={`filter-genre-${g.Id}`}
+											label={g.Name}
+											checked={localGenreIds.includes(g.Id)}
+											onToggle={() =>
+												setLocalGenreIds((prev) =>
+													prev.includes(g.Id)
+														? prev.filter((id) => id !== g.Id)
+														: [...prev, g.Id],
+												)
+											}
+										/>
+									))}
+								</FilterSection>
+							)}
 						</Accordion>
-
-						{isVideoCollection && (
-							<Accordion
-								disableGutters
-								sx={{
-									backgroundColor: "transparent",
-									boxShadow: "none",
-									m: 0,
-									"&:before": { display: "none" },
-									"&:not(:last-of-type)": {
-										borderBottom: "1px solid rgba(255,255,255,0.12)",
-									},
-								}}
-							>
-								<AccordionSummary
-									sx={{
-										minHeight: 40,
-										"& .MuiAccordionSummary-content": { my: 0 },
-									}}
-									expandIcon={
-										<span className="material-symbols-rounded">
-											expand_more
-										</span>
-									}
-								>
-									<Typography variant="subtitle2">Video features</Typography>
-								</AccordionSummary>
-								<AccordionDetails sx={{ px: 1.5, py: 1.25 }}>
-									<FormGroup>
-										{(
-											[
-												"hasSubtitles",
-												"hasTrailer",
-												"hasSpecialFeature",
-												"hasThemeSong",
-												"hasThemeVideo",
-											] as FILTERS[]
-										).map((k) => (
-											<FormControlLabel
-												key={k}
-												control={
-													<Checkbox
-														checked={!!localFilters[k]}
-														onChange={() => handleToggle(k)}
-														size="small"
-													/>
-												}
-												label={FILTER_LABELS[k]}
-											/>
-										))}
-									</FormGroup>
-								</AccordionDetails>
-							</Accordion>
-						)}
-
-						{isVideoCollection && (
-							<Accordion
-								disableGutters
-								sx={{
-									backgroundColor: "transparent",
-									boxShadow: "none",
-									m: 0,
-									"&:before": { display: "none" },
-									"&:not(:last-of-type)": {
-										borderBottom: "1px solid rgba(255,255,255,0.12)",
-									},
-								}}
-							>
-								<AccordionSummary
-									sx={{
-										minHeight: 40,
-										"& .MuiAccordionSummary-content": { my: 0 },
-									}}
-									expandIcon={
-										<span className="material-symbols-rounded">
-											expand_more
-										</span>
-									}
-								>
-									<Typography variant="subtitle2">Resolution</Typography>
-								</AccordionSummary>
-								<AccordionDetails sx={{ px: 1.5, py: 1.25 }}>
-									<FormGroup>
-										{(["isSD", "isHD", "is4K", "is3D"] as FILTERS[]).map(
-											(k) => (
-												<FormControlLabel
-													key={k}
-													control={
-														<Checkbox
-															checked={!!localFilters[k]}
-															onChange={() => handleToggle(k)}
-															size="small"
-														/>
-													}
-													label={FILTER_LABELS[k]}
-												/>
-											),
-										)}
-									</FormGroup>
-								</AccordionDetails>
-							</Accordion>
-						)}
-
-						{isVideoCollection && (
-							<Accordion
-								disableGutters
-								sx={{
-									backgroundColor: "transparent",
-									boxShadow: "none",
-									m: 0,
-									"&:before": { display: "none" },
-									"&:not(:last-of-type)": {
-										borderBottom: "1px solid rgba(255,255,255,0.12)",
-									},
-								}}
-							>
-								<AccordionSummary
-									sx={{
-										minHeight: 40,
-										"& .MuiAccordionSummary-content": { my: 0 },
-									}}
-									expandIcon={
-										<span className="material-symbols-rounded">
-											expand_more
-										</span>
-									}
-								>
-									<Typography variant="subtitle2">Media type</Typography>
-								</AccordionSummary>
-								<AccordionDetails sx={{ px: 1.5, py: 1.25 }}>
-									<FormGroup>
-										{(["BluRay", "Dvd", "Iso", "VideoFile"] as const).map(
-											(k) => (
-												<FormControlLabel
-													key={k}
-													control={
-														<Checkbox
-															checked={!!(localVideoTypes as any)[k]}
-															onChange={() =>
-																setLocalVideoTypes((prev) => ({
-																	...(prev || {}),
-																	[k]: !(prev as any)?.[k],
-																}))
-															}
-															size="small"
-														/>
-													}
-													label={k}
-												/>
-											),
-										)}
-									</FormGroup>
-								</AccordionDetails>
-							</Accordion>
-						)}
-
-						{/* Genres (all collection types) */}
-						{(genresData?.Items?.length || 0) > 0 && (
-							<Accordion
-								disableGutters
-								sx={{
-									backgroundColor: "transparent",
-									boxShadow: "none",
-									m: 0,
-									"&:before": { display: "none" },
-								}}
-							>
-								<AccordionSummary
-									sx={{
-										minHeight: 40,
-										"& .MuiAccordionSummary-content": { my: 0 },
-									}}
-									expandIcon={
-										<span className="material-symbols-rounded">
-											expand_more
-										</span>
-									}
-								>
-									<Typography variant="subtitle2">Genres</Typography>
-								</AccordionSummary>
-								<AccordionDetails sx={{ px: 1.5, py: 1.25 }}>
-									<FormGroup>
-										{(genresData?.Items || []).map((g: any) => (
-											<FormControlLabel
-												key={g.Id}
-												control={
-													<Checkbox
-														checked={localGenreIds.includes(g.Id)}
-														onChange={() =>
-															setLocalGenreIds((prev) =>
-																prev.includes(g.Id)
-																	? prev.filter((id) => id !== g.Id)
-																	: [...prev, g.Id],
-															)
-														}
-														size="small"
-													/>
-												}
-												label={g.Name}
-											/>
-										))}
-									</FormGroup>
-								</AccordionDetails>
-							</Accordion>
-						)}
-					</Stack>
+					</div>
+					<DialogFooter>
+						<Button
+							variant="ghost"
+							onClick={clearAll}
+							disabled={Object.keys(localFilters).length === 0}
+						>
+							Clear
+						</Button>
+						<Button
+							variant="ghost"
+							onClick={() => {
+								restore();
+								restoreVideo();
+								restoreGenres();
+							}}
+							disabled={!dirty}
+						>
+							Reset
+						</Button>
+						<Button variant="outline" onClick={onClose}>
+							Cancel
+						</Button>
+						<Button onClick={apply} disabled={!dirty}>
+							Apply
+						</Button>
+					</DialogFooter>
 				</DialogContent>
-				<DialogActions>
-					<Button
-						onClick={clearAll}
-						color="inherit"
-						disabled={Object.keys(localFilters).length === 0}
-					>
-						Clear
-					</Button>
-					<Button
-						onClick={() => {
-							restore();
-							restoreVideo();
-							restoreGenres();
-						}}
-						color="inherit"
-						disabled={!dirty}
-					>
-						Reset
-					</Button>
-					<Button onClick={onClose}>Cancel</Button>
-					<Button onClick={apply} disabled={!dirty} variant="contained">
-						Apply
-					</Button>
-				</DialogActions>
 			</Dialog>
 		);
 	},
@@ -487,38 +366,27 @@ export const FiltersDialogTrigger: React.FC = () => {
 	}, [filters, videoTypesState, genreIds]);
 	return (
 		<>
-			<Tooltip
-				title={activeCount ? `${activeCount} active filters` : "Filters"}
-			>
-				<IconButton
-					onClick={() => setOpen(true)}
-					aria-label="Open filters dialog"
-				>
-					<span
-						className="material-symbols-rounded"
-						style={{ position: "relative" }}
+			<Tooltip>
+				<TooltipTrigger asChild>
+					<Button
+						variant="ghost"
+						size="icon-round"
+						onClick={() => setOpen(true)}
+						aria-label="Open filters dialog"
 					>
-						filter_list
-						{activeCount > 0 && (
-							<span
-								style={{
-									position: "absolute",
-									top: -2,
-									right: -4,
-									background: "#ff4081",
-									color: "#fff",
-									fontSize: 10,
-									borderRadius: 8,
-									lineHeight: 1,
-									padding: "2px 4px",
-									fontFamily: "Plus Jakarta Sans Variable",
-								}}
-							>
-								{activeCount}
-							</span>
-						)}
-					</span>
-				</IconButton>
+						<span className="material-symbols-rounded relative">
+							filter_list
+							{activeCount > 0 && (
+								<span className="absolute -top-0.5 -right-1 rounded-lg bg-[#ff4081] px-1 py-0.5 font-sans text-[10px] leading-none text-white">
+									{activeCount}
+								</span>
+							)}
+						</span>
+					</Button>
+				</TooltipTrigger>
+				<TooltipContent>
+					{activeCount ? `${activeCount} active filters` : "Filters"}
+				</TooltipContent>
 			</Tooltip>
 			<FiltersDialog open={open} onClose={() => setOpen(false)} />
 		</>

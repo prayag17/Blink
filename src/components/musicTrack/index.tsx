@@ -1,4 +1,3 @@
-import Typography from "@mui/material/Typography";
 import React from "react";
 import { getRuntimeMusic } from "../../utils/date/time";
 import { useAudioPlayback } from "../../utils/store/audioPlayback";
@@ -38,10 +37,7 @@ const MusicTrack = ({
 		<div className={`music-track ${className}`}>
 			<div className="music-track-image">
 				<div className="music-track-icon">
-					<span
-						className="material-symbols-rounded"
-						style={{ fontSize: "2em !important" }}
-					>
+					<span className="material-symbols-rounded text-[2em]">
 						music_note
 					</span>
 				</div>
@@ -86,15 +82,15 @@ const MusicTrack = ({
 				</div>
 			</div>
 			<div className="music-track-info">
-				<Typography
-					variant="subtitle1"
-					style={{
-						color:
-							item.Id === currentTrackItem?.Id ? "var(--clr-accent-default)" : "white",
-					}}
+				<p
+					className={
+						item.Id === currentTrackItem?.Id
+							? "text-base text-primary"
+							: "text-base text-white"
+					}
 				>
 					{item.Name}
-				</Typography>
+				</p>
 
 				<div
 					style={{
@@ -114,23 +110,13 @@ const MusicTrack = ({
 							style={{ display: "inline-flex", alignItems: "center" }}
 							key={artist.Id}
 						>
-							<Typography
-								variant="subtitle2"
-								style={{
-									textDecoration: "none",
-								}}
-								sx={{
-									fontWeight: "400",
-								}}
+							<Link
+								className="text-sm font-normal text-white no-underline"
+								to="/music/artist/$id"
+								params={{ id: artist.Id ?? "" }}
 							>
-								<Link
-									style={{ textDecoration: "none", color: "white" }}
-									to="/music/artist/$id"
-									params={{ id: artist.Id ?? "" }}
-								>
-									{artist.Name}
-								</Link>
-							</Typography>
+								{artist.Name}
+							</Link>
 							{index !== (item.ArtistItems?.length ?? 0) - 1 && (
 								<span
 									style={{
@@ -144,9 +130,7 @@ const MusicTrack = ({
 					))}
 				</div>
 			</div>
-			<Typography variant="subtitle1">
-				{getRuntimeMusic(item.RunTimeTicks ?? 0)}
-			</Typography>
+			<p className="text-base">{getRuntimeMusic(item.RunTimeTicks ?? 0)}</p>
 			<LikeButton
 				itemId={item.Id}
 				isFavorite={item.UserData?.IsFavorite}

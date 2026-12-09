@@ -4,20 +4,21 @@ import type {
 } from "@jellyfin/sdk/lib/generated-client";
 import { getLocalizationApi } from "@jellyfin/sdk/lib/utils/api/localization-api";
 import { getUserApi } from "@jellyfin/sdk/lib/utils/api/user-api";
-import {
-	Box,
-	CircularProgress,
-	Fade,
-	MenuItem,
-	Select,
-	Stack,
-	Switch,
-	Typography,
-} from "@mui/material";
 import { useMutation, useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
-import { useSnackbar } from "notistack";
+import { toast } from "sonner";
 import React, { useEffect, useState } from "react";
+import {
+	Select,
+	SelectContent,
+	SelectGroup,
+	SelectItem,
+	SelectTrigger,
+	SelectValue,
+} from "@/components/ui/select";
+import { Spinner } from "@/components/ui/spinner";
+import { Switch } from "@/components/ui/switch";
+import { cn } from "@/lib/utils";
 import CircularPageLoadingAnimation from "@/components/circularPageLoadingAnimation";
 import {
 	SettingsGroup,
@@ -42,55 +43,41 @@ function SaveStatusIndicator({ status }: { status: SaveStatus }) {
 		idle: null,
 		saving: (
 			<>
-				<CircularProgress size={14} thickness={5} color="inherit" />
+				<Spinner className="size-3.5" />
 				Saving…
 			</>
 		),
 		saved: (
 			<>
-				<Box
-					component="span"
-					className="material-symbols-rounded"
-					sx={{ fontSize: 18 }}
-				>
-					cloud_done
-				</Box>
+				<span className="material-symbols-rounded text-lg">cloud_done</span>
 				Saved to your account
 			</>
 		),
 		error: (
 			<>
-				<Box
-					component="span"
-					className="material-symbols-rounded"
-					sx={{ fontSize: 18 }}
-				>
-					cloud_off
-				</Box>
+				<span className="material-symbols-rounded text-lg">cloud_off</span>
 				Not saved
 			</>
 		),
 	}[status];
 
 	return (
-		<Box role="status" aria-live="polite" sx={{ minHeight: 24 }}>
-			<Fade in={status !== "idle"}>
-				<Typography
-					variant="body2"
-					component="div"
-					sx={{
-						display: "flex",
-						alignItems: "center",
-						gap: 0.75,
-						color: status === "error" ? "error.main" : "text.secondary",
-					}}
-				>
-					{content}
-				</Typography>
-			</Fade>
-		</Box>
+		<div role="status" aria-live="polite" className="min-h-6">
+			<div
+				className={cn(
+					"flex items-center gap-1.5 text-sm transition-opacity duration-200",
+					status === "idle" ? "opacity-0" : "opacity-100",
+					status === "error" ? "text-destructive" : "text-muted-foreground",
+				)}
+			>
+				{content}
+			</div>
+		</div>
 	);
 }
+
+/** Radix Select items can't use an empty value, so "any language" gets a stand-in. */
+const ANY_LANGUAGE = "__any__";
 
 function LanguageSelect({
 	value,
@@ -107,26 +94,31 @@ function LanguageSelect({
 }) {
 	return (
 		<Select
-			size="small"
-			displayEmpty
-			value={value ?? ""}
-			onChange={(e) => onChange(e.target.value)}
-			inputProps={{
-				"aria-labelledby": labelId,
-				"aria-describedby": descriptionId,
-			}}
-			MenuProps={{ slotProps: { paper: { sx: { maxHeight: "22rem" } } } }}
-			sx={{ width: { xs: "12rem", sm: "15rem" } }}
+			value={value || ANY_LANGUAGE}
+			onValueChange={(v) => onChange(v === ANY_LANGUAGE ? "" : v)}
 		>
-			<MenuItem value="">Any language</MenuItem>
-			{cultures.map((culture) => (
-				<MenuItem
-					key={culture.ThreeLetterISOLanguageName}
-					value={culture.ThreeLetterISOLanguageName ?? ""}
-				>
-					{culture.DisplayName}
-				</MenuItem>
-			))}
+			<SelectTrigger
+				aria-labelledby={labelId}
+				aria-describedby={descriptionId}
+				className="w-48 sm:w-60"
+			>
+				<SelectValue />
+			</SelectTrigger>
+			<SelectContent position="popper" className="max-h-88">
+				<SelectGroup>
+					<SelectItem value={ANY_LANGUAGE}>Any language</SelectItem>
+					{cultures
+						.filter((culture) => culture.ThreeLetterISOLanguageName)
+						.map((culture) => (
+							<SelectItem
+								key={culture.ThreeLetterISOLanguageName}
+								value={culture.ThreeLetterISOLanguageName ?? ""}
+							>
+								{culture.DisplayName}
+							</SelectItem>
+						))}
+				</SelectGroup>
+			</SelectContent>
 		</Select>
 	);
 }
@@ -135,7 +127,6 @@ function RouteComponent() {
 	const api = useApiInContext((s) => s.api);
 	const user = useCentralStore((s) => s.currentUser);
 	const fetchCurrentUser = useCentralStore((s) => s.fetchCurrentUser);
-	const { enqueueSnackbar } = useSnackbar();
 
 	const cultures = useSuspenseQuery({
 		queryKey: ["settings", "cultures"],
@@ -186,10 +177,7 @@ function RouteComponent() {
 			onError: () => {
 				setConfig(previous);
 				setStatus("error");
-				enqueueSnackbar(
-					"Your preferences weren't saved. Check the connection to your server and try again.",
-					{ variant: "error" },
-				);
+				toast.error("Your preferences weren't saved. Check the connection to your server and try again.");
 			},
 		});
 	};
@@ -234,17 +222,12 @@ function RouteComponent() {
 						description="Play the track marked as default, even when it's in another language."
 						control={(ids) => (
 							<Switch
-								edge="end"
 								checked={Boolean(config.PlayDefaultAudioTrack)}
-								onChange={(_, checked) =>
+								onCheckedChange={(checked) =>
 									update({ PlayDefaultAudioTrack: checked })
 								}
-								slotProps={{
-									input: {
-										"aria-labelledby": ids.labelId,
-										"aria-describedby": ids.descriptionId,
-									},
-								}}
+								aria-labelledby={ids.labelId}
+								aria-describedby={ids.descriptionId}
 							/>
 						)}
 					/>
@@ -275,17 +258,12 @@ function RouteComponent() {
 						description="Pick the subtitle track closest to the one you used last."
 						control={(ids) => (
 							<Switch
-								edge="end"
 								checked={Boolean(config.RememberSubtitleSelections)}
-								onChange={(_, checked) =>
+								onCheckedChange={(checked) =>
 									update({ RememberSubtitleSelections: checked })
 								}
-								slotProps={{
-									input: {
-										"aria-labelledby": ids.labelId,
-										"aria-describedby": ids.descriptionId,
-									},
-								}}
+								aria-labelledby={ids.labelId}
+								aria-describedby={ids.descriptionId}
 							/>
 						)}
 					/>
@@ -296,9 +274,9 @@ function RouteComponent() {
 				title="Subtitle appearance"
 				description="For SRT and WebVTT subtitles, saved on this device. ASS/SSA and image-based subtitles keep their own styling."
 			>
-				<Stack spacing={2}>
+				<div className="flex flex-col gap-4">
 					<SubtitleStyleSettings />
-				</Stack>
+				</div>
 			</SettingsSection>
 		</SettingsPage>
 	);

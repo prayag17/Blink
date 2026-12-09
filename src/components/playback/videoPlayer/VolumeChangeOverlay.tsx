@@ -1,7 +1,7 @@
-import { LinearProgress } from "@mui/material";
 import { AnimatePresence, motion } from "motion/react";
 import React from "react";
 import { useShallow } from "zustand/shallow";
+import { Progress } from "@/components/ui/progress";
 import { usePlaybackStore } from "@/utils/store/playback";
 
 const VolumeChangeOverlay = () => {
@@ -23,11 +23,7 @@ const VolumeChangeOverlay = () => {
 					<div className="material-symbols-rounded">
 						{playerVolume > 0.7 ? "volume_up" : "volume_down"}
 					</div>
-					<LinearProgress
-						style={{ width: "100%" }}
-						value={playerVolume * 100}
-						variant="determinate"
-					/>
+					<Progress value={playerVolume * 100} aria-label="Volume" />
 				</motion.div>
 			)}
 		</AnimatePresence>

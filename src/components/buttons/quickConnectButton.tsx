@@ -1,46 +1,40 @@
 import { getAuthenticationApi } from "@jellyfin/sdk/lib/utils/api/authentication-api";
-import { LoadingButton, type LoadingButtonProps } from "@mui/lab";
-import {
-	Button,
-	Checkbox,
-	Dialog,
-	DialogActions,
-	DialogContent,
-	DialogContentText,
-	FormControlLabel,
-	Slide,
-	Tooltip,
-	Typography,
-} from "@mui/material";
-import type { TransitionProps } from "@mui/material/transitions";
 import { skipToken, useMutation, useQuery } from "@tanstack/react-query";
 import { useNavigate, useRouter } from "@tanstack/react-router";
 import { writeText } from "@tauri-apps/plugin-clipboard-manager";
-import { useSnackbar } from "notistack";
 import React, { useCallback, useState } from "react";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import {
+	Dialog,
+	DialogContent,
+	DialogDescription,
+	DialogFooter,
+	DialogHeader,
+	DialogTitle,
+} from "@/components/ui/dialog";
+import { Field, FieldLabel } from "@/components/ui/field";
+import { Spinner } from "@/components/ui/spinner";
+import {
+	Tooltip,
+	TooltipContent,
+	TooltipTrigger,
+} from "@/components/ui/tooltip";
+import { cn } from "@/lib/utils";
 import useInterval from "@/utils/hooks/useInterval";
 import { saveUser } from "@/utils/storage/user";
 import { useApiInContext } from "@/utils/store/api";
 
-const Transition = React.forwardRef(function Transition(
-	props: TransitionProps & {
-		children: React.ReactElement<any, any>;
-	},
-	ref: React.Ref<unknown>,
-) {
-	return (
-		<Slide
-			direction="up"
-			mountOnEnter
-			unmountOnExit
-			ref={ref}
-			timeout={{ enter: 500, exit: 1500 }}
-			{...props}
-		/>
-	);
-});
+type QuickConnectButtonProps = {
+	className?: string;
+	variant?: React.ComponentProps<typeof Button>["variant"];
+};
 
-const QuickConnectButton = (props: LoadingButtonProps) => {
+const QuickConnectButton = ({
+	className,
+	variant = "default",
+}: QuickConnectButtonProps) => {
 	const api = useApiInContext((s) => s.api);
 	const createApi = useApiInContext((s) => s.createApi);
 	// if (!api) {
@@ -65,7 +59,6 @@ const QuickConnectButton = (props: LoadingButtonProps) => {
 		enabled: Boolean(api),
 	});
 
-	const { enqueueSnackbar } = useSnackbar();
 	const [quickConnectCode, setQuickConnectCode] = useState<string | null>();
 	const [quickConnectSecret, setQuickConnectSecret] = useState<string | null>();
 	const [checkForQuickConnect, setCheckForQuickConnect] = useState(false);
@@ -84,9 +77,7 @@ const QuickConnectButton = (props: LoadingButtonProps) => {
 			const { AccessToken, User } = result?.data ?? {};
 			if (api && AccessToken && User?.Name && User.Id) {
 				setCheckForQuickConnect(false);
-				enqueueSnackbar(`Logged in as ${User.Name}!`, {
-					variant: "success",
-				});
+				toast.success(`Logged in as ${User.Name}!`);
 				createApi(api.basePath, AccessToken);
 				if (rememberUser) {
 					await saveUser(User.Name, AccessToken, User.Id);
@@ -97,7 +88,7 @@ const QuickConnectButton = (props: LoadingButtonProps) => {
 			}
 		},
 		onError: (error) => {
-			enqueueSnackbar("Error authenticating user.", { variant: "error" });
+			toast.error("Error authenticating user.");
 			console.error(error);
 		},
 	});
@@ -124,9 +115,7 @@ const QuickConnectButton = (props: LoadingButtonProps) => {
 		mutationKey: ["quick-connect-button", "initiate-connection"],
 		mutationFn: async () => {
 			if (!quickConnectEnabled.data?.data) {
-				enqueueSnackbar("Quick Connect is not enabled on server.", {
-					variant: "error",
-				});
+				toast.error("Quick Connect is not enabled on server.");
 			}
 			if (api) {
 				return await getAuthenticationApi(api).initiateQuickConnect({
@@ -140,7 +129,7 @@ const QuickConnectButton = (props: LoadingButtonProps) => {
 			setCheckForQuickConnect(true);
 		},
 		onError: (error) => {
-			enqueueSnackbar("Error initiating Quick Connect.", { variant: "error" });
+			toast.error("Error initiating Quick Connect.");
 			console.error(error);
 		},
 	});
@@ -162,109 +151,74 @@ const QuickConnectButton = (props: LoadingButtonProps) => {
 		checkForQuickConnect ? 1500 : null,
 	);
 
+	const isLoading = Boolean(
+		initQuickConnect.isPending ||
+			checkQuickConnectStatus.isPending ||
+			(quickConnectCode && !checkQuickConnectStatus.data?.Authenticated),
+	);
+
+	const copyCode = async () => {
+		if (!quickConnectCode) return;
+		await writeText(quickConnectCode);
+		toast.info("Quick Connect Code copied!", { id: "copiedText" });
+	};
+
 	return (
-		<div style={{ marginLeft: "auto" }}>
-			{/* @ts-ignore */}
-			<LoadingButton
-				{...props}
+		<div className={cn("ml-auto", className)}>
+			<Button
+				size="lg"
+				variant={variant}
 				disabled={
+					isLoading ||
 					quickConnectEnabled.isPending ||
 					Boolean(!quickConnectEnabled.data?.data)
 				}
-				loading={Boolean(
-					initQuickConnect.isPending ||
-						checkQuickConnectStatus.isPending ||
-						(quickConnectCode && !checkQuickConnectStatus.data?.Authenticated),
-				)}
-				variant={props.variant ?? "contained"}
 				onClick={() => initQuickConnect.mutate()}
 			>
+				{isLoading && <Spinner data-icon="inline-start" />}
 				{quickConnectEnabled.data?.data
 					? "Use Quick Connect"
 					: "Quick Connect Disabled"}
-			</LoadingButton>
+			</Button>
 			<Dialog
 				open={Boolean(quickConnectCode)}
-				onClose={handleQuickConnectClose}
-				fullWidth
-				maxWidth="xs"
-				slots={{
-					transition: Transition,
-				}}
-				slotProps={{
-					paper: { className: "glass", sx: { borderRadius: "24px" } },
-				}}
+				onOpenChange={(open) => !open && handleQuickConnectClose()}
 			>
-				<DialogContent
-					style={{
-						display: "flex",
-						flexDirection: "column",
-						alignItems: "center",
-					}}
-				>
-					<Typography
-						variant="h5"
-						style={{
-							width: "100%",
-						}}
-						sx={{
-							mb: 2,
-						}}
-					>
-						Quick Connect Code:
-					</Typography>
-					<DialogContentText>
-						Use this code in the Quick Connect tab in your server to login.
-					</DialogContentText>
-					<div
-						className="flex flex-row"
-						style={{ gap: "1em", alignItems: "center", marginTop: "1em" }}
-					>
-						<Tooltip title="Click to copy" arrow placement="top">
-							<Typography
-								variant="h3"
-								color="textPrimary"
-								onClick={async () => {
-									quickConnectCode && (await writeText(quickConnectCode));
-									enqueueSnackbar("Quick Connect Code copied!", {
-										variant: "info",
-										key: "copiedText",
-									});
-								}}
-								sx={{
-									textAlign: "center",
-									background: "rgb(255 255 255 / 0.1)",
-									width: "fit-content",
-									padding: "0.4em",
-									borderRadius: "10px",
-									cursor: "pointer",
-								}}
-							>
-								{quickConnectCode}
-							</Typography>
+				<DialogContent className="sm:max-w-md">
+					<DialogHeader>
+						<DialogTitle className="text-2xl">Quick Connect Code:</DialogTitle>
+						<DialogDescription>
+							Use this code in the Quick Connect tab in your server to login.
+						</DialogDescription>
+					</DialogHeader>
+					<div className="flex justify-center">
+						<Tooltip>
+							<TooltipTrigger asChild>
+								<button
+									type="button"
+									onClick={copyCode}
+									className="w-fit cursor-pointer rounded-[10px] bg-white/10 p-[0.4em] text-center text-5xl text-foreground"
+								>
+									{quickConnectCode}
+								</button>
+							</TooltipTrigger>
+							<TooltipContent side="top">Click to copy</TooltipContent>
 						</Tooltip>
 					</div>
-				</DialogContent>
-				<DialogActions
-					className="flex flex-row"
-					sx={{
-						padding: "0em 1em 1em 1em",
-						justifyContent: "space-between",
-					}}
-				>
-					<FormControlLabel
-						control={
+					<DialogFooter className="items-center sm:justify-between">
+						<Field orientation="horizontal" className="w-auto">
 							<Checkbox
+								id="quick-connect-remember"
 								checked={rememberUser}
-								onChange={(e) => setRememberUser(e.target.checked)}
+								onCheckedChange={(checked) => setRememberUser(checked === true)}
 							/>
-						}
-						label="Remember device"
-					/>
-					<Button variant="contained" onClick={handleQuickConnectClose}>
-						Close
-					</Button>
-				</DialogActions>
+							<FieldLabel htmlFor="quick-connect-remember">
+								Remember device
+							</FieldLabel>
+						</Field>
+						<Button onClick={handleQuickConnectClose}>Close</Button>
+					</DialogFooter>
+				</DialogContent>
 			</Dialog>
 		</div>
 	);

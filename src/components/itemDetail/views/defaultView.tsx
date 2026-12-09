@@ -64,7 +64,7 @@ const DefaultView = ({ item }: { item: BaseItemDto }) => {
 					currentAudioTrack={selection.audio}
 					currentSubTrack={selection.subtitle}
 					userId={user?.Id}
-					buttonProps={{ fullWidth: true }}
+					fullWidth
 				/>
 			}
 			aside={

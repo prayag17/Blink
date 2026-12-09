@@ -1,24 +1,19 @@
+import React, { Children, type ReactNode, useId } from "react";
 import {
-	Box,
-	Divider,
-	List,
-	ListItem,
-	ListItemButton,
-	ListItemIcon,
-	ListItemText,
-	Paper,
-	Stack,
-	Typography,
-} from "@mui/material";
-import React, { Children, Fragment, type ReactNode, useId } from "react";
+	Item,
+	ItemActions,
+	ItemContent,
+	ItemDescription,
+	ItemMedia,
+	ItemSeparator,
+	ItemTitle,
+} from "@/components/ui/item";
+import { cn } from "@/lib/utils";
 
 /**
  * Shared building blocks for every settings page, so all pages share one
  * layout: page header → sections → grouped rows.
  */
-
-const SURFACE = "rgb(255 255 255 / 0.035)";
-const HAIRLINE = "rgb(255 255 255 / 0.08)";
 
 type SettingsPageProps = {
 	title: ReactNode;
@@ -38,49 +33,25 @@ export function SettingsPage({
 	children,
 }: SettingsPageProps) {
 	return (
-		<Box
-			component="main"
-			sx={{
-				height: "100%",
-				overflowY: "auto",
-				overflowX: "hidden",
-				px: { xs: 2.5, sm: 5 },
-				py: { xs: 3, sm: 5 },
-			}}
-		>
-			<Stack spacing={5} sx={{ maxWidth: "48rem", width: "100%", mx: "auto" }}>
-				<Stack
-					direction="row"
-					spacing={2.5}
-					sx={{ alignItems: "center", minHeight: "3.5rem" }}
-				>
+		<main className="h-full overflow-x-hidden overflow-y-auto px-5 py-6 sm:px-10 sm:py-10">
+			<div className="mx-auto flex w-full max-w-3xl flex-col gap-10">
+				<div className="flex min-h-14 flex-row items-center gap-5">
 					{media}
-					<Box sx={{ flexGrow: 1, minWidth: 0 }}>
-						<Typography
-							component="h1"
-							sx={{
-								fontSize: "1.75rem",
-								fontWeight: 700,
-								letterSpacing: "-0.02em",
-								lineHeight: 1.2,
-							}}
-						>
+					<div className="min-w-0 grow">
+						<h1 className="text-[1.75rem] leading-tight font-bold tracking-[-0.02em]">
 							{title}
-						</Typography>
+						</h1>
 						{description && (
-							<Typography
-								variant="body2"
-								sx={{ color: "text.secondary", mt: 0.75, maxWidth: "36rem" }}
-							>
+							<p className="mt-1.5 max-w-xl text-sm text-muted-foreground">
 								{description}
-							</Typography>
+							</p>
 						)}
-					</Box>
-					{actions && <Box sx={{ flexShrink: 0 }}>{actions}</Box>}
-				</Stack>
+					</div>
+					{actions && <div className="shrink-0">{actions}</div>}
+				</div>
 				{children}
-			</Stack>
-		</Box>
+			</div>
+		</main>
 	);
 }
 
@@ -97,48 +68,30 @@ export function SettingsSection({
 }: SettingsSectionProps) {
 	const id = useId();
 	return (
-		<Box component="section" aria-labelledby={title ? id : undefined}>
+		<section aria-labelledby={title ? id : undefined}>
 			{(title || description) && (
-				<Box sx={{ mb: 1.5, px: 0.5 }}>
+				<div className="mb-3 px-1">
 					{title && (
-						<Typography
-							id={id}
-							component="h2"
-							sx={{ fontSize: "1.0625rem", fontWeight: 600 }}
-						>
+						<h2 id={id} className="text-[1.0625rem] font-semibold">
 							{title}
-						</Typography>
+						</h2>
 					)}
 					{description && (
-						<Typography
-							variant="body2"
-							sx={{ color: "text.secondary", mt: 0.25 }}
-						>
-							{description}
-						</Typography>
+						<p className="mt-0.5 text-sm text-muted-foreground">{description}</p>
 					)}
-				</Box>
+				</div>
 			)}
-			<Stack spacing={2}>{children}</Stack>
-		</Box>
+			<div className="flex flex-col gap-4">{children}</div>
+		</section>
 	);
 }
 
 /** A sub-heading inside a section, above a group. */
 export function SettingsGroupLabel({ children }: { children: ReactNode }) {
 	return (
-		<Typography
-			component="h3"
-			sx={{
-				fontSize: "0.8125rem",
-				fontWeight: 600,
-				color: "text.secondary",
-				px: 0.5,
-				mb: -1,
-			}}
-		>
+		<h3 className="-mb-2 px-1 text-[0.8125rem] font-semibold text-muted-foreground">
 			{children}
-		</Typography>
+		</h3>
 	);
 }
 
@@ -146,26 +99,15 @@ export function SettingsGroupLabel({ children }: { children: ReactNode }) {
 export function SettingsGroup({ children }: { children: ReactNode }) {
 	const items = Children.toArray(children).filter(Boolean);
 	return (
-		<Paper
-			variant="outlined"
-			sx={{
-				bgcolor: SURFACE,
-				borderColor: HAIRLINE,
-				borderRadius: "14px",
-				overflow: "hidden",
-				backgroundImage: "none",
-			}}
-		>
-			<List disablePadding>
-				{items.map((child, i) => (
-					// biome-ignore lint/suspicious/noArrayIndexKey: static row order
-					<Fragment key={i}>
-						{i > 0 && <Divider component="li" sx={{ borderColor: HAIRLINE }} />}
-						{child}
-					</Fragment>
-				))}
-			</List>
-		</Paper>
+		<ul className="flex flex-col overflow-hidden rounded-[14px] border border-white/8 bg-white/[0.035]">
+			{items.map((child, i) => (
+				// biome-ignore lint/suspicious/noArrayIndexKey: static row order
+				<li key={i}>
+					{i > 0 && <ItemSeparator className="my-0 bg-white/8" />}
+					{child}
+				</li>
+			))}
+		</ul>
 	);
 }
 
@@ -210,33 +152,25 @@ export function SettingsRow({
 	const leadingNode =
 		leading ??
 		(icon && (
-			<ListItemIcon sx={{ minWidth: 0, mr: 2, color: "text.secondary" }}>
-				<Box
-					component="span"
-					className="material-symbols-rounded"
-					sx={{ fontSize: 22 }}
-				>
-					{icon}
-				</Box>
-			</ListItemIcon>
+			<ItemMedia className="mr-1.5 text-muted-foreground">
+				<span className="material-symbols-rounded text-[22px]">{icon}</span>
+			</ItemMedia>
 		));
 
 	const text = (
-		<ListItemText
-			sx={{ my: 0, flex: stacked ? "none" : "1 1 auto", minWidth: 0 }}
-			primary={title}
-			secondary={description}
-			slotProps={{
-				primary: {
-					id: labelId,
-					sx: { fontSize: "0.9375rem", fontWeight: 500 },
-				},
-				secondary: {
-					id: descriptionId,
-					sx: { fontSize: "0.8125rem", mt: 0.25, maxWidth: "32rem" },
-				},
-			}}
-		/>
+		<ItemContent className={cn("min-w-0", stacked && "flex-none")}>
+			<ItemTitle id={labelId} className="line-clamp-none text-[0.9375rem]">
+				{title}
+			</ItemTitle>
+			{description && (
+				<ItemDescription
+					id={descriptionId}
+					className="line-clamp-none max-w-lg text-[0.8125rem]"
+				>
+					{description}
+				</ItemDescription>
+			)}
+		</ItemContent>
 	);
 
 	const controlNode =
@@ -244,42 +178,34 @@ export function SettingsRow({
 			? control({ labelId, descriptionId })
 			: control;
 
-	const rowSx = {
-		px: 2.5,
-		py: 1.75,
-		gap: stacked ? 1.25 : 3,
-		minHeight: "4rem",
-		flexDirection: stacked ? "column" : "row",
-		alignItems: stacked ? "stretch" : "center",
-	} as const;
+	const rowClassName = cn(
+		"min-h-16 rounded-none px-5 py-3.5",
+		stacked ? "flex-col items-stretch gap-2.5" : "flex-nowrap gap-6",
+	);
 
 	if (onClick) {
 		return (
-			<ListItem disablePadding>
-				<ListItemButton onClick={onClick} disabled={disabled} sx={rowSx}>
+			<Item asChild className={cn(rowClassName, "text-left hover:bg-muted")}>
+				<button type="button" onClick={onClick} disabled={disabled}>
 					{leadingNode}
 					{text}
 					{trailingIcon && (
-						<Box
-							component="span"
-							className="material-symbols-rounded"
-							sx={{ color: "text.secondary", fontSize: 20 }}
-						>
+						<span className="material-symbols-rounded text-xl text-muted-foreground">
 							{trailingIcon}
-						</Box>
+						</span>
 					)}
-				</ListItemButton>
-			</ListItem>
+				</button>
+			</Item>
 		);
 	}
 
 	return (
-		<ListItem sx={rowSx}>
+		<Item className={rowClassName}>
 			{stacked ? (
-				<Stack direction="row" sx={{ alignItems: "center" }}>
+				<div className="flex flex-row items-center">
 					{leadingNode}
 					{text}
-				</Stack>
+				</div>
 			) : (
 				<>
 					{leadingNode}
@@ -287,19 +213,15 @@ export function SettingsRow({
 				</>
 			)}
 			{controlNode && (
-				<Box
-					sx={{
-						flexShrink: 0,
-						display: "flex",
-						alignItems: "center",
-						justifyContent: stacked ? "flex-start" : "flex-end",
-						gap: 1,
-						maxWidth: stacked ? "none" : "60%",
-					}}
+				<ItemActions
+					className={cn(
+						"shrink-0",
+						stacked ? "max-w-none justify-start" : "max-w-[60%] justify-end",
+					)}
 				>
 					{controlNode}
-				</Box>
+				</ItemActions>
 			)}
-		</ListItem>
+		</Item>
 	);
 }

@@ -1,9 +1,8 @@
-import { Box, Button, CircularProgress, Typography } from "@mui/material";
 import { useMutation, useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { relaunch } from "@tauri-apps/plugin-process";
 import { open } from "@tauri-apps/plugin-shell";
-import { useSnackbar } from "notistack";
+import { toast } from "sonner";
 import React, { type ReactNode } from "react";
 import blinkIcon from "@/assets/icon.svg";
 import {
@@ -12,6 +11,8 @@ import {
 	SettingsRow,
 	SettingsSection,
 } from "@/components/settings";
+import { Button } from "@/components/ui/button";
+import { Spinner } from "@/components/ui/spinner";
 import {
 	getSystemInfoQueryOptions,
 	getUpdateQueryOptions,
@@ -57,18 +58,13 @@ const LINKS = [
 
 function Value({ children }: { children: ReactNode }) {
 	return (
-		<Typography
-			variant="body2"
-			noWrap
-			sx={{ color: "text.secondary", fontVariantNumeric: "tabular-nums" }}
-		>
+		<span className="truncate text-sm text-muted-foreground tabular-nums">
 			{children}
-		</Typography>
+		</span>
 	);
 }
 
 function UpdateRow() {
-	const { enqueueSnackbar } = useSnackbar();
 	const update = useQuery({ ...getUpdateQueryOptions, retry: false });
 	const install = useMutation({
 		mutationFn: async () => {
@@ -76,9 +72,7 @@ function UpdateRow() {
 			await relaunch();
 		},
 		onError: (error) =>
-			enqueueSnackbar(`The update couldn't be installed. ${error}`, {
-				variant: "error",
-			}),
+			toast.error(`The update couldn't be installed. ${error}`),
 	});
 
 	if (update.isPending || update.isFetching) {
@@ -86,7 +80,7 @@ function UpdateRow() {
 			<SettingsRow
 				icon="update"
 				title="Checking for updates…"
-				control={<CircularProgress size={20} />}
+				control={<Spinner className="size-5 text-primary" />}
 			/>
 		);
 	}
@@ -98,16 +92,7 @@ function UpdateRow() {
 				title="Couldn't check for updates"
 				description="Check your internet connection, then try again."
 				control={
-					<Button
-						size="small"
-						color="inherit"
-						variant="outlined"
-						onClick={() => update.refetch()}
-						sx={{
-							textTransform: "none",
-							borderColor: "rgb(255 255 255 / 0.2)",
-						}}
-					>
+					<Button variant="outline" onClick={() => update.refetch()}>
 						Try again
 					</Button>
 				}
@@ -123,12 +108,10 @@ function UpdateRow() {
 				description="Blink restarts to finish installing."
 				control={
 					<Button
-						size="small"
-						variant="contained"
-						loading={install.isPending}
+						disabled={install.isPending}
 						onClick={() => install.mutate()}
-						sx={{ textTransform: "none" }}
 					>
+						{install.isPending && <Spinner data-icon="inline-start" />}
 						Install and restart
 					</Button>
 				}
@@ -141,13 +124,7 @@ function UpdateRow() {
 			icon="verified"
 			title="Blink is up to date"
 			control={
-				<Button
-					size="small"
-					color="inherit"
-					variant="outlined"
-					onClick={() => update.refetch()}
-					sx={{ textTransform: "none", borderColor: "rgb(255 255 255 / 0.2)" }}
-				>
+				<Button variant="outline" onClick={() => update.refetch()}>
 					Check again
 				</Button>
 			}
@@ -164,12 +141,7 @@ function RouteComponent() {
 			title="Blink"
 			description={`Version ${version}`}
 			media={
-				<Box
-					component="img"
-					src={blinkIcon}
-					alt=""
-					sx={{ width: 56, height: 56, flexShrink: 0 }}
-				/>
+				<img src={blinkIcon} alt="" className="size-14 shrink-0" />
 			}
 		>
 			<SettingsSection title="Updates">

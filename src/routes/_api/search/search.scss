@@ -12,7 +12,7 @@
         left: -50%;
         right: -50%;
         bottom: -50%;
-        background: radial-gradient(circle at center, rgba(var(--mui-palette-primary-mainChannel), 0.15) 0%, transparent 60%);
+        background: radial-gradient(circle at center, rgba(var(--clr-accent-channel), 0.15) 0%, transparent 60%);
         opacity: 0;
         transition: opacity 0.8s ease;
         pointer-events: none;
@@ -28,13 +28,13 @@
         display: flex;
         align-items: center;
         justify-content: space-between;
-        inset: 1em 1em auto 1em !important;
+        inset: 1em 1em auto 1em;
         border-radius: 9999px;
         margin: 0 auto;
         position: fixed;
-        width: calc(100vw - 4em) !important;
-        z-index: 100;
-        padding: 0.25em !important;
+        width: calc(100vw - 4em);
+        z-index: 40;
+        padding: 0.25em;
         transition: all 0.2s ease-in-out;
         
         &::after {
@@ -85,17 +85,13 @@
         .search-category-select {
             flex-shrink: 0;
             max-width: 40%;
-            
-            .MuiSelect-select {
-               padding-right: 24px !important; // Make room for clear icon inside select if needed, though we put it in EndAdornment
-            }
         }
     }
     
     .search-input {
         flex-grow: 1;
         
-        .MuiInputBase-input {
+        .search-input-field {
             font-size: 1rem;
             padding: 4px 8px;
             color: white;
@@ -117,21 +113,14 @@
         min-width: 120px;
         margin-left: 8px;
         
-        .MuiOutlinedInput-root {
+        .search-category-trigger {
             border-radius: 20px;
-            background-color: transparent ;
+            background-color: transparent;
             color: rgba(255, 255, 255, 0.9);
             height: 36px;
             font-size: 0.85rem;
             transition: all 0.2s ease;
-            
-            fieldset { border: none; }
 
-            // Keep the clear button clear of the absolutely positioned dropdown arrow
-            &.MuiInputBase-adornedEnd {
-                padding-right: 32px;
-            }
-            
             &:hover {
                 background-color: rgba(255, 255, 255, 0.05);
             }
@@ -159,8 +148,8 @@
             .icon-lg { 
                 font-size: 5rem; 
                 z-index: 2; 
-                color: var(--mui-palette-primary-main); 
-                filter: drop-shadow(0 0 20px rgba(var(--mui-palette-primary-mainChannel), 0.4));
+                color: var(--clr-accent-default); 
+                filter: drop-shadow(0 0 20px rgba(var(--clr-accent-channel), 0.4));
             }
             .icon-md { 
                 font-size: 3.5rem; 

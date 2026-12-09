@@ -1,4 +1,3 @@
-import { Link, Tooltip } from "@mui/material";
 import React, { memo } from "react";
 
 import anidbIcon from "../../assets/icons/anidb.png";
@@ -11,6 +10,11 @@ import tvDbIcon from "../../assets/icons/the-tvdb.svg";
 import tmdbIcon from "../../assets/icons/themoviedatabase.svg";
 import traktIcon from "../../assets/icons/trakt.svg";
 import tvMazeIcon from "../../assets/icons/tvmaze.png";
+import {
+	Tooltip,
+	TooltipContent,
+	TooltipTrigger,
+} from "../ui/tooltip";
 
 /**
  * Provider icons, matched by the start of the normalized link name (so "TMDB",
@@ -56,21 +60,25 @@ export const TMDB_ICON = tmdbIcon;
 const IconLink = memo(({ name, url }: { name: string; url: string }) => {
 	const icon = getProviderIcon(name, url);
 	return (
-		<Tooltip title={name}>
-			<Link
-				target="_blank"
-				href={url}
-				className="item-detail-link"
-				aria-label={name}
-			>
-				{icon ? (
-					<img src={icon} alt={name} />
-				) : (
-					<span className="material-symbols-rounded item-detail-link-generic">
-						link
-					</span>
-				)}
-			</Link>
+		<Tooltip>
+			<TooltipTrigger asChild>
+				<a
+					target="_blank"
+					rel="noreferrer"
+					href={url}
+					className="item-detail-link"
+					aria-label={name}
+				>
+					{icon ? (
+						<img src={icon} alt={name} />
+					) : (
+						<span className="material-symbols-rounded item-detail-link-generic">
+							link
+						</span>
+					)}
+				</a>
+			</TooltipTrigger>
+			<TooltipContent>{name}</TooltipContent>
 		</Tooltip>
 	);
 });

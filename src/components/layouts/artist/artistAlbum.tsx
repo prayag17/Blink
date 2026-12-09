@@ -1,7 +1,5 @@
 import React from "react";
 
-import Typography from "@mui/material/Typography";
-
 import { getLibraryApi } from "@jellyfin/sdk/lib/utils/api/library-api";
 import { useQuery } from "@tanstack/react-query";
 
@@ -89,23 +87,15 @@ export const ArtistAlbum = ({ user, album, boxProps }: ArtistAlbumProps) => {
 					}}
 				>
 					<div className="flex flex-column">
-						<Typography
-							variant="h5"
-							style={{ opacity: "0.6" }}
-							sx={{
-								fontWeight: 300,
-							}}
-						>
+						<p className="text-2xl font-light opacity-60">
 							{album.ProductionYear}
-						</Typography>
+						</p>
 						<Link
 							to="/music/album/$id"
 							params={{ id: album.Id ?? "" }}
-							style={{ color: "white", textDecoration: "none" }}
+							className="text-white no-underline"
 						>
-							<Typography variant="h4" color="white">
-								{album.Name}
-							</Typography>
+							<h3 className="text-4xl text-white">{album.Name}</h3>
 						</Link>
 					</div>
 					<div
@@ -120,13 +110,6 @@ export const ArtistAlbum = ({ user, album, boxProps }: ArtistAlbumProps) => {
 							item={album}
 							itemType={album.Type ?? "MusicAlbum"}
 							userId={user.Id}
-							buttonProps={{
-								//@ts-ignore
-								color: "white",
-								style: {
-									color: "black ",
-								},
-							}}
 						/>
 
 						<LikeButton
@@ -150,8 +133,8 @@ export const ArtistAlbum = ({ user, album, boxProps }: ArtistAlbumProps) => {
 				<div>
 					<div className="item-info-track header">
 						<span className="material-symbols-rounded index">tag</span>
-						<Typography variant="subtitle1">Title</Typography>
-						<Typography variant="subtitle1">Duration</Typography>
+						<p className="text-base">Title</p>
+						<p className="text-base">Duration</p>
 					</div>
 					{albumTracks.data?.Items?.map((track, index) => (
 						<AlbumMusicTrack

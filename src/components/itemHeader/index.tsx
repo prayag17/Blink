@@ -1,9 +1,5 @@
 import type { Api } from "@jellyfin/sdk";
 import type { BaseItemDto } from "@jellyfin/sdk/lib/generated-client";
-import Chip from "@mui/material/Chip";
-import { green, red, yellow } from "@mui/material/colors";
-import Stack from "@mui/material/Stack";
-import Typography from "@mui/material/Typography";
 import { Link } from "@tanstack/react-router";
 import React, { type ReactNode, type RefObject } from "react";
 import { Blurhash } from "react-blurhash";
@@ -23,6 +19,7 @@ import hdr10PlusIcon from "@/assets/icons/hdr10-plus.svg";
 import sdIcon from "@/assets/icons/sd.svg";
 import sdrIcon from "@/assets/icons/sdr.svg";
 import ItemBackdrop from "@/components/itemBackdrop";
+import { Badge } from "@/components/ui/badge";
 import { getTypeIcon } from "@/components/utils/iconsCollection";
 import { endsAt, getRuntime } from "@/utils/date/time";
 import getImageUrlsApi from "@/utils/methods/getImageUrlsApi";
@@ -84,15 +81,9 @@ const ItemHeader = ({
 			className="item-hero-logo"
 		/>
 	) : (
-		<Typography
-			variant="h2"
-			sx={{
-				mb: 2,
-				fontWeight: 200,
-			}}
-		>
+		<h1 className="mb-4 text-6xl font-extralight">
 			{isEpisode ? item.SeriesName : item.Name}
-		</Typography>
+		</h1>
 	);
 
 	return (
@@ -174,28 +165,15 @@ const ItemHeader = ({
 					logo
 				)}
 				{isEpisode && (
-					<Typography
-						variant="h4"
-						sx={{
-							mb: 2,
-							fontWeight: 200,
-						}}
-					>
+					<h2 className="mb-4 text-4xl font-extralight">
 						{item.ParentIndexNumber !== undefined &&
 						item.IndexNumber !== undefined
 							? `S${item.ParentIndexNumber}:E${item.IndexNumber} - `
 							: ""}
 						{item.Name}
-					</Typography>
+					</h2>
 				)}
-				<Stack
-					direction="row"
-					sx={{
-						gap: 2,
-						justifyItems: "flex-start",
-						alignItems: "center",
-					}}
-				>
+				<div className="flex flex-row items-center gap-4">
 					{mediaQualityInfo?.isUHD && (
 						<img
 							src={ultraHdIcon}
@@ -233,12 +211,12 @@ const ItemHeader = ({
 						/>
 					)}
 					{item.PremiereDate && (
-						<Typography style={{ opacity: "0.8" }} variant="subtitle2">
+						<span className="text-sm font-medium opacity-80">
 							{item.ProductionYear ?? ""}
-						</Typography>
+						</span>
 					)}
 					{item.OfficialRating && (
-						<Chip variant="filled" size="small" label={item.OfficialRating} />
+						<Badge variant="secondary">{item.OfficialRating}</Badge>
 					)}
 
 					{item.CommunityRating && (
@@ -254,19 +232,14 @@ const ItemHeader = ({
 								className="material-symbols-rounded fill"
 								style={{
 									// fontSize: "2.2em",
-									color: yellow[400],
+									color: "#ffee58",
 								}}
 							>
 								star
 							</div>
-							<Typography
-								style={{
-									opacity: "0.8",
-								}}
-								variant="subtitle2"
-							>
+							<span className="text-sm font-medium opacity-80">
 								{Math.round(item.CommunityRating * 10) / 10}
-							</Typography>
+							</span>
 						</div>
 					)}
 					{item.CriticRating && (
@@ -281,47 +254,35 @@ const ItemHeader = ({
 							<div
 								className="material-symbols-rounded fill"
 								style={{
-									color: item.CriticRating > 50 ? green[400] : red[400],
+									color: item.CriticRating > 50 ? "#66bb6a" : "#ef5350",
 								}}
 							>
 								{item.CriticRating > 50 ? "thumb_up" : "thumb_down"}
 							</div>
-							<Typography
-								style={{
-									opacity: "0.8",
-								}}
-								variant="subtitle2"
-							>
+							<span className="text-sm font-medium opacity-80">
 								{item.CriticRating}
-							</Typography>
+							</span>
 						</div>
 					)}
 
 					{showRuntime && item.RunTimeTicks && (
-						<Typography style={{ opacity: "0.8" }} variant="subtitle2">
+						<span className="text-sm font-medium opacity-80">
 							{getRuntime(item.RunTimeTicks)}
-						</Typography>
+						</span>
 					)}
 					{showRuntime && item.RunTimeTicks && (
-						<Typography style={{ opacity: "0.8" }} variant="subtitle2">
+						<span className="text-sm font-medium opacity-80">
 							{endsAt(
 								item.RunTimeTicks - (item.UserData?.PlaybackPositionTicks ?? 0),
 							)}
-						</Typography>
+						</span>
 					)}
-					<Typography variant="subtitle2" style={{ opacity: 0.8 }}>
+					<span className="text-sm font-medium opacity-80">
 						{item.Genres?.slice(0, 4).join(" / ")}
-					</Typography>
-				</Stack>
+					</span>
+				</div>
 				{mediaQualityInfo && (
-					<Stack
-						direction="row"
-						sx={{
-							gap: 2,
-							justifyItems: "flex-start",
-							alignItems: "center",
-						}}
-					>
+					<div className="flex flex-row items-center gap-4">
 						{mediaQualityInfo?.isHDR10Plus && (
 							<img
 								src={hdr10PlusIcon}
@@ -374,7 +335,7 @@ const ItemHeader = ({
 								className="item-hero-mediaInfo"
 							/>
 						)}
-					</Stack>
+					</div>
 				)}
 			</div>
 			{children}

@@ -2,8 +2,8 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import React from "react";
 
 import "./server.error.scss";
-import { Button, Typography } from "@mui/material";
 import { relaunch } from "@tauri-apps/plugin-process";
+import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/setup/server/error")({
 	component: () => {
@@ -13,17 +13,17 @@ export const Route = createFileRoute("/setup/server/error")({
 				<span className="material-symbols-rounded fill gradient-text">
 					report
 				</span>
-				<Typography variant="h4">Unable to connect to server!</Typography>
+				<h2 className="text-4xl">Unable to connect to server!</h2>
 				<div className="flex flex-align-center" style={{ gap: "1em" }}>
 					<Button
-						variant="contained"
+						size="lg"
 						onClick={() => navigate({ to: "/setup/server/list" })}
 					>
 						Change Server
 					</Button>
 					<Button
-						variant="contained"
-						color="secondary"
+						size="lg"
+						variant="secondary"
 						onClick={async () => await relaunch()}
 					>
 						Restart Blink

@@ -1,4 +1,4 @@
-import { IconButton } from "@mui/material";
+import { Button } from "@/components/ui/button";
 import React from "react";
 import { useShallow } from "zustand/shallow";
 import { usePlaybackStore } from "@/utils/store/playback";
@@ -11,9 +11,9 @@ const PrevChapterButton = () => {
 	);
 
 	return (
-		<IconButton onClick={seekToPrevChapter}>
+		<Button variant="ghost" size="icon-round" onClick={seekToPrevChapter}>
 			<span className="material-symbols-rounded fill">first_page</span>
-		</IconButton>
+		</Button>
 	);
 };
 

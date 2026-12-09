@@ -1,19 +1,27 @@
 import type { BaseItemDto } from "@jellyfin/sdk/lib/generated-client";
-import {
-	Dialog,
-	DialogContent,
-	DialogTitle,
-	IconButton,
-	ListItemIcon,
-	Menu,
-	MenuItem,
-	Tooltip,
-	Typography,
-} from "@mui/material";
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import React, { useEffect, useMemo, useState } from "react";
 import LikeButton from "@/components/buttons/likeButton";
+import { Button } from "@/components/ui/button";
+import {
+	Dialog,
+	DialogContent,
+	DialogHeader,
+	DialogTitle,
+} from "@/components/ui/dialog";
+import {
+	DropdownMenu,
+	DropdownMenuContent,
+	DropdownMenuGroup,
+	DropdownMenuItem,
+	DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import {
+	Tooltip,
+	TooltipContent,
+	TooltipTrigger,
+} from "@/components/ui/tooltip";
 import LyricsPanel, {
 	getLyricsQueryOptions,
 } from "@/components/playback/audioPlayer/components/LyricsPanel";
@@ -56,11 +64,7 @@ const TrackSubtitle = ({ item }: { item: BaseItemDto }) => {
 		? item.ArtistItems
 		: (item.AlbumArtists ?? []);
 	return (
-		<Typography
-			variant="subtitle1"
-			className="audio-now-playing-subtitle"
-			noWrap
-		>
+		<p className="audio-now-playing-subtitle truncate text-base">
 			{artists.map((artist, index) => (
 				<React.Fragment key={artist.Id ?? artist.Name}>
 					{index > 0 && ", "}
@@ -85,7 +89,7 @@ const TrackSubtitle = ({ item }: { item: BaseItemDto }) => {
 					)}
 				</>
 			)}
-		</Typography>
+		</p>
 	);
 };
 
@@ -107,7 +111,6 @@ function AudioPlayerRoute() {
 
 	const [progress, setProgress] = useState(0);
 	const [playing, setPlaying] = useState(false);
-	const [menuAnchor, setMenuAnchor] = useState<HTMLElement | null>(null);
 	const [statsOpen, setStatsOpen] = useState(false);
 
 	useEffect(() => {
@@ -192,16 +195,9 @@ function AudioPlayerRoute() {
 
 					<div className="audio-now-playing-meta">
 						<div className="audio-now-playing-text">
-							<Typography
-								variant="h5"
-								sx={{
-									fontWeight: 700,
-									lineHeight: 1.2,
-									overflowWrap: "anywhere",
-								}}
-							>
+							<h2 className="text-2xl leading-[1.2] font-bold wrap-anywhere">
 								{item?.Name}
-							</Typography>
+							</h2>
 							{item && <TrackSubtitle item={item} />}
 						</div>
 						<LikeButton
@@ -222,32 +218,42 @@ function AudioPlayerRoute() {
 					/>
 
 					<div className="audio-now-playing-transport">
-						<Tooltip title="Shuffle upcoming">
-							<span>
-								<IconButton
-									onClick={shuffleUpcoming}
-									disabled={!hasUpcoming}
-									aria-label="Shuffle upcoming"
-								>
-									<span className="material-symbols-rounded">shuffle</span>
-								</IconButton>
-							</span>
+						<Tooltip>
+							<TooltipTrigger asChild>
+								<span className="inline-flex">
+									<Button
+										variant="ghost"
+										size="icon-round"
+										onClick={shuffleUpcoming}
+										disabled={!hasUpcoming}
+										aria-label="Shuffle upcoming"
+									>
+										<span className="material-symbols-rounded">shuffle</span>
+									</Button>
+								</span>
+							</TooltipTrigger>
+							<TooltipContent>Shuffle upcoming</TooltipContent>
 						</Tooltip>
 						<PlayerControls
 							playing={playing}
 							onPlayPause={handlePlayPause}
 							size="large"
 						/>
-						<Tooltip title={repeatLabels[repeatMode]}>
-							<IconButton
-								onClick={cycleRepeatMode}
-								aria-label={repeatLabels[repeatMode]}
-								className={repeatMode !== "off" ? "is-active" : undefined}
-							>
-								<span className="material-symbols-rounded">
-									{repeatMode === "one" ? "repeat_one" : "repeat"}
-								</span>
-							</IconButton>
+						<Tooltip>
+							<TooltipTrigger asChild>
+								<Button
+									variant="ghost"
+									size="icon-round"
+									onClick={cycleRepeatMode}
+									aria-label={repeatLabels[repeatMode]}
+									className={repeatMode !== "off" ? "is-active" : undefined}
+								>
+									<span className="material-symbols-rounded">
+										{repeatMode === "one" ? "repeat_one" : "repeat"}
+									</span>
+								</Button>
+							</TooltipTrigger>
+							<TooltipContent>{repeatLabels[repeatMode]}</TooltipContent>
 						</Tooltip>
 					</div>
 
@@ -260,65 +266,55 @@ function AudioPlayerRoute() {
 								onMuteToggle={() => setIsMuted(!isMuted)}
 							/>
 						</div>
-						<IconButton
-							onClick={(e) => setMenuAnchor(e.currentTarget)}
-							aria-label="More options"
-						>
-							<span className="material-symbols-rounded">more_horiz</span>
-						</IconButton>
-						<Menu
-							anchorEl={menuAnchor}
-							open={Boolean(menuAnchor)}
-							onClose={() => setMenuAnchor(null)}
-							anchorOrigin={{ vertical: "top", horizontal: "right" }}
-							transformOrigin={{ vertical: "bottom", horizontal: "right" }}
-						>
-							<MenuItem
-								disabled={!item?.AlbumId}
-								onClick={() => {
-									setMenuAnchor(null);
-									if (item?.AlbumId) {
-										navigate({
-											to: "/music/album/$id",
-											params: { id: item.AlbumId },
-										});
-									}
-								}}
-							>
-								<ListItemIcon>
-									<span className="material-symbols-rounded">album</span>
-								</ListItemIcon>
-								Go to album
-							</MenuItem>
-							<MenuItem
-								disabled={!artistId}
-								onClick={() => {
-									setMenuAnchor(null);
-									if (artistId) {
-										navigate({
-											to: "/music/artist/$id",
-											params: { id: artistId },
-										});
-									}
-								}}
-							>
-								<ListItemIcon>
-									<span className="material-symbols-rounded">person</span>
-								</ListItemIcon>
-								Go to artist
-							</MenuItem>
-							<MenuItem
-								onClick={() => {
-									setMenuAnchor(null);
-									setStatsOpen(true);
-								}}
-							>
-								<ListItemIcon>
-									<span className="material-symbols-rounded">query_stats</span>
-								</ListItemIcon>
-								Stats for nerds
-							</MenuItem>
-						</Menu>
+						<DropdownMenu modal={false}>
+							<DropdownMenuTrigger asChild>
+								<Button
+									variant="ghost"
+									size="icon-round"
+									aria-label="More options"
+								>
+									<span className="material-symbols-rounded">more_horiz</span>
+								</Button>
+							</DropdownMenuTrigger>
+							<DropdownMenuContent side="top" align="end" className="w-auto min-w-48">
+								<DropdownMenuGroup>
+									<DropdownMenuItem
+										disabled={!item?.AlbumId}
+										onSelect={() => {
+											if (item?.AlbumId) {
+												navigate({
+													to: "/music/album/$id",
+													params: { id: item.AlbumId },
+												});
+											}
+										}}
+									>
+										<span className="material-symbols-rounded">album</span>
+										Go to album
+									</DropdownMenuItem>
+									<DropdownMenuItem
+										disabled={!artistId}
+										onSelect={() => {
+											if (artistId) {
+												navigate({
+													to: "/music/artist/$id",
+													params: { id: artistId },
+												});
+											}
+										}}
+									>
+										<span className="material-symbols-rounded">person</span>
+										Go to artist
+									</DropdownMenuItem>
+									<DropdownMenuItem onSelect={() => setStatsOpen(true)}>
+										<span className="material-symbols-rounded">
+											query_stats
+										</span>
+										Stats for nerds
+									</DropdownMenuItem>
+								</DropdownMenuGroup>
+							</DropdownMenuContent>
+						</DropdownMenu>
 					</div>
 				</section>
 
@@ -342,14 +338,11 @@ function AudioPlayerRoute() {
 				</aside>
 			</div>
 
-			<Dialog
-				open={statsOpen}
-				onClose={() => setStatsOpen(false)}
-				maxWidth="sm"
-				fullWidth
-			>
-				<DialogTitle>Stats for nerds</DialogTitle>
-				<DialogContent>
+			<Dialog open={statsOpen} onOpenChange={setStatsOpen}>
+				<DialogContent className="sm:max-w-xl">
+					<DialogHeader>
+						<DialogTitle>Stats for nerds</DialogTitle>
+					</DialogHeader>
 					<StatsPanel item={item} audioRef={audioPlayerRef} />
 				</DialogContent>
 			</Dialog>

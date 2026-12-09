@@ -1,11 +1,17 @@
-import { BaseItemKind } from "@jellyfin/sdk/lib/generated-client";
-import { Box, Button, Stack, Typography } from "@mui/material";
+import type { BaseItemKind } from "@jellyfin/sdk/lib/generated-client";
 import { useNavigate } from "@tanstack/react-router";
 import React from "react";
 import { useShallow } from "zustand/react/shallow";
+import {
+	Item,
+	ItemContent,
+	ItemDescription,
+	ItemMedia,
+	ItemTitle,
+} from "@/components/ui/item";
+import { getItemLinkOptions } from "@/utils/navigation/itemLink";
 import useSearchStore from "@/utils/store/search";
 import { getTypeIcon } from "../utils/iconsCollection";
-import { getItemLinkOptions } from "@/utils/navigation/itemLink";
 
 type SearchItemProps = {
 	itemName: string;
@@ -27,108 +33,29 @@ const SearchItem = (props: SearchItemProps) => {
 	};
 
 	return (
-		<Button
-			onClick={handleOnClick}
-			fullWidth
-			sx={{
-				justifyContent: "flex-start",
-				textAlign: "left",
-				p: 1,
-				borderRadius: 2,
-				textTransform: "none",
-				color: "text.primary",
-				"&:hover": {
-					bgcolor: "action.hover",
-				},
-			}}
-		>
-			<Box
-				sx={{
-					width: 50,
-					height: 75,
-					mr: 2,
-					borderRadius: 1,
-					overflow: "hidden",
-					bgcolor: "action.selected",
-					flexShrink: 0,
-					display: "flex",
-					alignItems: "center",
-					justifyContent: "center",
-				}}
-			>
-				{imageUrl ? (
-					<Box
-						component="img"
-						src={imageUrl}
-						alt={itemName}
-						sx={{
-							height: "100%",
-							width: "100%",
-							objectFit: "cover",
-						}}
-					/>
-				) : (
-					<span
-						className="material-symbols-rounded"
-						style={{
-							fontSize: "2rem",
-							color: "var(--mui-palette-text-secondary)",
-						}}
-					>
-						{getTypeIcon(itemType ?? "unknown")}
-					</span>
-				)}
-			</Box>
-			<Stack sx={{ minWidth: 0, flex: 1 }}>
-				<Typography
-					variant="body1"
-					noWrap
-					sx={{
-						fontWeight: 500,
-					}}
-				>
-					{itemName}
-				</Typography>
-				<Stack
-					direction="row"
-					spacing={1}
-					sx={{
-						alignItems: "center",
-					}}
-				>
-					{itemYear && (
-						<Typography
-							variant="caption"
-							sx={{
-								color: "text.secondary",
-							}}
-						>
-							{itemYear}
-						</Typography>
+		<Item asChild size="sm" className="p-2 text-left hover:bg-muted">
+			<button type="button" onClick={handleOnClick}>
+				<ItemMedia className="h-[75px] w-[50px] shrink-0 overflow-hidden rounded-sm bg-muted">
+					{imageUrl ? (
+						<img src={imageUrl} alt={itemName} className="size-full object-cover" />
+					) : (
+						<span className="material-symbols-rounded text-[2rem] text-muted-foreground">
+							{getTypeIcon(itemType ?? "unknown")}
+						</span>
 					)}
-					{itemYear && itemType && (
-						<Typography
-							variant="caption"
-							sx={{
-								color: "text.secondary",
-							}}
-						>
-							•
-						</Typography>
-					)}
-					{itemType && (
-						<Typography
-							variant="caption"
-							sx={{
-								color: "text.secondary",
-							}}
-						>
-							{itemType}
-						</Typography>
-					)}
-				</Stack>
-			</Stack>
-		</Button>
+				</ItemMedia>
+				<ItemContent className="min-w-0">
+					<ItemTitle className="block w-full truncate text-base">
+						{itemName}
+					</ItemTitle>
+					<ItemDescription className="flex items-center gap-2 text-xs">
+						{itemYear && <span>{itemYear}</span>}
+						{itemYear && itemType && <span aria-hidden>•</span>}
+						{itemType && <span>{itemType}</span>}
+					</ItemDescription>
+				</ItemContent>
+			</button>
+		</Item>
 	);
 };
 

@@ -121,11 +121,11 @@
             }
 
             // Toggle-style buttons read as "off" until enabled
-            > .MuiIconButton-root,
-            > span > .MuiIconButton-root {
+            > [data-slot="button"],
+            > span > [data-slot="button"] {
                 color: rgb(255 255 255 / 0.55);
             }
-            > .MuiIconButton-root.is-active {
+            > [data-slot="button"].is-active {
                 color: $clr-accent-default;
             }
         }
@@ -145,8 +145,8 @@
             opacity: 0.85;
 
             // Secondary control: neutral instead of the accent colour
-            .MuiSlider-root {
-                color: rgb(255 255 255 / 0.85);
+            [data-slot="slider-range"] {
+                background: rgb(255 255 255 / 0.85);
             }
         }
     }
@@ -300,7 +300,7 @@
     flex-direction: column;
     width: 100%;
 
-    .MuiSlider-root {
+    [data-slot="slider"] {
         padding: 10px 0;
     }
 

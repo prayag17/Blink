@@ -1,13 +1,12 @@
 import React from "react";
 
-import IconButton from "@mui/material/IconButton";
-
-import { green } from "@mui/material/colors";
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 import { useApiInContext } from "@/utils/store/api";
 import { getUserDataApi } from "@jellyfin/sdk/lib/utils/api/user-data-api";
-import { useSnackbar } from "notistack";
+import { toast } from "sonner";
 
 export default function MarkPlayedButton({
 	itemId,
@@ -25,7 +24,6 @@ export default function MarkPlayedButton({
 	const api = useApiInContext((s) => s.api);
 
 	const queryClient = useQueryClient();
-	const { enqueueSnackbar } = useSnackbar();
 
 	const handleMarking = async () => {
 		let result = null;
@@ -51,12 +49,8 @@ export default function MarkPlayedButton({
 	const mutation = useMutation({
 		mutationFn: handleMarking,
 		onError: (error) => {
-			enqueueSnackbar(`${error}`, {
-				variant: "error",
-			});
-			enqueueSnackbar(`An error occured while updating "${itemName}"`, {
-				variant: "error",
-			});
+			toast.error(`${error}`);
+			toast.error(`An error occured while updating "${itemName}"`);
 			console.error(error);
 		},
 		onSettled: async () => {
@@ -67,32 +61,28 @@ export default function MarkPlayedButton({
 		mutationKey: ["markPlayedButton", itemId],
 	});
 	return (
-		<IconButton
+		<Button
+			variant="ghost"
+			size="icon-round"
+			aria-label={isPlayed ? "Mark as unplayed" : "Mark as played"}
+			aria-pressed={Boolean(isPlayed)}
 			onClick={(e) => {
 				if (!mutation.isPending) {
 					mutation.mutate();
 					e.stopPropagation();
 				}
 			}}
-			style={{
-				opacity: mutation.isPending ? 0.5 : 1,
-				transition: "opacity 250ms",
-			}}
+			className={cn(mutation.isPending && "opacity-50")}
 		>
-			<div
-				className="material-symbols-rounded"
-				style={{
-					color: isPlayed
-						? mutation.isPending
-							? "white"
-							: green.A700
-						: mutation.isPending
-							? green.A700
-							: "white",
-				}}
+			<span
+				className={cn(
+					"material-symbols-rounded",
+					// Optimistically show the new state while the request is pending
+					Boolean(isPlayed) !== mutation.isPending ? "text-[#00c853]" : "text-white",
+				)}
 			>
 				done
-			</div>
-		</IconButton>
+			</span>
+		</Button>
 	);
 }

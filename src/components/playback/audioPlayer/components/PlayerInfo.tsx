@@ -1,6 +1,5 @@
 import type { Api } from "@jellyfin/sdk";
 import type { BaseItemDto } from "@jellyfin/sdk/lib/generated-client";
-import Typography from "@mui/material/Typography";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import React from "react";
@@ -55,20 +54,15 @@ const PlayerInfo = ({ item, api, onOpen }: PlayerInfoProps) => {
 				</span>
 			</button>
 			<div className="audio-player-info-text">
-				<Typography
-					variant="subtitle2"
-					component="button"
-					className="audio-player-info-title"
+				<button
+					type="button"
+					className="audio-player-info-title text-sm font-medium"
 					title={item.Name ?? undefined}
 					onClick={onOpen}
 				>
 					{item.Name}
-				</Typography>
-				<Typography
-					variant="caption"
-					noWrap
-					className="audio-player-info-artist"
-				>
+				</button>
+				<span className="audio-player-info-artist block truncate text-xs">
 					{artists.map((artist, index) => (
 						<React.Fragment key={artist.Id ?? artist.Name}>
 							{index > 0 && ", "}
@@ -81,7 +75,7 @@ const PlayerInfo = ({ item, api, onOpen }: PlayerInfoProps) => {
 							)}
 						</React.Fragment>
 					))}
-				</Typography>
+				</span>
 			</div>
 			<LikeButton
 				itemId={item.Id ?? undefined}

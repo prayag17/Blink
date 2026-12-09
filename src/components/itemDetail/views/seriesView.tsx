@@ -5,12 +5,17 @@ import {
 } from "@jellyfin/sdk/lib/generated-client";
 import { getLibraryApi } from "@jellyfin/sdk/lib/utils/api/library-api";
 import { getShowApi } from "@jellyfin/sdk/lib/utils/api/show-api";
-import Chip from "@mui/material/Chip";
-import CircularProgress from "@mui/material/CircularProgress";
-import Divider from "@mui/material/Divider";
-import MenuItem from "@mui/material/MenuItem";
-import TextField from "@mui/material/TextField";
-import Typography from "@mui/material/Typography";
+import { Badge } from "@/components/ui/badge";
+import {
+	Select,
+	SelectContent,
+	SelectGroup,
+	SelectItem,
+	SelectTrigger,
+	SelectValue,
+} from "@/components/ui/select";
+import { Separator } from "@/components/ui/separator";
+import { Spinner } from "@/components/ui/spinner";
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { motion } from "motion/react";
@@ -114,7 +119,7 @@ const SeriesView = ({ item }: { item: BaseItemDto }) => {
 					item={item}
 					itemType={BaseItemKind.Series}
 					userId={user?.Id}
-					buttonProps={{ fullWidth: true }}
+					fullWidth
 				/>
 			}
 			main={<ExternalLinks item={item} />}
@@ -132,26 +137,17 @@ const SeriesView = ({ item }: { item: BaseItemDto }) => {
 							paddingBottom: " 0.5em",
 						}}
 					>
-						<div style={{ display: "flex", gap: "1em" }}>
-							<Typography variant="h5">
+						<div className="flex items-center gap-4">
+							<h2 className="text-2xl">
 								{seasons.data?.Items?.[currentSeason]?.Name}
-							</Typography>
-							<Chip
-								label={
-									episodes.isPending ? (
-										<CircularProgress
-											size={20}
-											style={{
-												display: "flex",
-												alignItems: "center",
-												justifyContent: "center",
-											}}
-										/>
-									) : (
-										episodes.data?.TotalRecordCount
-									)
-								}
-							/>
+							</h2>
+							<Badge variant="secondary" className="h-8 min-w-8 text-sm">
+								{episodes.isPending ? (
+									<Spinner />
+								) : (
+									episodes.data?.TotalRecordCount
+								)}
+							</Badge>
 						</div>
 						<div style={{ display: "flex", gap: "0.75em" }}>
 							{season && (
@@ -172,10 +168,10 @@ const SeriesView = ({ item }: { item: BaseItemDto }) => {
 									/>
 								</>
 							)}
-							<TextField
-								value={currentSeason}
-								onChange={(e) => {
-									const seasonIndex = Number(e.target.value);
+							<Select
+								value={String(currentSeason)}
+								onValueChange={(value) => {
+									const seasonIndex = Number(value);
 									if (Number.isFinite(seasonIndex)) {
 										setCurrentSeason(seasonIndex);
 										sessionStorage.setItem(
@@ -184,21 +180,23 @@ const SeriesView = ({ item }: { item: BaseItemDto }) => {
 										);
 									}
 								}}
-								select
-								slotProps={{
-									select: { MenuProps: { disableScrollLock: true } },
-								}}
-								size="small"
 							>
-								{seasons.data?.Items?.map((seasonItem, index) => (
-									<MenuItem key={seasonItem.Id} value={index}>
-										{seasonItem.Name}
-									</MenuItem>
-								))}
-							</TextField>
+								<SelectTrigger aria-label="Season">
+									<SelectValue />
+								</SelectTrigger>
+								<SelectContent position="popper" align="end">
+									<SelectGroup>
+										{seasons.data?.Items?.map((seasonItem, index) => (
+											<SelectItem key={seasonItem.Id} value={String(index)}>
+												{seasonItem.Name}
+											</SelectItem>
+										))}
+									</SelectGroup>
+								</SelectContent>
+							</Select>
 						</div>
 					</div>
-					<Divider />
+					<Separator />
 					<div className="item-detail-episode-container">
 						{episodes.isPending ? (
 							<EpisodeSkeleton />
@@ -220,11 +218,11 @@ const SeriesView = ({ item }: { item: BaseItemDto }) => {
 									style={{ width: "100%" }}
 									className="item-detail-episode"
 								>
-									<Typography variant="subtitle1" sx={{ textAlign: "center" }}>
+									<p className="text-center text-base">
 										{episode.IndexNumberEnd
 											? `${episode.IndexNumber} / ${episode.IndexNumberEnd}`
 											: (episode.IndexNumber ?? 0)}
-									</Typography>
+									</p>
 									<div
 										className={
 											episode.UserData?.Played
@@ -238,11 +236,7 @@ const SeriesView = ({ item }: { item: BaseItemDto }) => {
 												itemType={BaseItemKind.Episode}
 												userId={user?.Id}
 												size="medium"
-												buttonProps={{
-													//@ts-expect-error
-													color: "white",
-													style: { color: "black " },
-												}}
+												variant="contrast"
 												iconOnly
 											/>
 										</div>
@@ -278,38 +272,23 @@ const SeriesView = ({ item }: { item: BaseItemDto }) => {
 										)}
 									</div>
 									<div className="item-detail-episode-info">
-										<Typography variant="subtitle1">{episode.Name}</Typography>
+										<p className="text-base">{episode.Name}</p>
 										<div
 											className="flex flex-row flex-align-center"
 											style={{ gap: "0.5em" }}
 										>
 											{episode.PremiereDate && (
-												<Chip
-													variant="filled"
-													label={getEpisodeDateString(
-														new Date(episode.PremiereDate),
-													)}
-													size="small"
-												/>
+												<Badge variant="secondary">
+													{getEpisodeDateString(new Date(episode.PremiereDate))}
+												</Badge>
 											)}
-											<Typography variant="caption">
+											<span className="text-xs">
 												{getRuntimeCompact(episode.RunTimeTicks ?? 0)}
-											</Typography>
+											</span>
 										</div>
-										<Typography
-											variant="caption"
-											style={{
-												display: "-webkit-box",
-												textOverflow: "ellipsis",
-												overflow: "hidden",
-												WebkitLineClamp: 2,
-												WebkitBoxOrient: "vertical",
-												width: "100%",
-												opacity: 0.7,
-											}}
-										>
+										<p className="line-clamp-2 w-full text-xs opacity-70">
 											{episode.Overview}
-										</Typography>
+										</p>
 									</div>
 									<div
 										className="item-detail-episode-buttons"

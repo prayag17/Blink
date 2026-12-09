@@ -1,5 +1,4 @@
 import { getSessionApi } from "@jellyfin/sdk/lib/utils/api/session-api";
-import { IconButton, Slider, Typography } from "@mui/material";
 import { WebviewWindow as appWindow } from "@tauri-apps/api/webviewWindow";
 import { AnimatePresence, motion } from "motion/react";
 import React, {
@@ -14,6 +13,8 @@ import PlayNextButton from "@/components/buttons/playNextButton";
 import PlayPreviousButton from "@/components/buttons/playPreviousButtom";
 import QueueButton from "@/components/buttons/queueButton";
 import BubbleSlider from "@/components/playback/videoPlayer/bubbleSlider";
+import { Button } from "@/components/ui/button";
+import { Slider } from "@/components/ui/slider";
 import { secToTicks } from "@/utils/date/time";
 import { useApiInContext } from "@/utils/store/api";
 import { usePlaybackStore } from "@/utils/store/playback";
@@ -119,9 +120,6 @@ const VideoPlayerControls = ({
 	const [clickTimeout, setClickTimeout] = useState<NodeJS.Timeout | null>(null);
 	const [showVolumeControl, setShowVolumeControl] = useState(false);
 
-	const [settingsMenuRef, setSettingsMenuRef] =
-		useState<HTMLButtonElement | null>(null);
-
 	// const creditInfo = mediaSegments?.Items?.find(
 	// 	(segment) => segment.Type === "Outro",
 	// );
@@ -206,38 +204,21 @@ const VideoPlayerControls = ({
 			}}
 		>
 			<div className="video-player-osd-header flex flex-justify-spaced-between flex-align-center">
-				<IconButton onClick={handleExitPlayer}>
+				<Button
+					variant="ghost"
+					size="icon-round"
+					onClick={handleExitPlayer}
+					aria-label="Exit player"
+				>
 					<span className="material-symbols-rounded">arrow_back</span>
-				</IconButton>
-				<IconButton onClick={(e) => setSettingsMenuRef(e.currentTarget)}>
-					<span className="material-symbols-rounded">settings</span>
-				</IconButton>
-				<VideoPlayerSettingsMenu
-					settingsMenuRef={settingsMenuRef}
-					handleClose={() => setSettingsMenuRef(null)}
-				/>
+				</Button>
+				<VideoPlayerSettingsMenu />
 			</div>
 			<div className="video-player-osd-info">
 				<div>
-					<Typography
-						variant="h4"
-						sx={{
-							fontWeight: 500,
-							mb: 2,
-						}}
-					>
-						{String(itemName)}
-					</Typography>
+					<h1 className="mb-4 text-4xl font-medium">{String(itemName)}</h1>
 					{episodeTitle && (
-						<Typography
-							variant="h6"
-							sx={{
-								fontWeight: 300,
-								mt: 1,
-							}}
-						>
-							{String(episodeTitle)}
-						</Typography>
+						<h2 className="mt-2 text-xl font-light">{String(episodeTitle)}</h2>
 					)}
 				</div>
 				<div className="video-player-osd-controls">
@@ -277,24 +258,23 @@ const VideoPlayerControls = ({
 										}}
 									>
 										<Slider
-											size="small"
-											value={isPlayerMuted ? 0 : volume}
+											className="video-player-volume-slider w-[100px]"
+											value={[isPlayerMuted ? 0 : volume]}
 											max={1}
 											step={0.01}
-											onChange={(_, newValue) => {
-												const val = Array.isArray(newValue)
-													? newValue[0]
-													: newValue;
-												setVolume(val);
-											}}
-											sx={{ width: 100, color: "white" }}
+											onValueChange={([val]) => setVolume(val)}
+											aria-label="Volume"
 										/>
 									</motion.div>
 								)}
 							</AnimatePresence>
-							<IconButton
+							<Button
+								variant="ghost"
+								size="icon-round"
 								onClick={toggleIsPlayerMuted}
 								onMouseEnter={() => setShowVolumeControl(true)}
+								onFocus={() => setShowVolumeControl(true)}
+								aria-label={isPlayerMuted ? "Unmute" : "Mute"}
 							>
 								<span className="material-symbols-rounded">
 									{isPlayerMuted
@@ -303,7 +283,7 @@ const VideoPlayerControls = ({
 											? "volume_down"
 											: "volume_up"}
 								</span>
-							</IconButton>
+							</Button>
 							<QueueButton />
 
 							<ChaptersListButton />

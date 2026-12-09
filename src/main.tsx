@@ -14,6 +14,7 @@ import {
 	getViewTransitionTypes,
 	setupViewTransitions,
 } from "./utils/viewTransition";
+import "./styles/index.css";
 import "./styles/viewTransitions.scss";
 
 const queryClient = new QueryClient({

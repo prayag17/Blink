@@ -2,14 +2,11 @@ import {
 	type BaseItemDto,
 	BaseItemKind,
 } from "@jellyfin/sdk/lib/generated-client";
-import Button from "@mui/material/Button";
-import Chip from "@mui/material/Chip";
-import { green, red, yellow } from "@mui/material/colors";
-import Stack from "@mui/material/Stack";
-import Typography from "@mui/material/Typography";
 import { useNavigate } from "@tanstack/react-router";
 import { motion, type Variants } from "motion/react";
 import React from "react";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { endsAt, getRuntime } from "@/utils/date/time";
 
 import { useApiInContext } from "@/utils/store/api";
@@ -20,9 +17,6 @@ import MarkPlayedButton from "../buttons/markPlayedButton";
 import PlayButton from "../buttons/playButton";
 import { getTypeIcon } from "../utils/iconsCollection";
 import { getItemLinkOptions } from "@/utils/navigation/itemLink";
-
-const MotionTypography = motion.create(Typography);
-const MotionStack = motion.create(Stack);
 
 const textVariants: Variants = {
 	initial: (direction: string) => ({
@@ -113,17 +107,11 @@ const CarouselSlide = ({ item }: { item: BaseItemDto }) => {
 					},
 				}}
 			>
-				<MotionTypography
+				<motion.h2
 					custom={animationDirection}
 					variants={textVariants}
 					key={item.Id}
-					variant="h2"
-					className="hero-carousel-text"
-					sx={{
-						fontWeight: 600,
-						overflow: "visible",
-						mb: "5px",
-					}}
+					className="hero-carousel-text mb-[5px] overflow-visible text-6xl font-semibold"
 				>
 					{!item.ImageTags?.Logo ? (
 						item.Name
@@ -142,26 +130,19 @@ const CarouselSlide = ({ item }: { item: BaseItemDto }) => {
 							}}
 						/>
 					)}
-				</MotionTypography>
-				<MotionStack
+				</motion.h2>
+				<motion.div
 					custom={animationDirection}
 					variants={textVariants}
-					direction="row"
-					className="hero-carousel-info"
-					sx={{
-						gap: 2,
-						mt: 1,
-						justifyItems: "flex-start",
-						alignItems: "center",
-					}}
+					className="hero-carousel-info mt-2 flex flex-row items-center gap-4"
 				>
 					{item.PremiereDate && (
-						<Typography style={{ opacity: "0.8" }} variant="subtitle2">
+						<span className="text-sm font-medium opacity-80">
 							{item.ProductionYear ?? ""}
-						</Typography>
+						</span>
 					)}
 					{item.OfficialRating && (
-						<Chip variant="filled" size="small" label={item.OfficialRating} />
+						<Badge variant="secondary">{item.OfficialRating}</Badge>
 					)}
 
 					{item.CommunityRating && (
@@ -177,19 +158,14 @@ const CarouselSlide = ({ item }: { item: BaseItemDto }) => {
 								className="material-symbols-rounded fill"
 								style={{
 									// fontSize: "2.2em",
-									color: yellow[400],
+									color: "#ffee58",
 								}}
 							>
 								star
 							</div>
-							<Typography
-								style={{
-									opacity: "0.8",
-								}}
-								variant="subtitle2"
-							>
+							<span className="text-sm font-medium opacity-80">
 								{Math.round(item.CommunityRating * 10) / 10}
-							</Typography>
+							</span>
 						</div>
 					)}
 					{item.CriticRating && (
@@ -204,68 +180,50 @@ const CarouselSlide = ({ item }: { item: BaseItemDto }) => {
 							<div
 								className="material-symbols-rounded fill"
 								style={{
-									color: item.CriticRating > 50 ? green[400] : red[400],
+									color: item.CriticRating > 50 ? "#66bb6a" : "#ef5350",
 								}}
 							>
 								{item.CriticRating > 50 ? "thumb_up" : "thumb_down"}
 							</div>
-							<Typography
-								style={{
-									opacity: "0.8",
-								}}
-								variant="subtitle2"
-							>
+							<span className="text-sm font-medium opacity-80">
 								{item.CriticRating}
-							</Typography>
+							</span>
 						</div>
 					)}
 
 					{item.RunTimeTicks && (
-						<Typography style={{ opacity: "0.8" }} variant="subtitle2">
+						<span className="text-sm font-medium opacity-80">
 							{getRuntime(item.RunTimeTicks)}
-						</Typography>
+						</span>
 					)}
 					{item.RunTimeTicks && (
-						<Typography style={{ opacity: "0.8" }} variant="subtitle2">
+						<span className="text-sm font-medium opacity-80">
 							{endsAt(
 								item.RunTimeTicks - (item.UserData?.PlaybackPositionTicks ?? 0),
 							)}
-						</Typography>
+						</span>
 					)}
-					<Typography variant="subtitle2" style={{ opacity: 0.8 }}>
+					<span className="text-sm font-medium opacity-80">
 						{item.Genres?.slice(0, 4).join(" / ")}
-					</Typography>
-				</MotionStack>
-				<MotionTypography
+					</span>
+				</motion.div>
+				<motion.p
 					custom={animationDirection}
 					variants={textVariants}
-					className="hero-carousel-overview"
-					variant="body1"
-					sx={{
-						fontWeight: 400,
-					}}
+					className="hero-carousel-overview text-base font-normal"
 				>
 					{item.Overview}
-				</MotionTypography>
+				</motion.p>
 
-				<MotionStack
-					direction="row"
-					className="hero-carousel-button-container"
+				<motion.div
+					className="hero-carousel-button-container flex w-full flex-row items-center gap-4"
 					custom={animationDirection}
 					variants={textVariants}
-					sx={{
-						gap: 2,
-						width: "100%",
-						alignItems: "center",
-					}}
 				>
 					<PlayButton
 						item={item}
 						userId={user?.Id}
 						itemType={item.Type ?? "Movie"}
-						buttonProps={{
-							size: "large",
-						}}
 						audio={
 							item.Type === BaseItemKind.MusicAlbum ||
 							item.Type === BaseItemKind.Audio ||
@@ -277,30 +235,20 @@ const CarouselSlide = ({ item }: { item: BaseItemDto }) => {
 					/>
 
 					<Button
-						size="large"
-						//@ts-expect-error
-						color="white"
-						variant="outlined"
-						endIcon={
-							<div
-								className="material-symbols-rounded"
-								style={{
-									fontSize: "2em",
-								}}
-							>
-								chevron_right
-							</div>
-						}
+						size="lg"
+						variant="outline"
+						className="border-white/70 bg-transparent text-white"
 						onClick={handleMoreInfo}
 					>
 						More info
+						<span
+							className="material-symbols-rounded text-2xl"
+							data-icon="inline-end"
+						>
+							chevron_right
+						</span>
 					</Button>
-					<Stack
-						direction="row"
-						sx={{
-							gap: 1,
-						}}
-					>
+					<div className="flex flex-row gap-2">
 						<LikeButton
 							itemId={item.Id}
 							queryKey={["home", "latestMedia"]}
@@ -315,8 +263,8 @@ const CarouselSlide = ({ item }: { item: BaseItemDto }) => {
 							isPlayed={item.UserData?.Played}
 							itemName={item.Name}
 						/>
-					</Stack>
-				</MotionStack>
+					</div>
+				</motion.div>
 			</motion.div>
 		</div>
 	);

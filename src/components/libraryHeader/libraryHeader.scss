@@ -2,14 +2,14 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    inset: 1em 2em auto 2em !important;
+    inset: 1em 2em auto 2em;
     border-radius: 9999px;
     margin: 0 auto;
     width: fit-content;
-    position: sticky;
-    width: calc(100vw - 4em) !important;
-    z-index: 10;
-    padding: 0.25em !important;
+    position: fixed;
+    width: calc(100vw - 4em);
+    z-index: 40;
+    padding: 0.25em;
     transition: all 0.2s ease-in-out;
     
     &::after {

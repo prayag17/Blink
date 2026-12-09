@@ -10,7 +10,7 @@ import { useSpring } from "@react-spring/web";
 import { debounce } from "lodash";
 
 import "./style.scss";
-import { IconButton } from "@mui/material";
+import { Button } from "@/components/ui/button";
 
 const Slider = ({
 	content,
@@ -138,13 +138,13 @@ const Slider = ({
 
 	return (
 		<div className="slider">
-			<IconButton
+			<Button variant="ghost" size="icon-round"
 				className="slider-button left"
 				onClick={slideLeft}
 				disabled={scrollPos.isStart}
 			>
 				<span className="material-symbols-rounded">chevron_left</span>
-			</IconButton>
+			</Button>
 			<div className="slider-track" ref={containerRef} onScroll={onScroll}>
 				{content?.map((item, index) => (
 					<div
@@ -160,13 +160,13 @@ const Slider = ({
 					</div>
 				))}
 			</div>
-			<IconButton
+			<Button variant="ghost" size="icon-round"
 				className="slider-button right"
 				onClick={slideRight}
 				disabled={scrollPos.isEnd}
 			>
 				<span className="material-symbols-rounded">chevron_right</span>
-			</IconButton>
+			</Button>
 		</div>
 	);
 };

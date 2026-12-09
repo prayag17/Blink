@@ -1,6 +1,5 @@
 import type { Api } from "@jellyfin/sdk";
 import type { BaseItemPerson } from "@jellyfin/sdk/lib/generated-client";
-import Typography from "@mui/material/Typography";
 import { Link } from "@tanstack/react-router";
 import React, { useMemo } from "react";
 import { getTypeIcon } from "@/components/utils/iconsCollection";
@@ -32,16 +31,14 @@ const CastAndCrew = ({ people, api }: CastAndCrewProps) => {
 
 	return (
 		<div className="item-detail-cast">
-			<Typography variant="h5" sx={{ mb: 2 }}>
-				Cast & Crew
-			</Typography>
+			<h2 className="mb-4 text-2xl">Cast & Crew</h2>
 			{grouped.map(
 				(group) =>
 					group.people.length > 0 && (
 						<div className="item-detail-cast-container" key={group.type}>
-							<Typography variant="h6" className="item-detail-cast-title">
+							<h3 className="item-detail-cast-title text-xl font-medium">
 								{group.title}
-							</Typography>
+							</h3>
 							<div className="item-detail-cast-grid">
 								{group.people.map((person) => (
 									<Link
@@ -74,10 +71,10 @@ const CastAndCrew = ({ people, api }: CastAndCrewProps) => {
 											</div>
 										)}
 										<div className="item-detail-cast-card-text">
-											<Typography variant="subtitle1">{person.Name}</Typography>
-											<Typography variant="subtitle2" style={{ opacity: 0.5 }}>
+											<p className="text-base">{person.Name}</p>
+											<p className="text-sm font-medium opacity-50">
 												{person.Role}
-											</Typography>
+											</p>
 										</div>
 									</Link>
 								))}

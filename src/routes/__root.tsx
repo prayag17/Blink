@@ -1,21 +1,19 @@
 // import { EasterEgg } from "@/components/utils/easterEgg";
-import { CssBaseline } from "@mui/material";
 import { createRootRouteWithContext, Outlet } from "@tanstack/react-router";
-import { SnackbarProvider } from "notistack";
 import React from "react";
 import { AppBar } from "@/components/appBar/appBar";
 // import NProgress from "@/components/nProgress";
 import AudioPlayer from "@/components/playback/audioPlayer";
 
 import "../styles/global.scss";
-import AppThemeProvider from "@/components/appThemeProvider";
+// Loading the theme store writes the selected color theme to :root CSS variables.
+import "@/utils/store/appTheme";
 
 // Fonts
 import "@fontsource-variable/jetbrains-mono";
 import "@fontsource-variable/noto-sans";
 import "@fontsource-variable/plus-jakarta-sans";
 
-import "material-symbols/rounded.scss";
 import type { Api, Jellyfin } from "@jellyfin/sdk";
 import type { UserDto } from "@jellyfin/sdk/lib/generated-client";
 import type { QueryClient } from "@tanstack/react-query";
@@ -26,6 +24,8 @@ import Devtools from "@/components/devtools";
 import { ErrorNotice } from "@/components/notices/errorNotice/errorNotice";
 import RouterLoading from "@/components/routerLoading";
 import Search from "@/components/search";
+import { Toaster } from "@/components/ui/sonner";
+import { TooltipProvider } from "@/components/ui/tooltip";
 import Updater from "@/components/updater";
 import { EasterEgg } from "@/components/utils/easterEgg";
 
@@ -46,23 +46,21 @@ export const Route = createRootRouteWithContext<ApiContext>()({
 function RootComponent() {
 	return (
 		<DndProvider backend={HTML5Backend}>
-			<AppThemeProvider>
-				<SnackbarProvider maxSnack={5}>
-					<CssBaseline />
-					<EasterEgg />
-					{/* <NProgress /> */}
+			<TooltipProvider delayDuration={300}>
+				<EasterEgg />
+				{/* <NProgress /> */}
 
-					<RouterLoading />
+				<RouterLoading />
 
-					<Updater />
-					<Backdrop />
-					<Search />
-					<AppBar />
-					<AudioPlayer />
-					<Outlet />
-					<Devtools />
-				</SnackbarProvider>
-			</AppThemeProvider>
+				<Updater />
+				<Backdrop />
+				<Search />
+				<AppBar />
+				<AudioPlayer />
+				<Outlet />
+				<Devtools />
+				<Toaster visibleToasts={5} position="bottom-left" />
+			</TooltipProvider>
 		</DndProvider>
 	);
 }

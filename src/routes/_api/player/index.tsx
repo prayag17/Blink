@@ -1,7 +1,7 @@
 import { getSessionApi } from "@jellyfin/sdk/lib/utils/api/session-api";
-import CircularProgress from "@mui/material/CircularProgress";
 import { WebviewWindow as appWindow } from "@tauri-apps/api/webviewWindow";
 import React, { useCallback, useEffect, useRef } from "react";
+import { Spinner } from "@/components/ui/spinner";
 import ReactPlayer from "react-player";
 import { secToTicks, ticksToSec } from "@/utils/date/time";
 import { playItemFromQueue, usePlaybackStore } from "@/utils/store/playback";
@@ -577,16 +577,7 @@ export function VideoPlayer() {
 	if (!playbackStream) {
 		return (
 			<div className="video-player">
-				<CircularProgress
-					size={72}
-					thickness={1.4}
-					style={{
-						position: "absolute",
-						top: "50%",
-						left: "50%",
-						transform: "translate(-50%, -50%)",
-					}}
-				/>
+				<Spinner className="absolute top-1/2 left-1/2 size-18 -translate-x-1/2 -translate-y-1/2 text-primary" />
 			</div>
 		);
 	}
