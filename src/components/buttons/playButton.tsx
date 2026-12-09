@@ -5,8 +5,8 @@ import {
 import { getShowApi } from "@jellyfin/sdk/lib/utils/api/show-api";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
-import { toast } from "sonner";
 import React, { type MouseEvent, memo, useRef } from "react"; // Import memo
+import { toast } from "sonner";
 import type PlayResult from "@//utils/types/playResult";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
@@ -19,7 +19,11 @@ import { generateAudioStreamUrl, playAudio } from "@/utils/store/audioPlayback";
 import { usePhotosPlayback } from "@/utils/store/photosPlayback";
 import { initializePlayback } from "@/utils/store/playback";
 import { setQueue } from "@/utils/store/queue";
-import { morphIntoPlayer } from "@/utils/viewTransition";
+import {
+	morphIntoPlayer,
+	morphSource,
+	morphTarget,
+} from "@/utils/viewTransition";
 
 type PlayButtonProps = {
 	item: BaseItemDto;
@@ -39,6 +43,11 @@ type PlayButtonProps = {
 	playlistItem?: boolean;
 	playlistItemId?: string;
 	trackIndex?: number;
+	/**
+	 * The item's main play button on the home hero slide ("source") or its
+	 * item page ("target"): it flies from one to the other on navigation.
+	 */
+	morphRole?: "source" | "target";
 };
 
 // Played-percentage fill behind the button label
@@ -81,7 +90,14 @@ const PlayButton = ({
 	size = "large",
 	playlistItem,
 	playlistItemId = "",
+	morphRole,
 }: PlayButtonProps) => {
+	const morphAttrs =
+		morphRole === "source"
+			? morphSource("play", item.Id)
+			: morphRole === "target"
+				? morphTarget("play", item.Id)
+				: {};
 	const api = useApiInContext((s) => s.api);
 	const navigate = useNavigate();
 	// The button that started playback; it expands into the video player.
@@ -301,6 +317,7 @@ const PlayButton = ({
 						fullWidth && "w-full",
 						className ?? "play-button",
 					)}
+					{...morphAttrs}
 					onClick={(e) => {
 						if (nextEpisode?.Id) {
 							handleClick(e, nextEpisode.Id);
@@ -351,6 +368,7 @@ const PlayButton = ({
 					fullWidth && "w-full",
 					className ?? "play-button",
 				)}
+				{...morphAttrs}
 				onClick={(e) =>
 					item.Type === "Episode" ? handleClick(e, item.Id) : handleClick(e)
 				}

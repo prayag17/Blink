@@ -127,6 +127,7 @@ const SeriesView = ({ item }: { item: BaseItemDto }) => {
 					itemType={BaseItemKind.Series}
 					userId={user?.Id}
 					fullWidth
+					morphRole="target"
 				/>
 			}
 			main={<ExternalLinks item={item} />}

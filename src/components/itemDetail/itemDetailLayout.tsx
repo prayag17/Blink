@@ -14,7 +14,7 @@ import { useApiInContext } from "@/utils/store/api";
 import { useBackdropStore } from "@/utils/store/backdrop";
 import { useCentralStore } from "@/utils/store/central";
 import type MediaQualityInfo from "@/utils/types/mediaQualityInfo";
-import { pageMountInitial } from "@/utils/viewTransition";
+import { morphTarget, pageMountInitial } from "@/utils/viewTransition";
 
 import "./itemDetail.scss";
 
@@ -124,7 +124,10 @@ const ItemDetailLayout = ({
 				scrollTargetRef={containerRef}
 				backdropSrc={backdropSrc}
 			>
-				<div className="item-hero-buttons-container">
+				<div
+					className="item-hero-buttons-container"
+					{...morphTarget("actions", item.Id)}
+				>
 					<div className="flex flex-row" style={{ width: "100%" }}>
 						{playButton}
 					</div>

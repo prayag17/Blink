@@ -29,6 +29,7 @@ const BoxSetView = ({ item }: { item: BaseItemDto }) => {
 					itemType={item.Type ?? "BoxSet"}
 					userId={user?.Id}
 					fullWidth
+					morphRole="target"
 				/>
 			}
 			aside={<ExternalLinks item={item} />}

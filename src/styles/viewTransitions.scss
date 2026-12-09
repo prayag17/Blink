@@ -36,10 +36,10 @@
 		translate: var(--vt-to) 0;
 	}
 }
-@keyframes vt-recede {
-	to {
+@keyframes vt-rise-in {
+	from {
 		opacity: 0;
-		scale: 0.94;
+		translate: 0 16px;
 	}
 }
 @keyframes vt-settle {
@@ -60,10 +60,21 @@
 		scale: 0.9;
 	}
 }
+// Corner radius between two snapshots; set --vt-r-from / --vt-r-to.
+@keyframes vt-radius {
+	from {
+		border-radius: var(--vt-r-from);
+	}
+	to {
+		border-radius: var(--vt-r-to);
+	}
+}
+// Square before the surface fills the screen, so no page shows in the corners.
 @keyframes vt-unround {
 	from {
 		border-radius: var(--vt-player-radius, 28px);
 	}
+	60%,
 	to {
 		border-radius: 0;
 	}
@@ -186,13 +197,25 @@
 }
 
 // --------------------------------------------------------- Shared elements
+// An item's parts fly between where it was clicked and its page:
+//   item-hero      poster (card <-> page poster)
+//   item-backdrop  home hero slide background <-> page backdrop
+//   item-logo      logo or title
+//   item-play      play button
+// The backdrop is lifted above the page while it moves, so what is drawn on
+// it is lifted too; it never morphs, only leaves and arrives:
+//   slide-info     the slide's text and buttons
+//   item-info      the page's title and metadata
+//   item-actions   the page's button row
+
+$vt-morphing: item-hero, item-backdrop, item-logo, item-play;
+$vt-on-backdrop: slide-info, item-info, item-actions;
 
 :root:active-view-transition {
-	[data-vt-name="item-hero"] {
-		view-transition-name: item-hero;
-	}
-	[data-vt-name="player-surface"] {
-		view-transition-name: player-surface;
+	@each $name in join($vt-morphing, join($vt-on-backdrop, player-surface)) {
+		[data-vt-name="#{$name}"] {
+			view-transition-name: #{$name};
+		}
 	}
 	// Keep hover controls out of the card snapshot.
 	[data-vt-name] .card-overlay {
@@ -200,47 +223,132 @@
 	}
 }
 
-// Card poster <-> item page poster. Only one snapshot is shown so it reads as
-// one poster moving, not two images cross-fading: going in, the item page's
-// sharp poster (preloaded on click) flies out of the card's spot; going back,
-// it shrinks into the card, which takes over when the transition ends.
+@each $name in $vt-morphing {
+	::view-transition-group(#{$name}) {
+		animation-duration: var(--vt-morph);
+		animation-timing-function: var(--vt-ease);
+	}
+}
+// Stacking: backdrop, then what sits on it, then the poster, logo and button.
+::view-transition-group(item-backdrop) {
+	z-index: 1;
+}
+@each $name in $vt-on-backdrop {
+	::view-transition-group(#{$name}) {
+		z-index: 2;
+	}
+}
 ::view-transition-group(item-hero) {
 	z-index: 10;
-	animation-duration: var(--vt-morph);
-	animation-timing-function: var(--vt-ease);
+	// Lifted off the page while it flies.
+	filter: drop-shadow(0 12px 24px rgb(0 0 0 / 0.35));
+}
+::view-transition-group(item-logo),
+::view-transition-group(item-play) {
+	z-index: 11;
+}
+
+// Poster and backdrop: one image dissolving into the other rather than two
+// cross-fading (which dims the middle). The incoming image sits underneath at
+// full opacity; the outgoing one fades out on top. Both fill the moving box,
+// cropped rather than stretched as its aspect ratio changes, and the corners
+// morph from one element's radius to the other's.
+::view-transition-image-pair(item-hero),
+::view-transition-image-pair(item-backdrop) {
+	overflow: clip;
+	animation: var(--vt-morph) var(--vt-ease) both vt-radius;
+}
+::view-transition-image-pair(item-hero) {
+	--vt-r-from: var(--vt-item-hero-r-old, var(--vt-item-hero-r-new, 8px));
+	--vt-r-to: var(--vt-item-hero-r-new, var(--vt-item-hero-r-old, 8px));
+}
+::view-transition-image-pair(item-backdrop) {
+	--vt-r-from: var(--vt-item-backdrop-r-old, 0px);
+	--vt-r-to: var(--vt-item-backdrop-r-new, 0px);
 }
 ::view-transition-old(item-hero),
-::view-transition-new(item-hero) {
+::view-transition-new(item-hero),
+::view-transition-old(item-backdrop),
+::view-transition-new(item-backdrop) {
 	width: 100%;
 	height: 100%;
-	// Card and page posters differ slightly in aspect ratio: crop, don't stretch.
 	object-fit: cover;
 	mix-blend-mode: normal;
+}
+::view-transition-new(item-hero),
+::view-transition-new(item-backdrop) {
 	animation: none;
 }
-::view-transition-old(item-hero) {
-	display: none;
+::view-transition-old(item-hero),
+::view-transition-old(item-backdrop) {
+	z-index: 1;
 }
+// Going in, the card's small image hands over early to the sharp poster
+// (preloaded on click); the slide's darkened backdrop a little later.
+::view-transition-old(item-hero) {
+	animation: calc(var(--vt-morph) * 0.4) ease-out both vt-fade-out;
+}
+::view-transition-old(item-backdrop) {
+	animation: calc(var(--vt-morph) * 0.6) ease-out both vt-fade-out;
+}
+// Coming back, the page's image stays until it has nearly landed: the card
+// it shrinks into may still be loading its image.
 :root:active-view-transition-type(nav-back) {
-	&::view-transition-old(item-hero) {
-		display: block;
-	}
-	&::view-transition-new(item-hero) {
-		display: none;
+	&::view-transition-old(item-hero),
+	&::view-transition-old(item-backdrop) {
+		animation: calc(var(--vt-morph) * 0.35) ease-in
+			calc(var(--vt-morph) * 0.65) both vt-fade-out;
 	}
 }
 
-// No counterpart on the other page (item page -> settings, player -> item
-// page): leave or arrive together with the page.
-::view-transition-old(item-hero):only-child,
-:root:active-view-transition-type(nav-back)::view-transition-old(item-hero):only-child {
-	display: block;
-	animation: var(--vt-page) var(--vt-ease) both vt-fade-out;
+// Logo or title: kept at its height and left edge instead of being stretched
+// when the two boxes differ in width.
+::view-transition-old(item-logo),
+::view-transition-new(item-logo) {
+	width: auto;
+	height: 100%;
 }
-::view-transition-new(item-hero):only-child,
-:root:active-view-transition-type(nav-back)::view-transition-new(item-hero):only-child {
-	display: block;
-	animation: var(--vt-page) var(--vt-ease) both vt-fade-in;
+
+// Play button: both pills keep their own size, centred, and cross-fade as
+// the box widens or narrows, so the label never stretches.
+::view-transition-old(item-play),
+::view-transition-new(item-play) {
+	inset: 0;
+	width: auto;
+	height: 100%;
+	margin: auto;
+}
+
+// Selectors carry :root:active-view-transition so they outrank the
+// direction-specific rules above.
+:root:active-view-transition {
+	// No counterpart on the other page (item page -> settings, a slide that
+	// has moved on): leave or arrive together with the page.
+	@each $name in $vt-morphing {
+		&::view-transition-old(#{$name}):only-child {
+			animation: var(--vt-page) var(--vt-ease) both vt-fade-out;
+		}
+		&::view-transition-new(#{$name}):only-child {
+			animation: var(--vt-page) var(--vt-ease) both vt-fade-in;
+		}
+	}
+	// Coming from the hero slide, which has no poster: it rises in with the
+	// page's text once the backdrop has mostly landed.
+	&::view-transition-new(item-hero):only-child {
+		animation: 320ms var(--vt-ease) calc(var(--vt-morph) * 0.3) both
+			vt-rise-in;
+	}
+	// Text and buttons on the backdrop clear out before it moves and settle
+	// in once it has landed.
+	@each $name in $vt-on-backdrop {
+		&::view-transition-old(#{$name}) {
+			animation: 150ms ease-out both vt-fade-out;
+		}
+		&::view-transition-new(#{$name}) {
+			animation: 320ms var(--vt-ease) calc(var(--vt-morph) * 0.4) both
+				vt-rise-in;
+		}
+	}
 }
 
 // Play button -> video player. The button's surface (its own colour and

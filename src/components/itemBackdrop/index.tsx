@@ -6,6 +6,7 @@ import {
 	useTransform,
 } from "motion/react";
 import React, { type RefObject, useEffect, useState } from "react";
+import { isImageReady, showIfLoaded } from "@/utils/viewTransition";
 
 interface ItemBackdropProps {
 	targetRef: RefObject<HTMLElement | null>;
@@ -56,6 +57,9 @@ const ItemBackdropContent = React.memo(function ItemBackdropContent({
 		offset: ["start start", "60vh start"],
 	});
 	const y = useTransform(scrollYProgress, [0, 1], [-distance, distance]);
+	// Preloaded for a view transition: show it at once so the transition
+	// captures the image rather than it fading in from nothing.
+	const [instant] = useState(() => isImageReady(src));
 	return (
 		<MotionImg
 			alt={alt}
@@ -66,6 +70,7 @@ const ItemBackdropContent = React.memo(function ItemBackdropContent({
 			}}
 			style={{ y }}
 			{...motionProps}
+			initial={instant ? false : motionProps?.initial}
 		/>
 	);
 });
@@ -113,6 +118,7 @@ export function ItemBackdrop({
 				alt={alt}
 				src={src}
 				className={className ?? "item-hero-backdrop"}
+				ref={showIfLoaded}
 				onLoad={(e) => {
 					e.currentTarget.style.opacity = "1";
 					onLoad?.(e);

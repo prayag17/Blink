@@ -4,19 +4,29 @@ import {
 } from "@jellyfin/sdk/lib/generated-client";
 import { useNavigate } from "@tanstack/react-router";
 import { motion, type Variants } from "motion/react";
-import React from "react";
+import React, { useRef } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { endsAt, getRuntime } from "@/utils/date/time";
-
+import {
+	getItemBackdropUrl,
+	getItemLogoUrl,
+} from "@/utils/methods/getItemHeroImages";
+import getPosterUrl from "@/utils/methods/getPosterUrl";
+import { getItemLinkOptions } from "@/utils/navigation/itemLink";
 import { useApiInContext } from "@/utils/store/api";
 import { useCarouselStore } from "@/utils/store/carousel";
 import { useCentralStore } from "@/utils/store/central";
+import {
+	morphFrom,
+	morphSource,
+	preloadImage,
+	showIfLoaded,
+} from "@/utils/viewTransition";
 import LikeButton from "../buttons/likeButton";
 import MarkPlayedButton from "../buttons/markPlayedButton";
 import PlayButton from "../buttons/playButton";
 import { getTypeIcon } from "../utils/iconsCollection";
-import { getItemLinkOptions } from "@/utils/navigation/itemLink";
 
 const textVariants: Variants = {
 	initial: (direction: string) => ({
@@ -46,9 +56,17 @@ const CarouselSlide = ({ item }: { item: BaseItemDto }) => {
 	const navigate = useNavigate();
 
 	const user = useCentralStore((s) => s.currentUser);
+	const slideRef = useRef<HTMLDivElement>(null);
 
 	const handleMoreInfo = () => {
 		if (item.Id) {
+			// Start fetching the item page's images, then let the slide's
+			// backdrop, logo and play button fly into them.
+			const posterTag = item.ImageTags?.Primary;
+			if (api && posterTag) preloadImage(getPosterUrl(api, item.Id, posterTag));
+			preloadImage(getItemBackdropUrl(api, item));
+			preloadImage(getItemLogoUrl(api, item));
+			morphFrom("slide", slideRef.current, item.Id);
 			navigate(getItemLinkOptions(item.Id, item.Type, item.SeriesId));
 		}
 	};
@@ -56,9 +74,10 @@ const CarouselSlide = ({ item }: { item: BaseItemDto }) => {
 	const [animationDirection] = useCarouselStore((state) => [state.direction]);
 
 	return (
-		<div className="hero-carousel-slide">
+		<div className="hero-carousel-slide" data-vt-origin="slide" ref={slideRef}>
 			<motion.div
 				className="hero-carousel-background-container"
+				{...morphSource("backdrop", item.Id)}
 				initial={{ opacity: 0 }}
 				animate={{ opacity: 1 }}
 				exit={{ opacity: 0 }}
@@ -80,6 +99,7 @@ const CarouselSlide = ({ item }: { item: BaseItemDto }) => {
 							e.currentTarget.style.opacity = "1";
 						}}
 						loading="eager"
+						ref={showIfLoaded}
 					/>
 				) : (
 					<div className="hero-carousel-background-icon-container">
@@ -89,6 +109,7 @@ const CarouselSlide = ({ item }: { item: BaseItemDto }) => {
 			</motion.div>
 			<motion.div
 				className="hero-carousel-detail"
+				{...morphSource("info", item.Id)}
 				initial="initial"
 				animate="animate"
 				exit="exit"
@@ -112,6 +133,7 @@ const CarouselSlide = ({ item }: { item: BaseItemDto }) => {
 					variants={textVariants}
 					key={item.Id}
 					className="hero-carousel-text mb-[5px] overflow-visible text-6xl font-semibold"
+					{...(item.ImageTags?.Logo ? {} : morphSource("logo", item.Id))}
 				>
 					{!item.ImageTags?.Logo ? (
 						item.Name
@@ -125,9 +147,11 @@ const CarouselSlide = ({ item }: { item: BaseItemDto }) => {
 								transition: "opacity 0.2s",
 								objectFit: "contain",
 							}}
+							ref={showIfLoaded}
 							onLoad={(e) => {
 								e.currentTarget.style.opacity = "1";
 							}}
+							{...morphSource("logo", item.Id)}
 						/>
 					)}
 				</motion.h2>
@@ -232,6 +256,7 @@ const CarouselSlide = ({ item }: { item: BaseItemDto }) => {
 						}
 						playlistItem={item.Type === BaseItemKind.Playlist}
 						playlistItemId={item.Id}
+						morphRole="source"
 					/>
 
 					<Button

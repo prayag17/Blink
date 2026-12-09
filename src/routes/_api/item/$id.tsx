@@ -9,13 +9,17 @@ import SeriesView from "@/components/itemDetail/views/seriesView";
 import { ErrorNotice } from "@/components/notices/errorNotice/errorNotice";
 import ItemSkeleton from "@/components/skeleton/item";
 import {
+	getItemBackdropUrl,
+	getItemLogoUrl,
+} from "@/utils/methods/getItemHeroImages";
+import getPosterUrl from "@/utils/methods/getPosterUrl";
+import {
 	getUpcomingEpisodesQueryOptions,
 	prefetchItemDetail,
 } from "@/utils/queries/itemDetail";
 import { getItemQueryOptions } from "@/utils/queries/items";
-import getPosterUrl from "@/utils/methods/getPosterUrl";
 import { useCentralStore } from "@/utils/store/central";
-import { preloadImage } from "@/utils/viewTransition";
+import { getPendingMorphParts, preloadImage } from "@/utils/viewTransition";
 
 type ItemSearch = {
 	/** Item type hint from the link, used to prefetch type-specific data in parallel. */
@@ -57,12 +61,22 @@ export const Route = createFileRoute("/_api/item/$id")({
 				getUpcomingEpisodesQueryOptions(api, user.Id, item),
 			);
 		}
-		// Give the poster a moment to arrive so the card morphs into the
-		// real image rather than its blurhash.
+		// Give the images about to morph a moment to arrive, so the card or
+		// slide morphs into the real images rather than blurhashes or empty
+		// boxes. Others load as the page does.
 		const posterTag = item.ImageTags?.Primary;
-		if (item.Id && posterTag) {
-			await preloadImage(getPosterUrl(api, item.Id, posterTag), 250);
-		}
+		const morphing = getPendingMorphParts(params.id);
+		await Promise.all([
+			item.Id && posterTag
+				? preloadImage(getPosterUrl(api, item.Id, posterTag), 250)
+				: undefined,
+			morphing.includes("backdrop")
+				? preloadImage(getItemBackdropUrl(api, item), 250)
+				: undefined,
+			morphing.includes("logo")
+				? preloadImage(getItemLogoUrl(api, item), 250)
+				: undefined,
+		]);
 	},
 	component: ItemPage,
 	pendingComponent: () => <ItemSkeleton />,

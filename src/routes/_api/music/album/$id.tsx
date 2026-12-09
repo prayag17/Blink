@@ -22,6 +22,7 @@ import TagChip from "@/components/tagChip";
 import getImageUrlsApi from "@/utils/methods/getImageUrlsApi";
 import { useApiInContext } from "@/utils/store/api";
 import { useCentralStore } from "@/utils/store/central";
+import { morphTarget } from "@/utils/viewTransition";
 
 export const Route = createFileRoute("/_api/music/album/$id")({
 	component: MusicAlbumTitlePage,
@@ -232,7 +233,7 @@ function MusicAlbumTitlePage() {
 					<div className="item-info-sidebar">
 						<div
 							className="item-info-sidebar-image-container"
-							data-vt-hero={item.data.Id ?? undefined}
+							{...morphTarget("poster", item.data.Id)}
 						>
 							{item.data.ImageTags?.Primary ? (
 								<img

@@ -65,6 +65,7 @@ const DefaultView = ({ item }: { item: BaseItemDto }) => {
 					currentSubTrack={selection.subtitle}
 					userId={user?.Id}
 					fullWidth
+					morphRole="target"
 				/>
 			}
 			aside={

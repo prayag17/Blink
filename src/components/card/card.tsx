@@ -19,9 +19,11 @@ import "./card.scss";
 import { getItemLinkOptions } from "@/utils/navigation/itemLink";
 import getPosterUrl from "@/utils/methods/getPosterUrl";
 import {
-	getHeroItemId,
-	morphFromCard,
+	getMorphItemId,
+	morphFrom,
+	morphSource,
 	preloadImage,
+	showIfLoaded,
 } from "@/utils/viewTransition";
 
 interface CardProps {
@@ -70,10 +72,7 @@ const CardContent = ({
 					preloadImage(getPosterUrl(api, item.Id, posterTag));
 				}
 				// The poster expands into the item page's poster.
-				morphFromCard(
-					e.currentTarget.querySelector(".card-image-container"),
-					item.Id,
-				);
+				morphFrom("card", e.currentTarget, item.Id);
 				navigate(getItemLinkOptions(item.Id, item?.Type, item?.SeriesId));
 			}
 		},
@@ -83,12 +82,13 @@ const CardContent = ({
 	return (
 		<div
 			className="card"
+			data-vt-origin="card"
 			ref={forwardedRef}
 			onClick={onClick || defaultOnClick}
 		>
 			<div
 				className={`card-image-container ${cardType}`}
-				data-vt-card={item.Id ?? undefined}
+				{...morphSource("poster", item.Id)}
 			>
 				<ErrorBoundary fallback={<></>}>
 					<div
@@ -149,6 +149,7 @@ const CardContent = ({
 							transition: "opacity 0.3s ease-in-out",
 						}}
 						loading="lazy"
+						ref={showIfLoaded}
 						onLoad={(e) => {
 							e.currentTarget.style.opacity = "1";
 						}}
@@ -245,7 +246,7 @@ const CardComponent = (props: CardProps) => {
 	// not after the intersection observer reports in.
 	if (
 		props.skipInView ||
-		(props.item.Id && props.item.Id === getHeroItemId())
+		(props.item.Id && props.item.Id === getMorphItemId())
 	) {
 		return <CardContent {...props} inView={true} />;
 	}

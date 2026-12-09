@@ -23,6 +23,7 @@ import { useCentralStore } from "@/utils/store/central";
 import { Spinner } from "@/components/ui/spinner";
 import { createFileRoute } from "@tanstack/react-router";
 import { createPortal } from "react-dom";
+import { morphTarget } from "@/utils/viewTransition";
 
 export const Route = createFileRoute("/_api/music/playlist/$id")({
 	component: PlaylistTitlePage,
@@ -150,7 +151,7 @@ function PlaylistTitlePage() {
 					<div className="item-info-sidebar">
 						<div
 							className="item-info-sidebar-image-container"
-							data-vt-hero={item.data.Id ?? undefined}
+							{...morphTarget("poster", item.data.Id)}
 						>
 							{item.data.ImageTags?.Primary ? (
 								<img

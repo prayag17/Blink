@@ -22,9 +22,13 @@ import ItemBackdrop from "@/components/itemBackdrop";
 import { Badge } from "@/components/ui/badge";
 import { getTypeIcon } from "@/components/utils/iconsCollection";
 import { endsAt, getRuntime } from "@/utils/date/time";
-import getImageUrlsApi from "@/utils/methods/getImageUrlsApi";
+import {
+	getItemBackdropUrl,
+	getItemLogoUrl,
+} from "@/utils/methods/getItemHeroImages";
 import getPosterUrl from "@/utils/methods/getPosterUrl";
 import type MediaQualityInfo from "@/utils/types/mediaQualityInfo";
+import { morphTarget, showIfLoaded } from "@/utils/viewTransition";
 import "./itemHeader.scss";
 
 interface ItemHeaderProps {
@@ -47,70 +51,49 @@ const ItemHeader = ({
 	const isEpisode = item.Type === "Episode";
 	// A runtime / "ends at" is meaningless for people and artists (it sums their whole catalogue)
 	const showRuntime = item.Type !== "MusicArtist" && item.Type !== "Person";
-	const backdropTag =
-		isEpisode && item.ParentBackdropImageTags?.length
-			? item.ParentBackdropImageTags[0]
-			: item.BackdropImageTags?.[0];
-	const backdropId =
-		isEpisode && item.ParentBackdropImageTags?.length
-			? (item.ParentBackdropItemId ?? item.Id)
-			: item.Id;
+	// Episodes link their (series) logo to the series page.
+	const seriesId = isEpisode ? (item.SeriesId ?? item.Id) : null;
+	const logoSrc = getItemLogoUrl(api, item);
 
-	const parentLogoImageTag =
-		(item as any).ParentLogoImageTag || (item as any).ParentLogoImageTags?.[0];
-	const logoTag =
-		isEpisode && parentLogoImageTag ? parentLogoImageTag : item.ImageTags?.Logo;
-	const logoId =
-		isEpisode && parentLogoImageTag ? (item.SeriesId ?? item.Id) : item.Id;
-
-	const logo = logoTag ? (
+	const logo = logoSrc ? (
 		<img
 			alt={item.Name ?? ""}
-			src={
-				api &&
-				getImageUrlsApi(api).getItemImageUrlById(logoId ?? "", "Logo", {
-					quality: 90,
-					fillWidth: 592,
-					fillHeight: 592,
-					tag: logoTag,
-				})
-			}
+			src={logoSrc}
+			// Already decoded (preloaded for a morph): show it at once.
+			ref={showIfLoaded}
 			onLoad={(e) => {
 				e.currentTarget.style.opacity = "1";
 			}}
 			className="item-hero-logo"
+			{...morphTarget("logo", item.Id)}
 		/>
 	) : (
-		<h1 className="mb-4 text-6xl font-extralight">
+		<h1
+			className="mb-4 text-6xl font-extralight"
+			{...morphTarget("logo", item.Id)}
+		>
 			{isEpisode ? item.SeriesName : item.Name}
 		</h1>
 	);
 
 	return (
 		<div className="item-hero">
-			<div className="item-hero-backdrop-container">
+			<div
+				className="item-hero-backdrop-container"
+				{...morphTarget("backdrop", item.Id)}
+			>
 				{scrollTargetRef && (
 					<ItemBackdrop
 						targetRef={scrollTargetRef}
 						alt={item.Name ?? ""}
-						backdropSrc={
-							backdropSrc ??
-							(backdropTag
-								? api &&
-									getImageUrlsApi(api).getItemImageUrlById(
-										backdropId ?? "",
-										"Backdrop",
-										{ tag: backdropTag },
-									)
-								: undefined)
-						}
+						backdropSrc={backdropSrc ?? getItemBackdropUrl(api, item)}
 						fallbackSrc={heroBg}
 					/>
 				)}
 			</div>
 			<div
 				className="item-hero-image-container"
-				data-vt-hero={item.Id ?? undefined}
+				{...morphTarget("poster", item.Id)}
 				style={{
 					aspectRatio: item.PrimaryImageAspectRatio ?? 1,
 				}}
@@ -130,11 +113,7 @@ const ItemHeader = ({
 							}
 							// Already cached (preloaded on navigation): show it at once
 							// instead of fading in over the blurhash mid-transition.
-							ref={(img) => {
-								if (img?.complete && img.naturalWidth > 0) {
-									img.style.opacity = "1";
-								}
-							}}
+							ref={showIfLoaded}
 							onLoad={(e) => {
 								e.currentTarget.style.opacity = "1";
 							}}
@@ -147,11 +126,14 @@ const ItemHeader = ({
 					</div>
 				)}
 			</div>
-			<div className="item-hero-detail flex flex-column">
-				{isEpisode && logoId ? (
+			<div
+				className="item-hero-detail flex flex-column"
+				{...morphTarget("info", item.Id)}
+			>
+				{seriesId ? (
 					<Link
 						to="/item/$id"
-						params={{ id: logoId }}
+						params={{ id: seriesId }}
 						search={{ type: "Series" }}
 						style={{
 							textDecoration: "none",

@@ -9,32 +9,84 @@ import type { AnyRouter, ParsedLocation } from "@tanstack/react-router";
  *
  *  - transition *types* (nav-forward / nav-back / player-open / …) that the CSS
  *    in styles/viewTransitions.scss keys its page animations on, and
- *  - shared elements: the card a user clicked morphs into the item page
- *    poster (and back), and the play button morphs into the video player.
+ *  - shared elements: parts of an item fly between where it was clicked and
+ *    its item page (and back). A card's poster becomes the page's poster; the
+ *    home hero slide's backdrop, logo and play button become the page's. The
+ *    play button also expands into the video player.
+ *
+ * Elements mark what they show with `data-vt-part` plus `data-vt-source`
+ * (a card or slide, where a morph starts) or `data-vt-target` (the item
+ * page), both set to the item id; `morphSource` / `morphTarget` build these.
+ * Sources sit inside an element marked `data-vt-origin` ("card" / "slide").
  *
  * A shared-element name may only be on one element per snapshot, and the
  * same item can appear in several carousels, so names are never rendered
  * statically. Each name is held by at most one element at a time, assigned
- * right before the old snapshot (on click) and right before the new one
- * (`onRendered`). Elements carry a `data-vt-name` attribute; the CSS only turns
- * it into a `view-transition-name` while a transition is running, so a named
- * element never acts as a backdrop root (which would break glass effects).
+ * right before the old snapshot (on click, or before a back navigation) and
+ * right before the new one (`onRendered`). Elements carry a `data-vt-name`
+ * attribute; the CSS only turns it into a `view-transition-name` while a
+ * transition is running, so a named element never acts as a backdrop root
+ * (which would break glass effects).
  */
 
-export const VT_HERO = "item-hero";
 export const VT_PLAYER = "player-surface";
 
-type SharedName = typeof VT_HERO | typeof VT_PLAYER;
+export type MorphPart =
+	| "poster"
+	| "backdrop"
+	| "logo"
+	| "play"
+	/** Text on the backdrop (slide: overview and buttons, page: title and meta). */
+	| "info"
+	/** The item page's button row. */
+	| "actions";
 
-const holders = new Map<SharedName, HTMLElement>();
+type Role = "source" | "target";
+type Origin = "card" | "slide";
+
+/**
+ * The parts that fly for each kind of origin. The backdrop is lifted above
+ * the page while it grows, so everything drawn on top of it on either page
+ * has to be lifted with it or it would be hidden until the end.
+ */
+const ORIGIN_PARTS: Record<Origin, MorphPart[]> = {
+	card: ["poster"],
+	slide: ["backdrop", "poster", "logo", "play", "info", "actions"],
+};
+
+const ALL_PARTS = ORIGIN_PARTS.slide;
+
+/** The view-transition-name of a part; styles/viewTransitions.scss uses these. */
+function nameOf(part: MorphPart, role: Role) {
+	if (part === "poster") return "item-hero";
+	// The slide's text and the page's are different things: never morph them.
+	if (part === "info" && role === "source") return "slide-info";
+	return `item-${part}`;
+}
+
+/** Marks an element as a part of `itemId` that a morph can start from. */
+export const morphSource = (part: MorphPart, itemId?: string | null) =>
+	itemId ? { "data-vt-source": itemId, "data-vt-part": part } : {};
+
+/** Marks an element as a part of `itemId`'s item page that a morph lands on. */
+export const morphTarget = (part: MorphPart, itemId?: string | null) =>
+	itemId ? { "data-vt-target": itemId, "data-vt-part": part } : {};
+
+const holders = new Map<string, HTMLElement>();
 
 /** Give `name` to `el`, taking it away from whichever element had it. */
-function assign(name: SharedName, el: HTMLElement | null | undefined) {
+function assign(name: string, el: HTMLElement | null | undefined) {
 	const previous = holders.get(name);
-	if (previous && previous !== el) {
+	if (previous && previous !== el && previous.dataset.vtName === name) {
 		delete previous.dataset.vtName;
 	}
 	if (el) {
+		// An element holds one name: the play button gives up item-play when it
+		// becomes the player surface.
+		const other = el.dataset.vtName;
+		if (other && other !== name && holders.get(other) === el) {
+			holders.delete(other);
+		}
 		el.dataset.vtName = name;
 		holders.set(name, el);
 	} else {
@@ -42,25 +94,110 @@ function assign(name: SharedName, el: HTMLElement | null | undefined) {
 	}
 }
 
-/** The item whose poster is (or was last) the shared hero element. */
-let heroItemId: string | null = null;
-/** Whether the next navigation was started by clicking the tagged card. */
-let heroArmed = false;
+/**
+ * A corner radius in px that keyframes can interpolate: `rounded-full`
+ * computes to an astronomically large length (or a percentage), which would
+ * keep a growing shape fully round until the very last frame.
+ */
+function cornerRadius(el: HTMLElement) {
+	const rect = el.getBoundingClientRect();
+	const shortSide = Math.min(rect.width, rect.height);
+	const raw = getComputedStyle(el).borderTopLeftRadius;
+	const value = Number.parseFloat(raw) || 0;
+	const px = raw.includes("%") ? (value / 100) * shortSide : value;
+	return `${Math.min(px, shortSide / 2)}px`;
+}
 
-export const getHeroItemId = () => heroItemId;
+const rootStyle = () => document.documentElement.style;
+
+/** Corner radii of the parts in each snapshot, for the CSS to morph between. */
+const radiusVar = (name: string, phase: "old" | "new") =>
+	`--vt-${name}-r-${phase}`;
+
+function clearRadii() {
+	for (const part of ALL_PARTS) {
+		for (const role of ["source", "target"] as const) {
+			rootStyle().removeProperty(radiusVar(nameOf(part, role), "old"));
+			rootStyle().removeProperty(radiusVar(nameOf(part, role), "new"));
+		}
+	}
+}
+
+/** The item whose parts are (or last were) flying. */
+let morphItemId: string | null = null;
+let morphOrigin: Origin = "card";
+/** Whether the next navigation was started by clicking a source. */
+let armed = false;
+/** Which role the next page's parts play, decided when the transition starts. */
+let landOn: Role | null = null;
+
+export const getMorphItemId = () => morphItemId;
+
+/** The parts about to fly into `itemId`'s page, so its loader can wait for their images. */
+export const getPendingMorphParts = (itemId: string): MorphPart[] =>
+	armed && morphItemId === itemId ? ORIGIN_PARTS[morphOrigin] : [];
+
+/** Whether any part of the morphing item is named for `role`. */
+const hasParts = (role: Role) =>
+	ALL_PARTS.some((part) => holders.has(nameOf(part, role)));
+
+function clearParts() {
+	for (const part of ALL_PARTS) {
+		assign(nameOf(part, "source"), null);
+		assign(nameOf(part, "target"), null);
+	}
+}
+
+const isInViewport = (el: HTMLElement) => {
+	const rect = el.getBoundingClientRect();
+	return (
+		rect.width > 0 &&
+		rect.bottom > 0 &&
+		rect.right > 0 &&
+		rect.top < window.innerHeight &&
+		rect.left < window.innerWidth
+	);
+};
+
+/** Names the on-screen parts of the morphing item that play `role`. */
+function tagParts(
+	role: Role,
+	phase: "old" | "new",
+	scope: ParentNode = document,
+) {
+	if (!morphItemId) return;
+	const id = CSS.escape(morphItemId);
+	// Sources only count inside the kind of element the morph started from:
+	// coming back to home from a slide, the poster must not fly into a card.
+	const within = role === "source" ? `[data-vt-origin="${morphOrigin}"] ` : "";
+	for (const part of ORIGIN_PARTS[morphOrigin]) {
+		const name = nameOf(part, role);
+		const selector = `${within}[data-vt-${role}="${id}"][data-vt-part="${part}"]`;
+		const el = Array.from(scope.querySelectorAll<HTMLElement>(selector)).find(
+			isInViewport,
+		);
+		assign(name, el);
+		if (el) rootStyle().setProperty(radiusVar(name, phase), cornerRadius(el));
+	}
+}
 
 /**
- * Call right before navigating from a card or thumbnail to an item page: the
- * element morphs into the page's `[data-vt-hero]` poster.
+ * Call right before navigating to an item page from a card (`origin` "card")
+ * or the home hero slide ("slide"): the parts marked with `morphSource`
+ * inside `scope` fly into the page's.
  */
-export function morphFromCard(
-	el: Element | null | undefined,
+export function morphFrom(
+	origin: Origin,
+	scope: Element | null | undefined,
 	itemId: string | null | undefined,
 ) {
-	if (!(el instanceof HTMLElement) || !itemId) return;
-	heroItemId = itemId;
-	heroArmed = true;
-	assign(VT_HERO, el);
+	if (!(scope instanceof HTMLElement) || !itemId) return;
+	clearParts();
+	clearRadii();
+	morphItemId = itemId;
+	morphOrigin = origin;
+	armed = true;
+	tagParts("source", "old", scope);
 }
 
 /**
@@ -70,27 +207,14 @@ export function morphFromCard(
 export function morphIntoPlayer(el: Element | null | undefined) {
 	const button = el instanceof HTMLElement && el.isConnected ? el : null;
 	assign(VT_PLAYER, button);
-	const root = document.documentElement.style;
 	if (button) {
 		const style = getComputedStyle(button);
-		root.setProperty("--vt-player-from", style.backgroundColor);
-		root.setProperty("--vt-player-radius", style.borderTopLeftRadius);
+		rootStyle().setProperty("--vt-player-from", style.backgroundColor);
+		rootStyle().setProperty("--vt-player-radius", cornerRadius(button));
 	} else {
-		root.removeProperty("--vt-player-from");
-		root.removeProperty("--vt-player-radius");
+		rootStyle().removeProperty("--vt-player-from");
+		rootStyle().removeProperty("--vt-player-radius");
 	}
-}
-
-/**
- * A card the hero landed on when coming back stays tagged so it can be found
- * again, but it should only fly when it is the card that was clicked.
- */
-function disarmStaleHero() {
-	const holder = holders.get(VT_HERO);
-	if (!heroArmed && holder?.hasAttribute("data-vt-card")) {
-		assign(VT_HERO, null);
-	}
-	heroArmed = false;
 }
 
 const isVideoPlayer = (pathname: string) =>
@@ -107,7 +231,28 @@ const depthOf = (pathname: string) => {
 const historyIndex = (location: ParsedLocation) =>
 	(location.state as { __TSR_index?: number } | undefined)?.__TSR_index;
 
-/** Router `defaultViewTransition.types`: returning false skips the transition. */
+function navigationType(from: ParsedLocation, to: ParsedLocation) {
+	if (isVideoPlayer(to.pathname)) return "player-open";
+	if (isVideoPlayer(from.pathname)) return "player-close";
+
+	const fromIndex = historyIndex(from);
+	const toIndex = historyIndex(to);
+	if (fromIndex !== undefined && toIndex !== undefined && toIndex < fromIndex) {
+		return "nav-back";
+	}
+
+	const fromDepth = depthOf(from.pathname);
+	const toDepth = depthOf(to.pathname);
+	if (toDepth < fromDepth) return "nav-back";
+	// Item to item (series, season, episode, similar title) is drilling in too.
+	if (toDepth > fromDepth || toDepth === 2) return "nav-forward";
+	return "nav-lateral";
+}
+
+/**
+ * Router `defaultViewTransition.types`, called right before the "before"
+ * snapshot is taken. Returning false skips the transition.
+ */
 export function getViewTransitionTypes({
 	fromLocation,
 	toLocation,
@@ -119,63 +264,38 @@ export function getViewTransitionTypes({
 }): string[] | false {
 	// First load, search-param-only updates (filters, search typing) and
 	// hash changes are not navigations worth animating.
-	if (!fromLocation || !pathChanged) return false;
-
-	// Runs right before the "before" snapshot is taken.
-	disarmStaleHero();
-	if (isVideoPlayer(toLocation.pathname) && !holders.has(VT_PLAYER)) {
-		// No button to grow from: the player zooms in on its own.
-		morphIntoPlayer(null);
-		document.documentElement.style.setProperty(
-			"--vt-player-from",
-			"transparent",
-		);
+	if (!fromLocation || !pathChanged) {
+		armed = false;
+		return false;
 	}
 
-	const from = fromLocation.pathname;
-	const to = toLocation.pathname;
+	const type = navigationType(fromLocation, toLocation);
 
-	if (isVideoPlayer(to)) return ["player-open"];
-	if (isVideoPlayer(from)) return ["player-close"];
-
-	const fromIndex = historyIndex(fromLocation);
-	const toIndex = historyIndex(toLocation);
-	if (fromIndex !== undefined && toIndex !== undefined && toIndex < fromIndex) {
-		return ["nav-back"];
+	if (type === "player-open" || type === "player-close") {
+		// The page dims (or settles) as a whole around the player.
+		clearParts();
+		landOn = null;
+		if (type === "player-open" && !holders.has(VT_PLAYER)) {
+			// No button to grow from: the player zooms in on its own.
+			morphIntoPlayer(null);
+			rootStyle().setProperty("--vt-player-from", "transparent");
+		}
+	} else if (armed) {
+		// Sources were tagged on click.
+		landOn = hasParts("source") ? "target" : null;
+	} else if (type === "nav-back") {
+		// Leaving the item page: its parts fly back to where they came from.
+		clearParts();
+		clearRadii();
+		tagParts("target", "old");
+		landOn = hasParts("target") ? "source" : null;
+	} else {
+		// Anywhere else the whole page moves together.
+		clearParts();
+		landOn = null;
 	}
-
-	const fromDepth = depthOf(from);
-	const toDepth = depthOf(to);
-	if (toDepth < fromDepth) return ["nav-back"];
-	// Item to item (series, season, episode, similar title) is drilling in too.
-	if (toDepth > fromDepth || toDepth === 2) return ["nav-forward"];
-	return ["nav-lateral"];
-}
-
-const isInViewport = (el: HTMLElement) => {
-	const rect = el.getBoundingClientRect();
-	return (
-		rect.width > 0 &&
-		rect.bottom > 0 &&
-		rect.right > 0 &&
-		rect.top < window.innerHeight &&
-		rect.left < window.innerWidth
-	);
-};
-
-/** The element in the newly rendered page that the hero should land on. */
-function findHeroTarget(): HTMLElement | null {
-	if (!heroItemId) return null;
-	const id = CSS.escape(heroItemId);
-	const poster = document.querySelector<HTMLElement>(`[data-vt-hero="${id}"]`);
-	if (poster) return poster;
-	// Going back to a list: land on the item's card, if one is on screen.
-	for (const card of document.querySelectorAll<HTMLElement>(
-		`[data-vt-card="${id}"]`,
-	)) {
-		if (isInViewport(card)) return card;
-	}
-	return null;
+	armed = false;
+	return [type];
 }
 
 /**
@@ -192,12 +312,25 @@ export function setupViewTransitions(router: AnyRouter) {
 				? document.querySelector<HTMLElement>(".video-player")
 				: null,
 		);
-		assign(VT_HERO, findHeroTarget());
+		// The old page is gone: only the new page's elements may hold names.
+		const role = landOn;
+		landOn = null;
+		clearParts();
+		if (role) tagParts(role, "new");
 	});
 }
 
 export const supportsViewTransitions =
 	typeof document !== "undefined" && "startViewTransition" in document;
+
+/** Whether a view transition is running, e.g. a page rendering into one. */
+export function isViewTransitionActive() {
+	try {
+		return document.documentElement.matches(":active-view-transition");
+	} catch {
+		return false;
+	}
+}
 
 /**
  * `initial` for a page's motion mount fade: the page transition already fades
@@ -208,23 +341,39 @@ export const pageMountInitial = supportsViewTransitions
 	: { opacity: 0 };
 
 const preloaded = new Map<string, Promise<void>>();
+const decoded = new Set<string>();
+
+/** Whether `url` was preloaded and is ready to paint without fading in. */
+export const isImageReady = (url: string | null | undefined) =>
+	!!url && decoded.has(url);
 
 /**
  * Starts downloading and decoding an image. Resolves once it is ready or after
  * `maxWait` ms, whichever comes first, so a navigation can wait briefly for
- * the poster it is about to morph into without stalling on a slow server.
+ * the images it is about to morph into without stalling on a slow server.
  */
-export function preloadImage(url: string, maxWait = 0): Promise<void> {
+export function preloadImage(
+	url: string | null | undefined,
+	maxWait = 0,
+): Promise<void> {
+	if (!url) return Promise.resolve();
 	let ready = preloaded.get(url);
 	if (!ready) {
 		const img = new Image();
 		img.decoding = "async";
 		img.src = url;
-		ready = img.decode().catch(() => undefined);
+		ready = img.decode().then(
+			() => {
+				decoded.add(url);
+			},
+			() => undefined,
+		);
 		preloaded.set(url, ready);
 		// Keep the cache small; the browser's HTTP cache holds the bytes anyway.
 		if (preloaded.size > 24) {
-			preloaded.delete(preloaded.keys().next().value as string);
+			const oldest = preloaded.keys().next().value as string;
+			preloaded.delete(oldest);
+			decoded.delete(oldest);
 		}
 	}
 	return Promise.race([
@@ -232,3 +381,14 @@ export function preloadImage(url: string, maxWait = 0): Promise<void> {
 		new Promise<void>((resolve) => setTimeout(resolve, maxWait)),
 	]);
 }
+
+/**
+ * `ref` for an image that starts hidden and fades in on load: show it at once
+ * when it is already decoded (preloaded for a morph), so the transition
+ * captures the image instead of an empty box fading in.
+ */
+export const showIfLoaded = (img: HTMLImageElement | null) => {
+	if (img?.complete && img.naturalWidth > 0) {
+		img.style.opacity = "1";
+	}
+};

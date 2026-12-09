@@ -100,6 +100,13 @@
 	&:hover {
 		cursor: pointer;
 	}
+	// Pressed feedback while the item page loads, before the poster flies.
+	&-image-container {
+		transition: scale 160ms cubic-bezier(0.2, 0, 0, 1);
+	}
+	&:active:not(:has(.card-overlay button:active)) .card-image-container {
+		scale: 0.97;
+	}
 
 	&:focus {
 		outline: none;
