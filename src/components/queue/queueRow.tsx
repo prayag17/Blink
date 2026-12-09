@@ -2,6 +2,7 @@ import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import type { BaseItemDto } from "@jellyfin/sdk/lib/generated-client";
 import React from "react";
+import { ItemImage } from "@/components/image/itemImage";
 import { Button } from "@/components/ui/button";
 import {
 	Tooltip,
@@ -9,8 +10,6 @@ import {
 	TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { getRuntimeMusic } from "@/utils/date/time";
-import getImageUrlsApi from "@/utils/methods/getImageUrlsApi";
-import { useApiInContext } from "@/utils/store/api";
 
 export const getQueueItemText = (item: BaseItemDto) => {
 	if (item.Type === "Episode") {
@@ -30,21 +29,13 @@ export const getQueueItemText = (item: BaseItemDto) => {
 	};
 };
 
-const useQueueItemImage = (item: BaseItemDto) => {
-	const api = useApiInContext((s) => s.api);
-	if (!api || !item.Id) return undefined;
-	const size = { fillWidth: 96, fillHeight: 96, quality: 85 };
-	if (item.ImageTags?.Primary) {
-		return getImageUrlsApi(api).getItemImageUrlById(item.Id, "Primary", {
-			...size,
-			tag: item.ImageTags.Primary,
-		});
+/** The item's own image, or its album's. */
+const getQueueItemImage = (item: BaseItemDto) => {
+	if (item.Id && item.ImageTags?.Primary) {
+		return { itemId: item.Id, tag: item.ImageTags.Primary };
 	}
 	if (item.AlbumId && item.AlbumPrimaryImageTag) {
-		return getImageUrlsApi(api).getItemImageUrlById(item.AlbumId, "Primary", {
-			...size,
-			tag: item.AlbumPrimaryImageTag,
-		});
+		return { itemId: item.AlbumId, tag: item.AlbumPrimaryImageTag };
 	}
 	return undefined;
 };
@@ -63,7 +54,7 @@ export const QueueRow = React.forwardRef<
 	HTMLDivElement,
 	QueueRowProps & { style?: React.CSSProperties }
 >(({ item, variant, onPlay, onRemove, dragHandle, isDragging, style }, ref) => {
-	const imageUrl = useQueueItemImage(item);
+	const image = getQueueItemImage(item);
 	const { title, subtitle } = getQueueItemText(item);
 	const isCurrent = variant === "current";
 
@@ -104,7 +95,17 @@ export const QueueRow = React.forwardRef<
 				<span className="material-symbols-rounded queue-row-art-fallback">
 					{item.Type === "Episode" ? "tv_gen" : "music_note"}
 				</span>
-				{imageUrl && <img src={imageUrl} alt="" loading="lazy" />}
+				{image && (
+					<ItemImage
+						alt=""
+						itemId={image.itemId}
+						tag={image.tag}
+						quality={85}
+						className="queue-row-art-image"
+						animation="fade"
+						hideWhenOutOfView
+					/>
+				)}
 				{isCurrent && (
 					<span className="queue-row-art-overlay material-symbols-rounded">
 						graphic_eq

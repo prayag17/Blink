@@ -80,7 +80,14 @@ const PersonView = ({ item }: { item: BaseItemDto }) => {
 							setPickedTab(newTab);
 						}}
 					>
-						<TabsList variant="line" className="max-w-full justify-start overflow-x-auto">
+						{/* Scrolls sideways only. overflow-x alone makes the y axis
+						    scroll too, and the active underline (5px below each
+						    tab) overflowed it; the extra height and padding keep
+						    the underline inside the bar. */}
+						<TabsList
+							variant="line"
+							className="max-w-full justify-start overflow-x-auto overflow-y-hidden pb-1.5 group-data-horizontal/tabs:h-[35px]"
+						>
 							{personTabs.map((tab, index) => (
 								<TabsTrigger
 									key={tab.key}

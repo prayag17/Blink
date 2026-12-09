@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import React from "react";
 import LikeButton from "@/components/buttons/likeButton";
-import getImageUrlsApi from "@/utils/methods/getImageUrlsApi";
+import { ItemImage } from "@/components/image/itemImage";
 import { getItemQueryOptions } from "@/utils/queries/items";
 import { useCentralStore } from "@/utils/store/central";
 
@@ -40,14 +40,13 @@ const PlayerInfo = ({ item, api, onOpen }: PlayerInfoProps) => {
 				<span className="material-symbols-rounded audio-player-image-icon">
 					music_note
 				</span>
-				<img
+				<ItemImage
 					alt=""
 					className="audio-player-image"
-					src={getImageUrlsApi(api).getItemImageUrlById(
-						(!item.ImageTags?.Primary ? item.AlbumId : item.Id) ?? "",
-						"Primary",
-						{ quality: 85, fillHeight: 120, fillWidth: 120 },
-					)}
+					itemId={item.ImageTags?.Primary ? item.Id : item.AlbumId}
+					tag={item.ImageTags?.Primary ?? item.AlbumPrimaryImageTag}
+					quality={85}
+					animation="fade"
 				/>
 				<span className="material-symbols-rounded audio-player-image-expand">
 					expand_less

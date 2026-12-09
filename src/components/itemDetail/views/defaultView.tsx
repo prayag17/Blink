@@ -44,7 +44,6 @@ const UpcomingEpisodes = ({ episode }: { episode: BaseItemDto }) => {
 
 /** Movies, episodes, videos and any other playable item. */
 const DefaultView = ({ item }: { item: BaseItemDto }) => {
-	const api = useApiInContext((s) => s.api);
 	const user = useCentralStore((s) => s.currentUser);
 	const { tracks, selection, setSelection, mediaQualityInfo } =
 		useMediaTracks(item);
@@ -80,7 +79,7 @@ const DefaultView = ({ item }: { item: BaseItemDto }) => {
 				</>
 			}
 		>
-			<CastAndCrew people={item.People} api={api} />
+			<CastAndCrew people={item.People} />
 			{isEpisode ? (
 				<UpcomingEpisodes episode={item} />
 			) : (

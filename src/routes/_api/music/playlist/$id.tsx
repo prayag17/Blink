@@ -1,28 +1,27 @@
-import React, { useEffect } from "react";
-
 import { BaseItemKind } from "@jellyfin/sdk/lib/generated-client";
 import { getLibraryApi } from "@jellyfin/sdk/lib/utils/api/library-api";
 import { getPlaylistApi } from "@jellyfin/sdk/lib/utils/api/playlist-api";
-
 import { useQuery } from "@tanstack/react-query";
+import React, { useEffect } from "react";
 
 import { Card } from "@/components/card/card";
 import CardScroller from "@/components/cardScroller/cardScroller";
 import { ErrorNotice } from "@/components/notices/errorNotice/errorNotice";
 import { useBackdropStore } from "@/utils/store/backdrop";
 import "./playlist.scss";
+import { createFileRoute } from "@tanstack/react-router";
+import { createPortal } from "react-dom";
 import AlbumMusicTrack from "@/components/albumMusicTrack";
 import LikeButton from "@/components/buttons/likeButton";
 import PlayButton from "@/components/buttons/playButton";
+import Image from "@/components/image";
 import ShowMoreText from "@/components/showMoreText";
 import TagChip from "@/components/tagChip";
+import { Spinner } from "@/components/ui/spinner";
 import { getTypeIcon } from "@/components/utils/iconsCollection";
 import { getRuntimeCompact } from "@/utils/date/time";
-import getImageUrlsApi from "@/utils/methods/getImageUrlsApi";
+import getPosterUrl from "@/utils/methods/getPosterUrl";
 import { useCentralStore } from "@/utils/store/central";
-import { Spinner } from "@/components/ui/spinner";
-import { createFileRoute } from "@tanstack/react-router";
-import { createPortal } from "react-dom";
 import { morphTarget } from "@/utils/viewTransition";
 
 export const Route = createFileRoute("/_api/music/playlist/$id")({
@@ -154,20 +153,20 @@ function PlaylistTitlePage() {
 							{...morphTarget("poster", item.data.Id)}
 						>
 							{item.data.ImageTags?.Primary ? (
-								<img
+								<Image
+									// Same URL a card preloads on click, so a morph finds it decoded.
+									layout="intrinsic"
 									className="item-info-sidebar-image"
 									alt={item.data.Name ?? "Playlist"}
 									src={
 										api &&
-										getImageUrlsApi(api).getItemImageUrlById(
+										getPosterUrl(
+											api,
 											item.data.Id ?? "",
-											"Primary",
-											{
-												tag: item.data.ImageTags.Primary,
-												quality: 90,
-											},
+											item.data.ImageTags.Primary,
 										)
 									}
+									priority
 								/>
 							) : (
 								<div className="item-info-sidebar-icon">

@@ -6,25 +6,24 @@ import {
 	type ImageType,
 } from "@jellyfin/sdk/lib/generated-client";
 import { useNavigate } from "@tanstack/react-router";
-import React, { memo, type Ref, useCallback, useState } from "react";
+import React, { memo, type Ref, useCallback } from "react";
 import { ErrorBoundary } from "react-error-boundary";
 import { useInView } from "react-intersection-observer";
-import getImageUrlsApi from "@/utils/methods/getImageUrlsApi";
 import { useApiInContext } from "@/utils/store/api";
 import LikeButton from "../buttons/likeButton";
 import MarkPlayedButton from "../buttons/markPlayedButton";
 import PlayButton from "../buttons/playButton";
 import { getTypeIcon } from "../utils/iconsCollection";
 import "./card.scss";
-import { getItemLinkOptions } from "@/utils/navigation/itemLink";
 import getPosterUrl from "@/utils/methods/getPosterUrl";
+import { getItemLinkOptions } from "@/utils/navigation/itemLink";
 import {
 	getMorphItemId,
 	morphFrom,
 	morphSource,
 	preloadImage,
-	showIfLoaded,
 } from "@/utils/viewTransition";
+import { ItemImage, UserImage } from "../image/itemImage";
 
 interface CardProps {
 	item: BaseItemDto;
@@ -56,13 +55,25 @@ const CardContent = ({
 	disableOverlay = false,
 	overrideIcon,
 	inView,
+	eager = false,
 	forwardedRef,
 }: CardProps & {
 	inView: boolean;
+	/** Show the image at once instead of when scrolled into view. */
+	eager?: boolean;
 	forwardedRef?: Ref<HTMLDivElement>;
 }) => {
 	const api = useApiInContext((s) => s.api);
 	const navigate = useNavigate();
+
+	const imageItemId = seriesId ? item.SeriesId : (item.AlbumId ?? item.Id);
+	const imageTag = getImageTag(item, imageItemId, imageType);
+	const imageProps = {
+		alt: item.Name ?? "blink",
+		className: "card-image",
+		hideWhenOutOfView: !eager,
+		priority: eager,
+	};
 
 	const defaultOnClick = useCallback(
 		(e: React.MouseEvent<HTMLDivElement>) => {
@@ -90,7 +101,7 @@ const CardContent = ({
 				className={`card-image-container ${cardType}`}
 				{...morphSource("poster", item.Id)}
 			>
-				<ErrorBoundary fallback={<></>}>
+				<ErrorBoundary fallback={null}>
 					<div
 						className="card-indicator check"
 						style={{
@@ -123,37 +134,23 @@ const CardContent = ({
 						? getTypeIcon(overrideIcon)
 						: getTypeIcon(item.Type ?? "universal")}
 				</div>
-				{inView && (
-					<img
-						alt={item.Name ?? "blink"}
-						src={
-							api
-								? overrideIcon === "User"
-									? `${api?.basePath}/Users/${item.Id}/Images/Primary`
-									: getImageUrlsApi(api).getItemImageUrlById(
-											(seriesId ? item.SeriesId : (item.AlbumId ?? item.Id)) ??
-												"",
-											imageType,
-											{
-												quality: 90,
-												fillWidth: cardType === "thumb" ? 560 : 320,
-											},
-										)
-								: ""
+				{overrideIcon === "User" ? (
+					<UserImage
+						{...imageProps}
+						userId={item.Id}
+						tag={item.ImageTags?.Primary}
+					/>
+				) : (
+					<ItemImage
+						{...imageProps}
+						itemId={imageItemId}
+						imageType={imageType}
+						tag={imageTag}
+						blurhash={
+							imageTag
+								? item.ImageBlurHashes?.[imageType]?.[imageTag]
+								: undefined
 						}
-						style={{
-							height: "100%",
-							width: "100%",
-							opacity: 0,
-							display: "block",
-							transition: "opacity 0.3s ease-in-out",
-						}}
-						loading="lazy"
-						ref={showIfLoaded}
-						onLoad={(e) => {
-							e.currentTarget.style.opacity = "1";
-						}}
-						className="card-image"
 					/>
 				)}
 				{inView && !disableOverlay && (
@@ -233,6 +230,24 @@ const CardContent = ({
 	);
 };
 
+/** The tag of the image the card shows, which may be its series' or album's. */
+function getImageTag(
+	item: BaseItemDto,
+	imageItemId: string | null | undefined,
+	imageType: ImageType,
+) {
+	if (!imageItemId) return undefined;
+	if (imageItemId === item.Id) return item.ImageTags?.[imageType];
+	if (imageItemId === item.SeriesId) {
+		if (imageType === "Primary") return item.SeriesPrimaryImageTag;
+		if (imageType === "Thumb") return item.SeriesThumbImageTag;
+	}
+	if (imageItemId === item.AlbumId && imageType === "Primary") {
+		return item.AlbumPrimaryImageTag;
+	}
+	return undefined;
+}
+
 const CardWithInView = (props: CardProps) => {
 	const { ref, inView } = useInView({
 		threshold: 0.1,
@@ -248,7 +263,7 @@ const CardComponent = (props: CardProps) => {
 		props.skipInView ||
 		(props.item.Id && props.item.Id === getMorphItemId())
 	) {
-		return <CardContent {...props} inView={true} />;
+		return <CardContent {...props} inView={true} eager />;
 	}
 	return <CardWithInView {...props} />;
 };

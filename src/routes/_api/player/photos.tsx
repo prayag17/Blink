@@ -1,16 +1,16 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { save } from "@tauri-apps/plugin-dialog";
+import { AnimatePresence, motion } from "motion/react";
+import React, { useCallback, useMemo, useState } from "react";
 import { useApiInContext } from "@/utils/store/api";
 import { usePhotosPlayback } from "@/utils/store/photosPlayback";
-import { createFileRoute } from "@tanstack/react-router";
-import React, { useCallback, useMemo, useState } from "react";
-
-import { AnimatePresence, motion } from "motion/react";
-//@ts-ignore
 import brokenImage from "/assetsStatic/broken-image.png?url";
 
-import { save } from "@tauri-apps/plugin-dialog";
-
 import "./photos.scss";
-import getImageUrlsApi from "@/utils/methods/getImageUrlsApi";
+import { download } from "@tauri-apps/plugin-upload";
+import { toast } from "sonner";
+import Image from "@/components/image";
+import { ItemImage } from "@/components/image/itemImage";
 import { Button } from "@/components/ui/button";
 import {
 	ContextMenu,
@@ -19,8 +19,7 @@ import {
 	ContextMenuItem,
 	ContextMenuTrigger,
 } from "@/components/ui/context-menu";
-import { download } from "@tauri-apps/plugin-upload";
-import { toast } from "sonner";
+import getImageUrlsApi from "@/utils/methods/getImageUrlsApi";
 
 export const Route = createFileRoute("/_api/player/photos")({
 	component: PhotosPlayer,
@@ -44,14 +43,15 @@ function PhotosPlayer() {
 						index === currentIndex ? "photos-preview active" : "photos-preview"
 					}
 				>
-					<img
+					<Image
+						layout="intrinsic"
 						src={
 							api
 								? getImageUrlsApi(api).getItemImageUrlById(
 										item.Id ?? "",
 										"Primary",
 										{
-											// width: 250,
+											tag: item.ImageTags?.Primary,
 											fillWidth: 250,
 											quality: 70,
 										},
@@ -64,6 +64,7 @@ function PhotosPlayer() {
 							borderRadius: "2px",
 						}}
 						alt="Item"
+						animation="fade"
 					/>
 				</div>
 			)),
@@ -99,20 +100,30 @@ function PhotosPlayer() {
 	return (
 		<div className="photos">
 			<AnimatePresence mode="wait">
-				<motion.img
-					initial={{ opacity: 0 }}
-					animate={{ opacity: 1 }}
-					exit={{ opacity: 0 }}
+				<motion.div
 					key={currentPhoto?.Id ?? "noPhoto"}
-					src={
-						currentPhoto
-							? `${api?.basePath}/Items/${currentPhoto.Id}/Download?ApiKey=${api?.accessToken}`
-							: brokenImage
-					}
-					alt="Item"
-					transition={{ duration: 0.1 }}
 					className="photos-currentPhoto"
-				/>
+					exit={{ opacity: 0 }}
+					transition={{ duration: 0.1 }}
+				>
+					{currentPhoto ? (
+						<ItemImage
+							itemId={currentPhoto.Id}
+							tag={currentPhoto.ImageTags?.Primary}
+							alt="Item"
+							fit="contain"
+							animation="fade"
+							priority
+						/>
+					) : (
+						<Image
+							src={brokenImage}
+							alt="Item"
+							fit="contain"
+							animation="none"
+						/>
+					)}
+				</motion.div>
 			</AnimatePresence>
 			<ContextMenu>
 				<ContextMenuTrigger asChild>

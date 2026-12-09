@@ -3,7 +3,7 @@ import type { UserDto } from "@jellyfin/sdk/lib/generated-client";
 import { getUserApi } from "@jellyfin/sdk/lib/utils/api/user-api";
 import { queryOptions } from "@tanstack/react-query";
 import React, { useState } from "react";
-import { useApiInContext } from "@/utils/store/api";
+import { UserImage } from "@/components/image/itemImage";
 
 /** Public (listed) users of the current server; shared by the login pages. */
 export const getPublicUsersQueryOptions = (api: Api | null | undefined) =>
@@ -29,16 +29,18 @@ export const ProfileAvatar = ({
 	imageTag,
 	locked,
 }: ProfileAvatarProps) => {
-	const api = useApiInContext((s) => s.api);
 	const [failed, setFailed] = useState(false);
-	const showImage = api && imageTag && !failed;
+	const showImage = imageTag && !failed;
 
 	return (
 		<span className="profile-avatar">
 			{showImage ? (
-				<img
+				<UserImage
 					alt=""
-					src={`${api.basePath}/Users/${userId}/Images/Primary?quality=85&fillWidth=224&fillHeight=224&tag=${imageTag}`}
+					userId={userId}
+					tag={imageTag}
+					quality={85}
+					className="profile-avatar-image"
 					onError={() => setFailed(true)}
 				/>
 			) : (

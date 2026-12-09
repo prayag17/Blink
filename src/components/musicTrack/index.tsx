@@ -4,10 +4,9 @@ import { useAudioPlayback } from "../../utils/store/audioPlayback";
 import LikeButton from "../buttons/likeButton";
 import PlayButton from "../buttons/playButton";
 import "./musicTrack.scss";
-import getImageUrlsApi from "@/utils/methods/getImageUrlsApi";
-import { useApiInContext } from "@/utils/store/api";
 import type { BaseItemDto } from "@jellyfin/sdk/lib/generated-client";
 import { Link } from "@tanstack/react-router";
+import { ItemImage } from "@/components/image/itemImage";
 import lyrics_icon from "../../assets/icons/lyrics.svg";
 
 /**
@@ -30,8 +29,8 @@ const MusicTrack = ({
 	trackIndex?: number;
 	className?: string;
 }) => {
-	const api = useApiInContext((s) => s.api);
 	const [currentTrackItem] = useAudioPlayback((state) => [state.item]);
+	const hasOwnImage = Object.keys(item.ImageTags ?? {}).length > 0;
 
 	return (
 		<div className={`music-track ${className}`}>
@@ -41,31 +40,14 @@ const MusicTrack = ({
 						music_note
 					</span>
 				</div>
-				<img
+				<ItemImage
 					alt={item.Name ?? "Music Track"}
-					src={
-						api &&
-						getImageUrlsApi(api).getItemImageUrlById(
-							(Object.keys(item.ImageTags ?? {}).length === 0
-								? item.AlbumId
-								: item.Id) ?? "",
-							"Primary",
-							{
-								quality: 70,
-								fillHeight: 128,
-								fillWidth: 128,
-							},
-						)
+					itemId={hasOwnImage ? item.Id : item.AlbumId}
+					tag={
+						hasOwnImage ? item.ImageTags?.Primary : item.AlbumPrimaryImageTag
 					}
-					style={{
-						width: "100%",
-						height: "100%",
-						objectFit: "cover",
-						opacity: 0,
-					}}
-					onLoad={(e) => {
-						e.currentTarget.style.opacity = "1";
-					}}
+					quality={70}
+					hideWhenOutOfView
 				/>
 				<div className="music-track-image-overlay">
 					<PlayButton

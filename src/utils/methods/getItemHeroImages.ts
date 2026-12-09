@@ -3,6 +3,7 @@ import {
 	type BaseItemDto,
 	BaseItemKind,
 } from "@jellyfin/sdk/lib/generated-client";
+import { useBackdropPreferences } from "@/utils/store/backdropPreferences";
 import getImageUrlsApi from "./getImageUrlsApi";
 
 /**
@@ -13,22 +14,48 @@ import getImageUrlsApi from "./getImageUrlsApi";
 
 type ItemWithParentLogo = BaseItemDto & { ParentLogoImageTags?: string[] };
 
-/** An episode shows its series' backdrop when it has none of its own. */
+/**
+ * Which item's backdrop `item`'s page shows, and its tag when known. An
+ * episode shows its nearest parent's: the season's when the season has one,
+ * else the series'. With `seasonBackdrops` off it skips the season's and
+ * uses the series' (whose tag the episode doesn't carry).
+ */
+export function getBackdropSource(
+	item: BaseItemDto,
+	seasonBackdrops = useBackdropPreferences.getState().seasonBackdrops,
+): { itemId: string; tag?: string } | undefined {
+	const parentTag =
+		item.Type === BaseItemKind.Episode
+			? item.ParentBackdropImageTags?.[0]
+			: undefined;
+	if (parentTag) {
+		const parentId = item.ParentBackdropItemId ?? item.Id;
+		if (!seasonBackdrops && item.SeriesId && parentId !== item.SeriesId) {
+			return { itemId: item.SeriesId };
+		}
+		return parentId ? { itemId: parentId, tag: parentTag } : undefined;
+	}
+	const tag = item.BackdropImageTags?.[0];
+	return tag && item.Id ? { itemId: item.Id, tag } : undefined;
+}
+
+/**
+ * URL of the backdrop `item`'s page shows. Pass `seasonBackdrops` when
+ * rendering, so the page updates when the setting changes; preloads read the
+ * current setting and so ask for the same URL.
+ */
 export function getItemBackdropUrl(
 	api: Api | undefined,
 	item: BaseItemDto,
+	seasonBackdrops?: boolean,
 ): string | undefined {
-	const useParent =
-		item.Type === BaseItemKind.Episode &&
-		!!item.ParentBackdropImageTags?.length;
-	const tag = useParent
-		? item.ParentBackdropImageTags?.[0]
-		: item.BackdropImageTags?.[0];
-	const id = useParent ? (item.ParentBackdropItemId ?? item.Id) : item.Id;
-	if (!api || !tag) return undefined;
-	return getImageUrlsApi(api).getItemImageUrlById(id ?? "", "Backdrop", {
-		tag,
-	});
+	const source = getBackdropSource(item, seasonBackdrops);
+	if (!api || !source) return undefined;
+	return getImageUrlsApi(api).getItemImageUrlById(
+		source.itemId,
+		"Backdrop",
+		source.tag ? { tag: source.tag } : {},
+	);
 }
 
 /** An episode shows its series' logo. */

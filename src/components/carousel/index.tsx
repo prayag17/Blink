@@ -7,7 +7,6 @@ import {
 	type BaseItemDto,
 	BaseItemKind,
 } from "@jellyfin/sdk/lib/generated-client";
-import getImageUrlsApi from "@/utils/methods/getImageUrlsApi";
 import { useApiInContext } from "@/utils/store/api";
 import { isViewTransitionActive } from "@/utils/viewTransition";
 import CarouselSlide from "../carouselSlide";
@@ -27,7 +26,7 @@ const Carousel = ({
 	const [currentSlide, setCurrentSlide] = useState(() => {
 		const { activeItemId } = useCarouselStore.getState();
 		const index = content.findIndex((item) => item.Id === activeItemId);
-		return index >= 0 ? index : 0;
+		return Math.max(index, 0);
 	});
 	// Rendering into a page transition: the slide must be in place for the
 	// browser to capture (and for an item page to morph back into), not
@@ -125,18 +124,8 @@ const Carousel = ({
 						className="carousel-ticker-wrapper"
 					>
 						<CarouselTickers
-							imageUrl={
-								item.ImageTags?.Thumb
-									? getImageUrlsApi(api).getItemImageUrlById(
-											item.Id ?? "",
-											"Thumb",
-											{
-												quality: 90,
-												fillHeight: 360,
-											},
-										)
-									: undefined
-							}
+							itemId={item.Id}
+							thumbTag={item.ImageTags?.Thumb}
 							isActive={index === currentSlide}
 							itemName={item.Name ?? "Unknown"}
 							itemYear={

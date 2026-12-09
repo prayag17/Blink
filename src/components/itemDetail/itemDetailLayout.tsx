@@ -10,8 +10,10 @@ import TrailerButton from "@/components/buttons/trailerButton";
 import IconLink, { getProviderIcon, TMDB_ICON } from "@/components/iconLink";
 import ItemHeader from "@/components/itemHeader";
 import ShowMoreText from "@/components/showMoreText";
+import { getBackdropSource } from "@/utils/methods/getItemHeroImages";
 import { useApiInContext } from "@/utils/store/api";
 import { useBackdropStore } from "@/utils/store/backdrop";
+import { useBackdropPreferences } from "@/utils/store/backdropPreferences";
 import { useCentralStore } from "@/utils/store/central";
 import type MediaQualityInfo from "@/utils/types/mediaQualityInfo";
 import { morphTarget, pageMountInitial } from "@/utils/viewTransition";
@@ -56,11 +58,12 @@ export const ExternalLinks = ({ item }: { item: BaseItemDto }) => (
 	</div>
 );
 
-const getDefaultBackdropHash = (item: BaseItemDto) => {
-	const tag =
-		item.Type === BaseItemKind.Episode
-			? item.ParentBackdropImageTags?.[0]
-			: item.BackdropImageTags?.[0];
+/** Blurhash of the backdrop the header shows (none when its tag is unknown). */
+const getDefaultBackdropHash = (
+	item: BaseItemDto,
+	seasonBackdrops: boolean,
+) => {
+	const tag = getBackdropSource(item, seasonBackdrops)?.tag;
 	return (tag && item.ImageBlurHashes?.Backdrop?.[tag]) || "";
 };
 
@@ -103,7 +106,8 @@ const ItemDetailLayout = ({
 	const queryKey = ["item", item.Id ?? ""];
 
 	const setBackdrop = useBackdropStore((s) => s.setBackdrop);
-	const hash = backdropHash ?? getDefaultBackdropHash(item);
+	const seasonBackdrops = useBackdropPreferences((s) => s.seasonBackdrops);
+	const hash = backdropHash ?? getDefaultBackdropHash(item, seasonBackdrops);
 	useEffect(() => {
 		setBackdrop(hash);
 	}, [hash, setBackdrop]);

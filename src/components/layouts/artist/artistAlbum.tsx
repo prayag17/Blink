@@ -1,20 +1,20 @@
-import React from "react";
-
-import { getLibraryApi } from "@jellyfin/sdk/lib/utils/api/library-api";
-import { useQuery } from "@tanstack/react-query";
-
 import {
 	type BaseItemDto,
 	SortOrder,
 	type UserDto,
 } from "@jellyfin/sdk/lib/generated-client";
+
+import { getLibraryApi } from "@jellyfin/sdk/lib/utils/api/library-api";
+import { useQuery } from "@tanstack/react-query";
+import React from "react";
 import LikeButton from "../../buttons/likeButton";
 import PlayButton from "../../buttons/playButton";
 
 import "./albumArtist.scss";
-import AlbumMusicTrack from "@/components/albumMusicTrack";
-import { useApiInContext } from "@/utils/store/api";
 import { Link } from "@tanstack/react-router";
+import AlbumMusicTrack from "@/components/albumMusicTrack";
+import { ItemImage } from "@/components/image/itemImage";
+import { useApiInContext } from "@/utils/store/api";
 
 type ArtistAlbumProps = {
 	user: UserDto;
@@ -52,21 +52,16 @@ export const ArtistAlbum = ({ user, album, boxProps }: ArtistAlbumProps) => {
 			>
 				{!!album.ImageTags?.Primary && (
 					<div className="album-image">
-						<img
+						<ItemImage
 							alt={album.Name ?? "Album Image"}
-							src={`${api?.basePath}/Items/${album.Id}/Images/Primary?fillHeight=532&fillWidth=532&quality=96`}
-							style={{
-								width: "100%",
-								height: "100%",
-								objectFit: "cover",
-								opacity: 0,
-								transition: "opacity 250ms",
-								position: "relative",
-								zIndex: 2,
-							}}
-							onLoad={(e) => {
-								e.currentTarget.style.opacity = "1";
-							}}
+							itemId={album.Id}
+							tag={album.ImageTags.Primary}
+							blurhash={
+								album.ImageBlurHashes?.Primary?.[album.ImageTags.Primary]
+							}
+							quality={96}
+							// Above the icon placeholder.
+							style={{ zIndex: 2 }}
 						/>
 						<div className="album-image-icon-container">
 							<span

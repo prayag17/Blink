@@ -30,7 +30,6 @@ import { InputGroupButton } from "@/components/ui/input-group";
 import { Spinner } from "@/components/ui/spinner";
 import { cn } from "@/lib/utils";
 import useDebounce from "@/utils/hooks/useDebounce";
-import getImageUrlsApi from "@/utils/methods/getImageUrlsApi";
 import { useApiInContext } from "@/utils/store/api";
 import { useCentralStore } from "@/utils/store/central";
 import useSearchStore from "@/utils/store/search";
@@ -65,7 +64,6 @@ const Search = () => {
 	const [searchTerm, setSearchTerm] = useState("");
 	const debouncedSearchTerm = useDebounce(searchTerm, 300);
 	const inputRef = useRef<HTMLInputElement>(null);
-
 
 	const searchResults = useQuery({
 		queryKey: ["search", debouncedSearchTerm],
@@ -169,26 +167,20 @@ const Search = () => {
 					)}
 				</CommandInput>
 
-				<CommandList className={cn(!hasResults && !showSuggestions && "min-h-38")}>
+				<CommandList
+					className={cn(!hasResults && !showSuggestions && "min-h-38")}
+				>
 					{hasResults && (
 						<CommandGroup heading="Results">
 							{searchResults.data?.SearchHints?.map((item) => (
 								<SearchItem
 									key={item.Id}
 									itemName={item.Name || "Untitled"}
-									imageUrl={
-										api &&
-										item.PrimaryImageTag &&
-										getImageUrlsApi(api).getItemImageUrl(item, "Primary", {
-											maxWidth: 90,
-											maxHeight: 140,
-											tag: item.PrimaryImageTag,
-										})
-									}
+									imageTag={item.PrimaryImageTag}
 									itemYear={
 										item.Type === "Series"
-												? `${item.ProductionYear?.toString()} - ${new Date(item.EndDate ?? "").getFullYear().toString()}`
-												: item.ProductionYear?.toString()
+											? `${item.ProductionYear?.toString()} - ${new Date(item.EndDate ?? "").getFullYear().toString()}`
+											: item.ProductionYear?.toString()
 									}
 									itemType={item.Type}
 									itemId={item.Id ?? ""}
@@ -203,18 +195,11 @@ const Search = () => {
 								<SearchItem
 									key={item.Id}
 									itemName={item.Name || "Untitled"}
-									imageUrl={
-										api &&
-										item.ImageTags?.Primary &&
-										getImageUrlsApi(api).getItemImageUrl(item, "Primary", {
-											maxWidth: 90,
-											maxHeight: 140,
-										})
-									}
+									imageTag={item.ImageTags?.Primary}
 									itemYear={
 										item.Type === "Series"
-												? `${item.ProductionYear?.toString()} - ${new Date(item.EndDate ?? "").getFullYear().toString()}`
-												: item.ProductionYear?.toString()
+											? `${item.ProductionYear?.toString()} - ${new Date(item.EndDate ?? "").getFullYear().toString()}`
+											: item.ProductionYear?.toString()
 									}
 									itemType={item.Type}
 									seriesId={item.SeriesId}
@@ -230,7 +215,9 @@ const Search = () => {
 								<EmptyMedia variant="icon">
 									<span className="material-symbols-rounded">search_off</span>
 								</EmptyMedia>
-								<EmptyTitle>No results found for "{debouncedSearchTerm}"</EmptyTitle>
+								<EmptyTitle>
+									No results found for "{debouncedSearchTerm}"
+								</EmptyTitle>
 							</EmptyHeader>
 						</Empty>
 					)}
@@ -244,7 +231,10 @@ const Search = () => {
 					className="text-muted-foreground hover:text-primary"
 				>
 					Advanced Search
-					<span className="material-symbols-rounded text-xl" data-icon="inline-end">
+					<span
+						className="material-symbols-rounded text-xl"
+						data-icon="inline-end"
+					>
 						arrow_forward
 					</span>
 				</Button>

@@ -1,13 +1,13 @@
 import { load } from "@tauri-apps/plugin-store";
 
 /**
- * App appearance settings (color theme, subtitle style), saved with
+ * App appearance settings (color theme, subtitle style, backdrops), saved with
  * tauri-plugin-store. Loaded with top-level await so values are ready before
  * the first render.
  */
 const AppearanceStore = await load(".appearance.dat", { autoSave: true });
 
-type AppearanceKey = "theme" | "subtitleStyle";
+type AppearanceKey = "theme" | "subtitleStyle" | "seasonBackdrops";
 
 export const getAppearanceSetting = <T>(key: AppearanceKey) =>
 	AppearanceStore.get<T>(key);

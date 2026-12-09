@@ -1,9 +1,9 @@
 import { AnimatePresence, motion } from "motion/react";
 import React, { useEffect, useMemo, useState } from "react";
 import { useShallow } from "zustand/shallow";
+import { ItemImage } from "@/components/image/itemImage";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import getImageUrlsApi from "@/utils/methods/getImageUrlsApi";
 import { useApiInContext } from "@/utils/store/api";
 import { usePlaybackStore } from "@/utils/store/playback";
 import useQueue from "@/utils/store/queue";
@@ -60,7 +60,7 @@ const UpNextFlyout = () => {
 	}
 
 	const item = tracks?.[nextItemIndex];
-	if (!item || !item.Id) {
+	if (!item?.Id) {
 		return null;
 	}
 
@@ -77,14 +77,11 @@ const UpNextFlyout = () => {
 				)}
 			>
 				<div className="relative aspect-video w-40 min-w-40 overflow-hidden rounded-lg shadow-[0_4px_12px_rgba(0,0,0,0.3)]">
-					<img
-						src={getImageUrlsApi(api).getItemImageUrlById(item.Id, "Primary", {
-							tag: item.ImageTags?.Primary,
-							quality: 90,
-							fillWidth: 320,
-						})}
+					<ItemImage
+						itemId={item.Id}
+						tag={item.ImageTags?.Primary}
 						alt="next item thumbnail"
-						className="size-full object-cover"
+						priority
 					/>
 					<div className="absolute inset-0 bg-linear-to-t from-black/60 to-transparent" />
 				</div>
@@ -107,7 +104,10 @@ const UpNextFlyout = () => {
 							onClick={skipSegment}
 							className="flex-1 rounded-lg font-semibold shadow-[0_4px_12px_rgba(var(--clr-accent-channel),0.3)]"
 						>
-							<span className="material-symbols-rounded fill" data-icon="inline-start">
+							<span
+								className="material-symbols-rounded fill"
+								data-icon="inline-start"
+							>
 								play_arrow
 							</span>
 							Play Now

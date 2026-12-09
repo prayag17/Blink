@@ -12,14 +12,15 @@ import { getRuntimeCompact } from "@/utils/date/time";
 import { useBackdropStore } from "@/utils/store/backdrop";
 import "./album.scss";
 
-import { Badge } from "@/components/ui/badge";
-import { Spinner } from "@/components/ui/spinner";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { createPortal } from "react-dom";
 import AlbumMusicTrack from "@/components/albumMusicTrack";
+import Image from "@/components/image";
 import ShowMoreText from "@/components/showMoreText";
 import TagChip from "@/components/tagChip";
-import getImageUrlsApi from "@/utils/methods/getImageUrlsApi";
+import { Badge } from "@/components/ui/badge";
+import { Spinner } from "@/components/ui/spinner";
+import getPosterUrl from "@/utils/methods/getPosterUrl";
 import { useApiInContext } from "@/utils/store/api";
 import { useCentralStore } from "@/utils/store/central";
 import { morphTarget } from "@/utils/viewTransition";
@@ -149,9 +150,7 @@ function MusicAlbumTitlePage() {
 								{item.data.AlbumArtist}
 							</Link>
 						</Badge>
-						<p className="opacity-07">
-							{item.data.ProductionYear}
-						</p>
+						<p className="opacity-07">{item.data.ProductionYear}</p>
 						<p className="opacity-07">
 							{(musicTracks.data?.TotalRecordCount ?? 0) > 1
 								? `${musicTracks.data?.TotalRecordCount} songs`
@@ -236,20 +235,20 @@ function MusicAlbumTitlePage() {
 							{...morphTarget("poster", item.data.Id)}
 						>
 							{item.data.ImageTags?.Primary ? (
-								<img
+								<Image
+									// Same URL a card preloads on click, so a morph finds it decoded.
+									layout="intrinsic"
 									className="item-info-sidebar-image"
 									alt={item.data.Name ?? "Album"}
 									src={
 										api &&
-										getImageUrlsApi(api).getItemImageUrlById(
+										getPosterUrl(
+											api,
 											item.data.Id ?? "",
-											"Primary",
-											{
-												tag: item.data.ImageTags.Primary,
-												quality: 90,
-											},
+											item.data.ImageTags.Primary,
 										)
 									}
+									priority
 								/>
 							) : (
 								<div className="item-info-sidebar-icon">

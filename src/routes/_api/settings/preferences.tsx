@@ -6,8 +6,17 @@ import { getLocalizationApi } from "@jellyfin/sdk/lib/utils/api/localization-api
 import { getUserApi } from "@jellyfin/sdk/lib/utils/api/user-api";
 import { useMutation, useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
-import { toast } from "sonner";
 import React, { useEffect, useState } from "react";
+import { toast } from "sonner";
+import CircularPageLoadingAnimation from "@/components/circularPageLoadingAnimation";
+import {
+	SettingsGroup,
+	SettingsPage,
+	SettingsRow,
+	SettingsSection,
+} from "@/components/settings";
+import { SubtitleStyleSettings } from "@/components/subtitleStyleEditor";
+import ThemePicker from "@/components/themePicker";
 import {
 	Select,
 	SelectContent,
@@ -19,16 +28,8 @@ import {
 import { Spinner } from "@/components/ui/spinner";
 import { Switch } from "@/components/ui/switch";
 import { cn } from "@/lib/utils";
-import CircularPageLoadingAnimation from "@/components/circularPageLoadingAnimation";
-import {
-	SettingsGroup,
-	SettingsPage,
-	SettingsRow,
-	SettingsSection,
-} from "@/components/settings";
-import { SubtitleStyleSettings } from "@/components/subtitleStyleEditor";
-import ThemePicker from "@/components/themePicker";
 import { useApiInContext } from "@/utils/store/api";
+import { useBackdropPreferences } from "@/utils/store/backdropPreferences";
 import { useCentralStore } from "@/utils/store/central";
 
 export const Route = createFileRoute("/_api/settings/preferences")({
@@ -127,6 +128,10 @@ function RouteComponent() {
 	const api = useApiInContext((s) => s.api);
 	const user = useCentralStore((s) => s.currentUser);
 	const fetchCurrentUser = useCentralStore((s) => s.fetchCurrentUser);
+	const seasonBackdrops = useBackdropPreferences((s) => s.seasonBackdrops);
+	const setSeasonBackdrops = useBackdropPreferences(
+		(s) => s.setSeasonBackdrops,
+	);
 
 	const cultures = useSuspenseQuery({
 		queryKey: ["settings", "cultures"],
@@ -177,7 +182,9 @@ function RouteComponent() {
 			onError: () => {
 				setConfig(previous);
 				setStatus("error");
-				toast.error("Your preferences weren't saved. Check the connection to your server and try again.");
+				toast.error(
+					"Your preferences weren't saved. Check the connection to your server and try again.",
+				);
 			},
 		});
 	};
@@ -196,6 +203,26 @@ function RouteComponent() {
 				description="Colors for the whole app. Saved on this device."
 			>
 				<ThemePicker />
+			</SettingsSection>
+
+			<SettingsSection
+				title="Backdrops"
+				description="The large image behind a show's page. Saved on this device."
+			>
+				<SettingsGroup>
+					<SettingsRow
+						title="Season backdrops"
+						description="Show a season's own backdrop on the series page and its episodes. Turn off to always use the series backdrop."
+						control={(ids) => (
+							<Switch
+								checked={seasonBackdrops}
+								onCheckedChange={setSeasonBackdrops}
+								aria-labelledby={ids.labelId}
+								aria-describedby={ids.descriptionId}
+							/>
+						)}
+					/>
+				</SettingsGroup>
 			</SettingsSection>
 
 			<SettingsSection

@@ -1,8 +1,17 @@
 import type { BaseItemDto } from "@jellyfin/sdk/lib/generated-client";
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useState } from "react";
 import LikeButton from "@/components/buttons/likeButton";
+import { ItemImage } from "@/components/image/itemImage";
+import LyricsPanel, {
+	getLyricsQueryOptions,
+} from "@/components/playback/audioPlayer/components/LyricsPanel";
+import PlayerControls from "@/components/playback/audioPlayer/components/PlayerControls";
+import PlayerProgress from "@/components/playback/audioPlayer/components/PlayerProgress";
+import PlayerVolume from "@/components/playback/audioPlayer/components/PlayerVolume";
+import StatsPanel from "@/components/playback/audioPlayer/components/StatsPanel";
+import QueueView from "@/components/queue/queueView";
 import { Button } from "@/components/ui/button";
 import {
 	Dialog,
@@ -22,16 +31,7 @@ import {
 	TooltipContent,
 	TooltipTrigger,
 } from "@/components/ui/tooltip";
-import LyricsPanel, {
-	getLyricsQueryOptions,
-} from "@/components/playback/audioPlayer/components/LyricsPanel";
-import PlayerControls from "@/components/playback/audioPlayer/components/PlayerControls";
-import PlayerProgress from "@/components/playback/audioPlayer/components/PlayerProgress";
-import PlayerVolume from "@/components/playback/audioPlayer/components/PlayerVolume";
-import StatsPanel from "@/components/playback/audioPlayer/components/StatsPanel";
-import QueueView from "@/components/queue/queueView";
 import { secToTicks, ticksToSec } from "@/utils/date/time";
-import getImageUrlsApi from "@/utils/methods/getImageUrlsApi";
 import { getItemQueryOptions } from "@/utils/queries/items";
 import { useApiInContext } from "@/utils/store/api";
 import {
@@ -160,16 +160,7 @@ function AudioPlayerRoute() {
 		}
 	};
 
-	const imageUrl = useMemo(
-		() =>
-			item?.ImageTags?.Primary
-				? api &&
-					getImageUrlsApi(api).getItemImageUrlById(item.Id ?? "", "Primary", {
-						tag: item.ImageTags.Primary,
-					})
-				: undefined,
-		[item?.Id, item?.ImageTags?.Primary, api],
-	);
+	const imageTag = item?.ImageTags?.Primary;
 
 	const hasUpcoming = (queue?.length ?? 0) > currentTrack + 1;
 	const isFavorite =
@@ -179,15 +170,29 @@ function AudioPlayerRoute() {
 	return (
 		<>
 			<div className="audio-background">
-				{imageUrl && (
-					<img src={imageUrl} alt="" className="audio-background-image" />
+				{imageTag && (
+					<ItemImage
+						itemId={item?.Id}
+						tag={imageTag}
+						alt=""
+						className="audio-background-image"
+						quality={60}
+						animation="fade"
+						priority
+					/>
 				)}
 			</div>
 			<div className="audio-container">
 				<section className="audio-now-playing" key={item?.Id}>
 					<div className="audio-now-playing-art">
-						{imageUrl ? (
-							<img alt={item?.Name ?? "Album art"} src={imageUrl} />
+						{imageTag ? (
+							<ItemImage
+								itemId={item?.Id}
+								tag={imageTag}
+								alt={item?.Name ?? "Album art"}
+								blurhash={item?.ImageBlurHashes?.Primary?.[imageTag]}
+								priority
+							/>
 						) : (
 							<span className="material-symbols-rounded">music_note</span>
 						)}
@@ -276,7 +281,11 @@ function AudioPlayerRoute() {
 									<span className="material-symbols-rounded">more_horiz</span>
 								</Button>
 							</DropdownMenuTrigger>
-							<DropdownMenuContent side="top" align="end" className="w-auto min-w-48">
+							<DropdownMenuContent
+								side="top"
+								align="end"
+								className="w-auto min-w-48"
+							>
 								<DropdownMenuGroup>
 									<DropdownMenuItem
 										disabled={!item?.AlbumId}

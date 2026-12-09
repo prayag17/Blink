@@ -1,9 +1,8 @@
-import type { Api } from "@jellyfin/sdk";
 import type { BaseItemPerson } from "@jellyfin/sdk/lib/generated-client";
 import { Link } from "@tanstack/react-router";
 import React, { useMemo } from "react";
+import { ItemImage } from "@/components/image/itemImage";
 import { getTypeIcon } from "@/components/utils/iconsCollection";
-import getImageUrlsApi from "@/utils/methods/getImageUrlsApi";
 
 const groups = [
 	{ type: "Actor", title: "Actors" },
@@ -14,10 +13,9 @@ const groups = [
 
 type CastAndCrewProps = {
 	people: BaseItemPerson[] | null | undefined;
-	api: Api | undefined;
 };
 
-const CastAndCrew = ({ people, api }: CastAndCrewProps) => {
+const CastAndCrew = ({ people }: CastAndCrewProps) => {
 	const grouped = useMemo(
 		() =>
 			groups.map((group) => ({
@@ -49,20 +47,16 @@ const CastAndCrew = ({ people, api }: CastAndCrewProps) => {
 										search={{ type: "Person" }}
 									>
 										{person.PrimaryImageTag ? (
-											<img
+											<ItemImage
 												alt={person.Name ?? ""}
-												src={
-													api &&
-													getImageUrlsApi(api).getItemImageUrlById(
-														person.Id ?? "",
-														"Primary",
-														{
-															quality: 80,
-															fillWidth: 200,
-															fillHeight: 200,
-														},
-													)
+												itemId={person.Id}
+												tag={person.PrimaryImageTag}
+												blurhash={
+													person.ImageBlurHashes?.Primary?.[
+														person.PrimaryImageTag
+													]
 												}
+												quality={80}
 												className="item-detail-cast-card-image"
 											/>
 										) : (

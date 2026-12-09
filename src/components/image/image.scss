@@ -1,0 +1,74 @@
+// Same order Tailwind declares. This file can load before Tailwind's CSS, and
+// the first declaration fixes the order: repeating it keeps these defaults
+// above preflight but below utilities and unlayered app styles, so a
+// `className` (Tailwind or SCSS) can always override them.
+@layer theme, base, components, utilities;
+
+@layer components {
+	// Load-in, for both layouts.
+	.blink-image-img {
+		opacity: 0;
+		transition:
+			opacity 400ms cubic-bezier(0.2, 0, 0, 1),
+			scale 700ms cubic-bezier(0.2, 0, 0, 1);
+
+		&[data-animation="zoom"] {
+			scale: 1.04;
+		}
+
+		&[data-state="loaded"] {
+			opacity: 1;
+			scale: 1;
+		}
+
+		// Already decoded (cached, or preloaded for a morph): no fade.
+		&[data-instant],
+		&[data-animation="none"] {
+			transition: none;
+		}
+
+		&[data-state="error"] {
+			visibility: hidden;
+		}
+	}
+
+	// Fill layout: the wrapper sets the box, the image covers it.
+	.blink-image {
+		position: relative;
+		display: block;
+		width: 100%;
+		height: 100%;
+		overflow: hidden;
+
+		> .blink-image-img {
+			position: absolute;
+			inset: 0;
+			display: block;
+			width: 100%;
+			height: 100%;
+			max-width: none;
+		}
+
+		&-placeholder {
+			position: absolute;
+			inset: 0;
+			width: 100%;
+			height: 100%;
+		}
+
+		&-fallback {
+			position: absolute;
+			inset: 0;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.blink-image-img {
+			transition-duration: 150ms;
+
+			&[data-animation="zoom"] {
+				scale: 1;
+			}
+		}
+	}
+}

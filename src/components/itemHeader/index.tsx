@@ -18,6 +18,7 @@ import hdr10Icon from "@/assets/icons/hdr10.svg";
 import hdr10PlusIcon from "@/assets/icons/hdr10-plus.svg";
 import sdIcon from "@/assets/icons/sd.svg";
 import sdrIcon from "@/assets/icons/sdr.svg";
+import Image from "@/components/image";
 import ItemBackdrop from "@/components/itemBackdrop";
 import { Badge } from "@/components/ui/badge";
 import { getTypeIcon } from "@/components/utils/iconsCollection";
@@ -27,8 +28,9 @@ import {
 	getItemLogoUrl,
 } from "@/utils/methods/getItemHeroImages";
 import getPosterUrl from "@/utils/methods/getPosterUrl";
+import { useBackdropPreferences } from "@/utils/store/backdropPreferences";
 import type MediaQualityInfo from "@/utils/types/mediaQualityInfo";
-import { morphTarget, showIfLoaded } from "@/utils/viewTransition";
+import { morphTarget } from "@/utils/viewTransition";
 import "./itemHeader.scss";
 
 interface ItemHeaderProps {
@@ -54,17 +56,17 @@ const ItemHeader = ({
 	// Episodes link their (series) logo to the series page.
 	const seriesId = isEpisode ? (item.SeriesId ?? item.Id) : null;
 	const logoSrc = getItemLogoUrl(api, item);
+	const seasonBackdrops = useBackdropPreferences((s) => s.seasonBackdrops);
 
 	const logo = logoSrc ? (
-		<img
+		// Same URL the slide preloads, so a morph finds it decoded.
+		<Image
+			layout="intrinsic"
 			alt={item.Name ?? ""}
 			src={logoSrc}
-			// Already decoded (preloaded for a morph): show it at once.
-			ref={showIfLoaded}
-			onLoad={(e) => {
-				e.currentTarget.style.opacity = "1";
-			}}
 			className="item-hero-logo"
+			animation="fade"
+			priority
 			{...morphTarget("logo", item.Id)}
 		/>
 	) : (
@@ -86,7 +88,9 @@ const ItemHeader = ({
 					<ItemBackdrop
 						targetRef={scrollTargetRef}
 						alt={item.Name ?? ""}
-						backdropSrc={backdropSrc ?? getItemBackdropUrl(api, item)}
+						backdropSrc={
+							backdropSrc ?? getItemBackdropUrl(api, item, seasonBackdrops)
+						}
 						fallbackSrc={heroBg}
 					/>
 				)}
@@ -106,18 +110,15 @@ const ItemHeader = ({
 							}
 							className="item-hero-image-blurhash"
 						/>
-						<img
+						{/* Same URL a card preloads on click, so a morph finds it decoded. */}
+						<Image
+							layout="intrinsic"
 							alt={item.Name ?? ""}
 							src={
 								api && getPosterUrl(api, item.Id ?? "", item.ImageTags.Primary)
 							}
-							// Already cached (preloaded on navigation): show it at once
-							// instead of fading in over the blurhash mid-transition.
-							ref={showIfLoaded}
-							onLoad={(e) => {
-								e.currentTarget.style.opacity = "1";
-							}}
 							className="item-hero-image"
+							priority
 						/>
 					</div>
 				) : (

@@ -17,15 +17,12 @@ import { getItemLinkOptions } from "@/utils/navigation/itemLink";
 import { useApiInContext } from "@/utils/store/api";
 import { useCarouselStore } from "@/utils/store/carousel";
 import { useCentralStore } from "@/utils/store/central";
-import {
-	morphFrom,
-	morphSource,
-	preloadImage,
-	showIfLoaded,
-} from "@/utils/viewTransition";
+import { morphFrom, morphSource, preloadImage } from "@/utils/viewTransition";
 import LikeButton from "../buttons/likeButton";
 import MarkPlayedButton from "../buttons/markPlayedButton";
 import PlayButton from "../buttons/playButton";
+import Image from "../image";
+import { ItemImage } from "../image/itemImage";
 import { getTypeIcon } from "../utils/iconsCollection";
 
 const textVariants: Variants = {
@@ -84,22 +81,19 @@ const CarouselSlide = ({ item }: { item: BaseItemDto }) => {
 				transition={{ duration: 0.4, ease: "easeInOut" }}
 			>
 				{item.BackdropImageTags?.length ? (
-					<img
+					<ItemImage
 						alt={item.Name ?? "item"}
 						className="hero-carousel-background-image"
-						src={
+						itemId={item.ParentBackdropItemId ?? item.Id}
+						imageType="Backdrop"
+						tag={
 							item.ParentBackdropItemId
-								? `${api?.basePath}/Items/${item.ParentBackdropItemId}/Images/Backdrop?quality=80`
-								: `${api?.basePath}/Items/${item.Id}/Images/Backdrop?quality=80&fillHeight=1400`
+								? item.ParentBackdropImageTags?.[0]
+								: item.BackdropImageTags[0]
 						}
-						style={{
-							opacity: 0,
-						}}
-						onLoad={(e) => {
-							e.currentTarget.style.opacity = "1";
-						}}
-						loading="eager"
-						ref={showIfLoaded}
+						quality={80}
+						animation="fade"
+						priority
 					/>
 				) : (
 					<div className="hero-carousel-background-icon-container">
@@ -138,19 +132,17 @@ const CarouselSlide = ({ item }: { item: BaseItemDto }) => {
 					{!item.ImageTags?.Logo ? (
 						item.Name
 					) : (
-						<img
+						<Image
+							layout="intrinsic"
 							alt={item.Name ?? "Item"}
 							className="hero-carousel-text-logo"
-							src={`${api?.basePath}/Items/${item.Id}/Images/Logo?quality=90&tag=${item.ImageTags.Logo}`}
-							style={{
-								opacity: 0,
-								transition: "opacity 0.2s",
-								objectFit: "contain",
-							}}
-							ref={showIfLoaded}
-							onLoad={(e) => {
-								e.currentTarget.style.opacity = "1";
-							}}
+							src={
+								api &&
+								`${api.basePath}/Items/${item.Id}/Images/Logo?quality=90&tag=${item.ImageTags.Logo}`
+							}
+							fit="contain"
+							animation="fade"
+							priority
 							{...morphSource("logo", item.Id)}
 						/>
 					)}
