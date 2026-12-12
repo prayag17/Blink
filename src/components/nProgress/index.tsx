@@ -1,11 +1,12 @@
-import { LinearProgress } from "@mui/material";
 import { useNProgress } from "@tanem/react-nprogress";
 import { useIsFetching, useIsMutating } from "@tanstack/react-query";
 import { useRouterState } from "@tanstack/react-router";
 import React, { useMemo } from "react";
-import { createPortal } from "react-dom";
+import { Progress } from "@/components/ui/progress";
+import { useTranslation } from "@/i18n";
 
 export default function NProgress() {
+	const { t } = useTranslation();
 	const isQueryFetching = useIsFetching();
 	const isMutating = useIsMutating();
 	const routeIsLoading = useRouterState().isLoading;
@@ -23,28 +24,17 @@ export default function NProgress() {
 
 	return (
 		<div
-			style={{
-				pointerEvents: "none",
-				transition: "opacity 250ms linear",
-				position: "fixed",
-				top: "0",
-				left: "0",
-				right: "0",
-				zIndex: "10001",
-				opacity: isFinished ? 0 : 1,
-			}}
+			className="pointer-events-none fixed inset-x-0 top-0 z-10001 transition-opacity duration-250 ease-linear"
+			style={{ opacity: isFinished ? 0 : 1 }}
 		>
 			{isAnimating && (
-				<LinearProgress
-					sx={{
-						height: 3,
-						transitionDuration: animationDuration,
-					}}
+				<Progress
+					className="h-[3px] rounded-none"
+					style={{ transitionDuration: `${animationDuration}ms` }}
 					value={progress * 100}
-					variant="determinate"
+					aria-label={t("common.loading")}
 				/>
 			)}
 		</div>
 	);
-};
-
+}

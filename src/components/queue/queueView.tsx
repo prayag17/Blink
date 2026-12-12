@@ -8,6 +8,7 @@ import {
 	useSensors,
 } from "@dnd-kit/core";
 import { restrictToVerticalAxis } from "@dnd-kit/modifiers";
+import { useTranslation } from "@/i18n";
 import {
 	arrayMove,
 	SortableContext,
@@ -15,13 +16,19 @@ import {
 	verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import type { BaseItemDto } from "@jellyfin/sdk/lib/generated-client";
-import Button from "@mui/material/Button";
-import Collapse from "@mui/material/Collapse";
-import IconButton from "@mui/material/IconButton";
-import Tooltip from "@mui/material/Tooltip";
-import { useSnackbar } from "notistack";
 import React, { useMemo, useState } from "react";
-import { useTranslation } from "@/i18n";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import {
+	Collapsible,
+	CollapsibleContent,
+	CollapsibleTrigger,
+} from "@/components/ui/collapsible";
+import {
+	Tooltip,
+	TooltipContent,
+	TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { getRuntimeCompact } from "@/utils/date/time";
 import { useApiInContext } from "@/utils/store/api";
 import { useCentralStore } from "@/utils/store/central";
@@ -50,7 +57,6 @@ const QueueView = ({ variant, onClose }: QueueViewProps) => {
 	const { t } = useTranslation();
 	const api = useApiInContext((s) => s.api);
 	const userId = useCentralStore((s) => s.currentUser?.Id ?? undefined);
-	const { enqueueSnackbar, closeSnackbar } = useSnackbar();
 	const [tracks, currentIndex] = useQueue((s) => [
 		s.tracks,
 		s.currentItemIndex,
@@ -83,43 +89,28 @@ const QueueView = ({ variant, onClose }: QueueViewProps) => {
 	const remove = (item: BaseItemDto, index: number) => {
 		removeFromQueue(index);
 		const { title } = getQueueItemText(item);
-		enqueueSnackbar(`Removed "${title}"`, {
-			variant: "default",
-			action: (key) => (
-				<Button
-					color="inherit"
-					size="small"
-					onClick={() => {
-						insertIntoQueue(item, index);
-						closeSnackbar(key);
-					}}
-				>
-					{t("common.undo")}
-				</Button>
-			),
+		toast(`Removed "${title}"`, {
+			action: {
+				label: t("common.undo"),
+				onClick: () => insertIntoQueue(item, index),
+			},
 		});
 	};
 
 	const clearAll = () => {
 		const removed = upcoming;
 		clearUpcoming();
-		enqueueSnackbar(`Cleared ${removed.length} tracks from up next`, {
-			action: (key) => (
-				<Button
-					color="inherit"
-					size="small"
-					onClick={() => {
-						const state = useQueue.getState();
-						reorderQueue([
-							...(state.tracks ?? []).slice(0, state.currentItemIndex + 1),
-							...removed,
-						]);
-						closeSnackbar(key);
-					}}
-				>
-					{t("common.undo")}
-				</Button>
-			),
+		toast(`Cleared ${removed.length} tracks from up next`, {
+			action: {
+				label: t("common.undo"),
+				onClick: () => {
+					const state = useQueue.getState();
+					reorderQueue([
+						...(state.tracks ?? []).slice(0, state.currentItemIndex + 1),
+						...removed,
+					]);
+				},
+			},
 		});
 	};
 
@@ -144,39 +135,55 @@ const QueueView = ({ variant, onClose }: QueueViewProps) => {
 			<header className="queue-header">
 				<div className="queue-header-text">
 					<h2 className="queue-title">
-						{variant === "drawer" ? t("common.queue") : t("queue.upNext")}
+						{variant === "drawer" ? t("common.queue") : "Up next"}
 					</h2>
 					<span className="queue-summary">{summary}</span>
 				</div>
 				<div className="queue-header-actions">
-					<Tooltip title={t("queue.shuffleUpNext")}>
-						<span>
-							<IconButton
-								onClick={shuffleUpcoming}
-								disabled={upcoming.length < 2}
-								aria-label={t("queue.shuffleUpNext")}
-							>
-								<span className="material-symbols-rounded">shuffle</span>
-							</IconButton>
-						</span>
+					<Tooltip>
+						{/* The span keeps the tooltip working while the button is disabled */}
+						<TooltipTrigger asChild>
+							<span className="inline-flex">
+								<Button
+									variant="ghost"
+									size="icon-round"
+									onClick={shuffleUpcoming}
+									disabled={upcoming.length < 2}
+									aria-label={t("queue.shuffleUpNext")}
+								>
+									<span className="material-symbols-rounded">shuffle</span>
+								</Button>
+							</span>
+						</TooltipTrigger>
+						<TooltipContent>Shuffle up next</TooltipContent>
 					</Tooltip>
-					<Tooltip title={t("queue.clearUpNext")}>
-						<span>
-							<IconButton
-								onClick={clearAll}
-								disabled={upcoming.length === 0}
-								aria-label={t("queue.clearUpNext")}
-							>
-								<span className="material-symbols-rounded">
-									playlist_remove
-								</span>
-							</IconButton>
-						</span>
+					<Tooltip>
+						<TooltipTrigger asChild>
+							<span className="inline-flex">
+								<Button
+									variant="ghost"
+									size="icon-round"
+									onClick={clearAll}
+									disabled={upcoming.length === 0}
+									aria-label={t("queue.clearUpNext")}
+								>
+									<span className="material-symbols-rounded">
+										playlist_remove
+									</span>
+								</Button>
+							</span>
+						</TooltipTrigger>
+						<TooltipContent>Clear up next</TooltipContent>
 					</Tooltip>
 					{onClose && (
-						<IconButton onClick={onClose} aria-label={t("queue.close")}>
+						<Button
+							variant="ghost"
+							size="icon-round"
+							onClick={onClose}
+							aria-label={t("queue.close")}
+						>
 							<span className="material-symbols-rounded">close</span>
-						</IconButton>
+						</Button>
 					)}
 				</div>
 			</header>
@@ -220,37 +227,41 @@ const QueueView = ({ variant, onClose }: QueueViewProps) => {
 									</div>
 								</SortableContext>
 							</DndContext>
-							<p className="queue-hint">{t("queue.hint")}</p>
+							<p className="queue-hint">
+								{t("queue.hint")}
+							</p>
 						</>
 					) : (
 						<div className="queue-empty">
 							<span className="material-symbols-rounded queue-empty-icon">
 								queue_music
 							</span>
-							<span className="queue-empty-title">
-								{t("queue.nothingUpNext")}
+							<span className="queue-empty-title">{t("queue.nothingUpNext")}</span>
+							<span className="queue-empty-text">
+								{t("queue.emptyHint")}
 							</span>
-							<span className="queue-empty-text">{t("queue.emptyHint")}</span>
 						</div>
 					)}
 				</section>
 
 				{history.length > 0 && (
-					<section className="queue-section">
-						<button
-							type="button"
-							className="queue-section-toggle"
-							onClick={() => setShowHistory((open) => !open)}
-							aria-expanded={showHistory}
-						>
-							<span className="queue-section-label">
-								Previously played · {history.length}
-							</span>
-							<span className="material-symbols-rounded">
-								{showHistory ? "expand_less" : "expand_more"}
-							</span>
-						</button>
-						<Collapse in={showHistory} unmountOnExit>
+					<Collapsible
+						asChild
+						open={showHistory}
+						onOpenChange={setShowHistory}
+					>
+						<section className="queue-section">
+							<CollapsibleTrigger asChild>
+								<button type="button" className="queue-section-toggle">
+									<span className="queue-section-label">
+										Previously played · {history.length}
+									</span>
+									<span className="material-symbols-rounded">
+										{showHistory ? "expand_less" : "expand_more"}
+									</span>
+								</button>
+							</CollapsibleTrigger>
+							<CollapsibleContent>
 							<div className="queue-list">
 								{history.map((item, index) => (
 									<QueueRow
@@ -261,9 +272,10 @@ const QueueView = ({ variant, onClose }: QueueViewProps) => {
 										onRemove={() => remove(item, index)}
 									/>
 								))}
-							</div>
-						</Collapse>
-					</section>
+								</div>
+							</CollapsibleContent>
+						</section>
+					</Collapsible>
 				)}
 			</div>
 		</div>

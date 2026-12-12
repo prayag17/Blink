@@ -1,10 +1,5 @@
-import Button from "@mui/material/Button";
-import Checkbox from "@mui/material/Checkbox";
-import FormControlLabel from "@mui/material/FormControlLabel";
-import IconButton from "@mui/material/IconButton";
-import InputAdornment from "@mui/material/InputAdornment";
-import TextField from "@mui/material/TextField";
 import { useMutation, useQuery } from "@tanstack/react-query";
+import { useTranslation } from "@/i18n";
 import {
 	createFileRoute,
 	Link,
@@ -13,12 +8,21 @@ import {
 } from "@tanstack/react-router";
 import React, { type FormEvent, useState } from "react";
 import LoginShell from "@/components/loginShell";
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Field, FieldError, FieldLabel } from "@/components/ui/field";
+import {
+	InputGroup,
+	InputGroupAddon,
+	InputGroupButton,
+	InputGroupInput,
+} from "@/components/ui/input-group";
+import { Spinner } from "@/components/ui/spinner";
 import {
 	getPublicUsersQueryOptions,
 	isPasswordProtected,
 	ProfileAvatar,
 } from "@/components/loginShell/profileAvatar";
-import { useTranslation } from "@/i18n";
 import { saveUser } from "@/utils/storage/user";
 import { useApiInContext } from "@/utils/store/api";
 
@@ -70,7 +74,9 @@ function LoginUser() {
 		onError: (err) => {
 			console.error(err);
 			setError(
-				needsPassword ? t("login.incorrectPassword") : t("login.couldntSignIn"),
+				needsPassword
+					? t("login.incorrectPassword")
+					: t("login.couldntSignIn"),
 			);
 			setPassword("");
 		},
@@ -86,7 +92,9 @@ function LoginUser() {
 		<LoginShell
 			title={t("login.welcomeBack", { name: userName })}
 			subtitle={
-				needsPassword ? t("login.enterPassword") : t("login.noPasswordNeeded")
+				needsPassword
+					? t("login.enterPassword")
+					: t("login.noPasswordNeeded")
 			}
 			footer={
 				<Link to="/login/list" className="login-link">
@@ -105,42 +113,35 @@ function LoginUser() {
 				</div>
 
 				{needsPassword && (
-					<TextField
-						fullWidth
-						autoFocus
-						label={t("login.password")}
-						variant="outlined"
-						type={showPassword ? "text" : "password"}
-						autoComplete="current-password"
-						value={password}
-						onChange={(e) => {
-							setPassword(e.target.value);
-							setError(null);
-						}}
-						error={Boolean(error)}
-						helperText={error}
-						slotProps={{
-							input: {
-								endAdornment: (
-									<InputAdornment position="end">
-										<IconButton
-											onClick={() => setShowPassword((show) => !show)}
-											edge="end"
-											aria-label={
-												showPassword
-													? t("login.hidePassword")
-													: t("login.showPassword")
-											}
-										>
-											<span className="material-symbols-rounded">
-												{showPassword ? "visibility_off" : "visibility"}
-											</span>
-										</IconButton>
-									</InputAdornment>
-								),
-							},
-						}}
-					/>
+					<Field data-invalid={Boolean(error) || undefined}>
+						<FieldLabel htmlFor="login-password">{t("login.password")}</FieldLabel>
+						<InputGroup className="h-12">
+							<InputGroupInput
+								id="login-password"
+								autoFocus
+								type={showPassword ? "text" : "password"}
+								autoComplete="current-password"
+								value={password}
+								onChange={(e) => {
+									setPassword(e.target.value);
+									setError(null);
+								}}
+								aria-invalid={Boolean(error)}
+							/>
+							<InputGroupAddon align="inline-end">
+								<InputGroupButton
+									size="icon-sm"
+									onClick={() => setShowPassword((show) => !show)}
+									aria-label={showPassword ? t("login.hidePassword") : t("login.showPassword")}
+								>
+									<span className="material-symbols-rounded text-xl">
+										{showPassword ? "visibility_off" : "visibility"}
+									</span>
+								</InputGroupButton>
+							</InputGroupAddon>
+						</InputGroup>
+						{error && <FieldError>{error}</FieldError>}
+					</Field>
 				)}
 				{!needsPassword && error && (
 					<p className="login-shell-subtitle" role="alert">
@@ -148,26 +149,24 @@ function LoginUser() {
 					</p>
 				)}
 
-				<div className="login-form-options">
-					<FormControlLabel
-						control={
-							<Checkbox
-								checked={rememberMe}
-								onChange={(_, checked) => setRememberMe(checked)}
-							/>
-						}
-						label={t("login.keepSignedIn")}
+				<Field orientation="horizontal" className="login-form-options">
+					<Checkbox
+						id="login-remember"
+						checked={rememberMe}
+						onCheckedChange={(checked) => setRememberMe(checked === true)}
 					/>
-				</div>
+					<FieldLabel htmlFor="login-remember">{t("login.keepSignedIn")}</FieldLabel>
+				</Field>
 
 				<Button
-					className="login-form-submit"
-					variant="contained"
+					className="login-form-submit w-full"
 					type="submit"
-					size="large"
-					fullWidth
-					loading={handleLogin.isPending || handleLogin.isSuccess}
+					size="xl"
+					disabled={handleLogin.isPending || handleLogin.isSuccess}
 				>
+					{(handleLogin.isPending || handleLogin.isSuccess) && (
+						<Spinner data-icon="inline-start" />
+					)}
 					{t("login.signIn")}
 				</Button>
 			</form>

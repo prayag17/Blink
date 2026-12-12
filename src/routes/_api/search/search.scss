@@ -12,7 +12,7 @@
         left: -50%;
         right: -50%;
         bottom: -50%;
-        background: radial-gradient(circle at center, rgba(var(--mui-palette-primary-mainChannel), 0.15) 0%, transparent 60%);
+        background: radial-gradient(circle at center, rgba(var(--clr-accent-channel), 0.15) 0%, transparent 60%);
         opacity: 0;
         transition: opacity 0.8s ease;
         pointer-events: none;
@@ -28,31 +28,19 @@
         display: flex;
         align-items: center;
         justify-content: space-between;
-        inset: 1em 1em auto 1em !important;
+        inset: 1em 1em auto 1em;
         border-radius: 9999px;
         margin: 0 auto;
         position: fixed;
-        width: calc(100vw - 4em) !important;
-        z-index: 100;
-        padding: 0.25em !important;
+        width: calc(100vw - 4em);
+        z-index: 40;
+        padding: 0.25em;
         transition: all 0.2s ease-in-out;
         
-        &::after {
-            content: "";
-            position: absolute;
-            inset: 0 -0.35em;
-            pointer-events: none;
-            border-radius: inherit;
-            @include glass-effect;
-            opacity: 0;
-            z-index: -1;
-            transition: all $transition-time-fast;
-        }
-        
+        @include glass-bar;
+
         &.scrolling {
-            &::after {
-                opacity: 1;
-            }
+            @include glass-bar-active;
         }
     }
     
@@ -61,81 +49,6 @@
         width: 100%;
         align-self: center;
         z-index: 1;
-    }
-    
-    // Input Container adapted for the pill header
-    .search-input-container {
-        display: flex;
-        align-items: center;
-        background: rgba(255, 255, 255, 0.05);
-        border: 1px solid rgba(255, 255, 255, 0.08);
-        border-radius: 9999px; // Match pill
-        padding: 2px 4px 2px 16px;
-        flex-grow: 1;
-        width: 100%;
-        max-width: 800px;
-        transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-        height: 48px; // Match library header elements roughly
-        
-        &:hover, &:focus-within {
-            background: rgba(255, 255, 255, 0.1);
-            border-color: rgba(255, 255, 255, 0.15);
-        }
-
-        .search-category-select {
-            flex-shrink: 0;
-            max-width: 40%;
-            
-            .MuiSelect-select {
-               padding-right: 24px !important; // Make room for clear icon inside select if needed, though we put it in EndAdornment
-            }
-        }
-    }
-    
-    .search-input {
-        flex-grow: 1;
-        
-        .MuiInputBase-input {
-            font-size: 1rem;
-            padding: 4px 8px;
-            color: white;
-            
-            &::placeholder {
-                opacity: 0.6;
-            }
-        }
-        
-        .search-icon {
-            font-size: 1.2rem;
-            opacity: 0.7;
-            margin-right: 8px;
-        }
-    }
-    
-    .search-category-select {
-        flex-shrink: 0;
-        min-width: 120px;
-        margin-left: 8px;
-        
-        .MuiOutlinedInput-root {
-            border-radius: 20px;
-            background-color: transparent ;
-            color: rgba(255, 255, 255, 0.9);
-            height: 36px;
-            font-size: 0.85rem;
-            transition: all 0.2s ease;
-            
-            fieldset { border: none; }
-
-            // Keep the clear button clear of the absolutely positioned dropdown arrow
-            &.MuiInputBase-adornedEnd {
-                padding-right: 32px;
-            }
-            
-            &:hover {
-                background-color: rgba(255, 255, 255, 0.05);
-            }
-        }
     }
     
     &-empty-state {
@@ -159,8 +72,8 @@
             .icon-lg { 
                 font-size: 5rem; 
                 z-index: 2; 
-                color: var(--mui-palette-primary-main); 
-                filter: drop-shadow(0 0 20px rgba(var(--mui-palette-primary-mainChannel), 0.4));
+                color: var(--clr-accent-default); 
+                filter: drop-shadow(0 0 20px rgba(var(--clr-accent-channel), 0.4));
             }
             .icon-md { 
                 font-size: 3.5rem; 

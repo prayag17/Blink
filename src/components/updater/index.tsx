@@ -1,349 +1,149 @@
-import { LoadingButton } from "@mui/lab";
-import {
-	Box,
-	Button,
-	CircularProgress,
-	Dialog,
-	DialogActions,
-	DialogContent,
-	Stack,
-	Typography,
-} from "@mui/material";
+import { useRouterState } from "@tanstack/react-router";
 import { relaunch } from "@tauri-apps/plugin-process";
 import { open } from "@tauri-apps/plugin-shell";
 import { check, type Update } from "@tauri-apps/plugin-updater";
-import { useSnackbar } from "notistack";
-import React, { useCallback, useLayoutEffect, useState } from "react";
+import React, { useCallback, useEffect, useId, useState } from "react";
+import { toast } from "sonner";
+import blinkIcon from "@/assets/icon.svg";
+import { Button } from "@/components/ui/button";
+import { Progress } from "@/components/ui/progress";
 import { useTranslation } from "@/i18n";
 
+type Phase = "idle" | "downloading" | "installing";
+
+const formatMB = (bytes: number) => (bytes / 1024 / 1024).toFixed(1);
+
+/**
+ * Non-blocking update card, shown top-right on launch when a newer version
+ * exists. Stays out of the way: never over the video player, and Blink stays
+ * usable while the update downloads.
+ */
 export default function Updater() {
 	const { t } = useTranslation();
-	const [updateDialog, setUpdateDialog] = useState(false);
-	const [updateDialogButton, setUpdateDialogButton] = useState(false);
-	const [updateInfo, setUpdateInfo] = useState<Update | undefined>(undefined);
+	const titleId = useId();
+	const [update, setUpdate] = useState<Update | null>(null);
+	const [dismissed, setDismissed] = useState(false);
+	const [phase, setPhase] = useState<Phase>("idle");
+	const [downloaded, setDownloaded] = useState(0);
+	const [total, setTotal] = useState(0);
+	const onPlayer = useRouterState({
+		select: (s) => s.location.pathname.startsWith("/player"),
+	});
 
-	useLayoutEffect(() => {
-		async function checkForUpdates() {
-			try {
-				const update = await check();
-				if (update) {
-					// console.log(update);
-					setUpdateInfo(update);
-					setUpdateDialog(true);
-
-					console.info(`Update found : ${update.version}, ${update.date}`);
-				}
-			} catch (error) {
-				console.error(error);
-			}
-		}
-		checkForUpdates();
+	useEffect(() => {
+		let cancelled = false;
+		check()
+			.then((result) => {
+				if (!cancelled && result) setUpdate(result);
+			})
+			.catch((error) => console.error("Failed to check for updates", error));
+		return () => {
+			cancelled = true;
+		};
 	}, []);
-	const { enqueueSnackbar } = useSnackbar();
-	const [downloadProgress, setDownloadProgress] = useState(0);
-	const [downloadSize, setDownloadSize] = useState(0);
-	const handleUpdate = useCallback(async () => {
+
+	const install = useCallback(async () => {
+		if (!update) return;
+		setDownloaded(0);
+		setTotal(0);
+		setPhase("downloading");
 		try {
-			setUpdateDialogButton(true);
-			await updateInfo?.downloadAndInstall((e) => {
-				switch (e.event) {
-					case "Started":
-						setDownloadSize(e.data.contentLength ?? 0);
-						break;
-					case "Progress":
-						setDownloadProgress((s) => s + e.data.chunkLength);
-						break;
-					case "Finished":
-						setDownloadProgress(downloadSize);
-						break;
-				}
+			await update.downloadAndInstall((e) => {
+				if (e.event === "Started") setTotal(e.data.contentLength ?? 0);
+				else if (e.event === "Progress")
+					setDownloaded((s) => s + e.data.chunkLength);
+				else setPhase("installing");
 			});
-			enqueueSnackbar(t("updater.installed"), {
-				variant: "success",
-			});
+			// On Windows the installer closes Blink before this point.
 			await relaunch();
 		} catch (error) {
 			console.error(error);
-			enqueueSnackbar(t("updater.failed", { error: String(error) }), {
-				variant: "error",
-			});
+			toast.error(t("updater.couldntUpdate", { error: `${error}` }));
+			setPhase("idle");
 		}
-		setUpdateDialogButton(false);
-	}, [enqueueSnackbar, updateInfo, downloadSize]);
+	}, [update, t]);
 
-	if (!updateInfo) return null;
+	if (!update || dismissed || (onPlayer && phase === "idle")) return null;
+
+	const busy = phase !== "idle";
+	const percent =
+		total > 0 ? Math.min(100, Math.round((downloaded / total) * 100)) : null;
+
+	let status: React.ReactNode;
+	if (phase === "installing") status = t("updater.installing");
+	else if (phase === "downloading")
+		status =
+			total > 0
+				? t("updater.downloadProgress", {
+						downloaded: formatMB(downloaded),
+						total: formatMB(total),
+					})
+				: t("updater.downloading");
+	else
+		status = (
+			<>
+				{t("updater.youHave", { version: update.currentVersion })}{" "}
+				<button
+					type="button"
+					onClick={() =>
+						open(
+							`https://github.com/prayag17/Blink/releases/tag/v${update.version}`,
+						)
+					}
+					className="cursor-pointer text-foreground underline-offset-4 hover:underline focus-visible:underline focus-visible:outline-none"
+				>
+					{t("updater.whatsNew")}
+				</button>
+			</>
+		);
 
 	return (
-		<Dialog
-			open={updateDialog}
-			maxWidth="xs"
-			fullWidth
-			slotProps={{
-				paper: {
-					className: "glass",
-					style: {
-						borderRadius: "24px",
-						overflow: "hidden",
-					},
-				},
-				backdrop: {
-					style: {
-						backdropFilter: "blur(5px)",
-						backgroundColor: "rgba(0, 0, 0, 0.5)",
-					},
-				},
-			}}
+		<section
+			aria-labelledby={titleId}
+			className="surface-glass fixed top-18 right-4 z-(--z-overlay) w-[min(22rem,calc(100vw-2rem))] rounded-xl p-4 text-popover-foreground animate-in fade-in slide-in-from-top-2 duration-300 motion-reduce:animate-none"
 		>
-			<Box
-				sx={{
-					position: "absolute",
-					top: 0,
-					left: 0,
-					right: 0,
-					height: "140px",
-					opacity: 0.5,
-					background: (theme) =>
-						`linear-gradient(135deg, ${theme.palette.primary.main} 0%, ${theme.palette.secondary.main} 100%)`,
-					zIndex: 0,
-					filter: "blur(40px)",
-					transform: "translateY(-50%) scale(1.5)",
-				}}
-			/>
-
-			<DialogContent
-				sx={{ position: "relative", zIndex: 1, pt: 5, pb: 3, px: 3 }}
-			>
-				<Stack
-					spacing={3}
-					sx={{
-						alignItems: "center",
-					}}
-				>
-					<Box
-						sx={{
-							width: 72,
-							height: 72,
-							borderRadius: "50%",
-							display: "flex",
-							alignItems: "center",
-							justifyContent: "center",
-							background: (theme) =>
-								`linear-gradient(135deg, ${theme.palette.primary.main} 0%, ${theme.palette.secondary.main} 100%)`,
-							boxShadow: (theme) =>
-								`0 10px 25px -5px ${theme.palette.primary.main}80`,
-							mb: 1,
-						}}
+			<div className="flex gap-3">
+				<img src={blinkIcon} alt="" className="mt-0.5 size-9 shrink-0" />
+				<div className="flex min-w-0 flex-1 flex-col gap-0.5">
+					<h2 id={titleId} className="text-sm font-semibold">
+						{t("updater.versionAvailable", { version: update.version })}
+					</h2>
+					<p
+						className="text-xs text-muted-foreground tabular-nums"
+						aria-live="polite"
 					>
-						<span
-							className="material-symbols-rounded"
-							style={{ fontSize: "36px", color: "white" }}
-						>
-							rocket_launch
-						</span>
-					</Box>
-
-					<Stack
-						spacing={1}
-						sx={{
-							textAlign: "center",
-						}}
-					>
-						<Typography
-							variant="h5"
-							sx={{
-								fontWeight: "900",
-
-								background: (theme) =>
-									`linear-gradient(135deg, ${theme.palette.primary.light} 0%, ${theme.palette.secondary.light} 100%)`,
-
-								backgroundClip: "text",
-								WebkitBackgroundClip: "text",
-								color: "transparent",
-							}}
-						>
-							{t("about.updateAvailable")}
-						</Typography>
-						<Typography
-							variant="body2"
-							sx={{
-								color: "text.secondary",
-								maxWidth: "25ch",
-							}}
-						>
-							{t("updater.ready")}
-						</Typography>
-					</Stack>
-
-					<Stack
-						direction="row"
-						sx={{
-							alignItems: "center",
-							justifyContent: "space-between",
-							width: "100%",
-							bgcolor: "rgba(255,255,255,0.03)",
-							borderRadius: 4,
-							p: 2.5,
-							border: "1px solid rgba(255,255,255,0.05)",
-						}}
-					>
-						<Stack>
-							<Typography
-								variant="caption"
-								sx={{
-									color: "text.secondary",
-									mb: 0.5,
-								}}
-							>
-								{t("common.current")}
-							</Typography>
-							<Typography
-								variant="subtitle1"
-								sx={{
-									fontWeight: "bold",
-								}}
-							>
-								v{updateInfo.currentVersion}
-							</Typography>
-						</Stack>
-
-						<Box
-							sx={{
-								display: "flex",
-								alignItems: "center",
-								justifyContent: "center",
-								width: 32,
-								height: 32,
-								borderRadius: "50%",
-								bgcolor: "rgba(255,255,255,0.05)",
-							}}
-						>
-							<span
-								className="material-symbols-rounded"
-								style={{
-									fontSize: "16px",
-									color: "rgba(255,255,255,0.5)",
-								}}
-							>
-								arrow_forward
-							</span>
-						</Box>
-
-						<Stack
-							sx={{
-								alignItems: "flex-end",
-							}}
-						>
-							<Typography
-								variant="caption"
-								sx={{
-									color: "primary.main",
-									mb: 0.5,
-								}}
-							>
-								{t("updater.newVersion")}
-							</Typography>
-							<Typography
-								variant="subtitle1"
-								sx={{
-									fontWeight: "bold",
-									color: "primary.main",
-								}}
-							>
-								v{updateInfo.version}
-							</Typography>
-						</Stack>
-					</Stack>
-
+						{status}
+					</p>
+				</div>
+				{!busy && (
 					<Button
-						onClick={() =>
-							open(
-								`https://github.com/prayag17/Blink/releases/v${updateInfo.version}`,
-							)
-						}
-						size="small"
-						sx={{
-							textTransform: "none",
-							cursor: "pointer",
-							color: "text.secondary",
-							borderRadius: "100px",
-							px: 2,
-							"&:hover": {
-								color: "primary.main",
-								bgcolor: "rgba(255,255,255,0.05)",
-							},
-						}}
-						endIcon={
-							<span
-								className="material-symbols-rounded"
-								style={{ fontSize: 16 }}
-							>
-								open_in_new
-							</span>
-						}
+						variant="ghost"
+						size="icon-sm"
+						aria-label={t("updater.dismiss")}
+						onClick={() => setDismissed(true)}
+						className="-mt-1 -mr-1 shrink-0 text-muted-foreground"
 					>
-						{t("updater.seeWhatsNew")}
+						<span className="material-symbols-rounded text-lg">close</span>
 					</Button>
-				</Stack>
-			</DialogContent>
+				)}
+			</div>
 
-			<DialogActions
-				sx={{
-					p: 3,
-					pt: 0,
-					justifyContent: "space-between",
-					gap: 1.5,
-				}}
-			>
-				<Button
-					color="inherit"
-					size="large"
-					onClick={() => setUpdateDialog(false)}
-					sx={{
-						borderRadius: "14px",
-						flex: 1,
-						color: "text.secondary",
-						height: 48,
-						"&:hover": {
-							bgcolor: "rgba(255,255,255,0.05)",
-							color: "text.primary",
-						},
-					}}
-				>
-					{t("updater.later")}
-				</Button>
-				<Button
-					size="large"
-					variant="contained"
-					loading={updateDialogButton}
-					loadingIndicator={
-						<CircularProgress
-							size={24}
-							color="inherit"
-							value={downloadProgress / downloadSize}
-						/>
-					}
-					disableElevation
-					onClick={handleUpdate}
-					sx={{
-						borderRadius: "14px",
-						flex: 1,
-						height: 48,
-						background: (theme) =>
-							`linear-gradient(135deg, ${theme.palette.primary.main} 0%, ${theme.palette.secondary.main} 100%)`,
-						boxShadow: (theme) =>
-							`0 8px 20px -5px ${theme.palette.primary.main}60`,
-						"&:hover": {
-							background: (theme) =>
-								`linear-gradient(135deg, ${theme.palette.primary.main} 0%, ${theme.palette.secondary.main} 100%)`,
-							opacity: 0.9,
-							boxShadow: (theme) =>
-								`0 12px 25px -5px ${theme.palette.primary.main}80`,
-						},
-					}}
-				>
-					{t("updater.update")}
-				</Button>
-			</DialogActions>
-		</Dialog>
+			{busy ? (
+				<Progress
+					value={phase === "installing" ? 100 : (percent ?? 0)}
+					aria-label={t("updater.updateProgress")}
+					className="mt-4 h-1"
+				/>
+			) : (
+				<div className="mt-4 flex justify-end gap-2">
+					<Button variant="ghost" size="sm" onClick={() => setDismissed(true)}>
+						{t("updater.later")}
+					</Button>
+					<Button size="sm" onClick={install}>
+						{t("updater.updateAndRestart")}
+					</Button>
+				</div>
+			)}
+		</section>
 	);
 }

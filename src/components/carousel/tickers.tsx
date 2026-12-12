@@ -1,10 +1,12 @@
 import type { BaseItemKind } from "@jellyfin/sdk/lib/generated-client";
-import { Typography } from "@mui/material";
 import React from "react";
+import { ItemImage } from "../image/itemImage";
 import { getTypeIcon } from "../utils/iconsCollection";
 
 type CarouselTickersProps = {
-	imageUrl?: string | undefined | null;
+	itemId: string | undefined | null;
+	/** Tag of the item's Thumb image, if it has one. */
+	thumbTag?: string | undefined | null;
 	itemName: string;
 	itemYear: string;
 	onTickerClick: (index: number) => void;
@@ -15,7 +17,8 @@ type CarouselTickersProps = {
 
 const CarouselTickers = React.memo(
 	({
-		imageUrl,
+		itemId,
+		thumbTag,
 		itemName,
 		itemYear,
 		onTickerClick,
@@ -32,11 +35,14 @@ const CarouselTickers = React.memo(
 				className={`carousel-ticker${isActive ? " active" : ""}`}
 				onClick={handleClick}
 			>
-				{imageUrl ? (
-					<img
-						src={imageUrl}
+				{thumbTag ? (
+					<ItemImage
+						itemId={itemId}
+						imageType="Thumb"
+						tag={thumbTag}
 						alt={itemName}
 						className="carousel-ticker-image"
+						animation="fade"
 					/>
 				) : (
 					<div className="carousel-ticker-image placeholder material-symbols-rounded">
@@ -45,12 +51,8 @@ const CarouselTickers = React.memo(
 					</div>
 				)}
 				<div>
-					<Typography variant="subtitle1" className="carousel-ticker-title">
-						{itemName}
-					</Typography>
-					<Typography variant="caption" className="carousel-ticker-year">
-						{itemYear}
-					</Typography>
+					<p className="carousel-ticker-title text-base">{itemName}</p>
+					<span className="carousel-ticker-year text-xs">{itemYear}</span>
 				</div>
 			</div>
 		);

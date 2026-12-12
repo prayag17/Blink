@@ -100,9 +100,6 @@
 			&-image {
 				width: 100%;
 				height: 100%;
-				object-fit: cover;
-				opacity: 0;
-				transition: opacity $transition-time-default;
 				position: absolute;
 				top: 0;
 				left: 0;
@@ -185,10 +182,10 @@
 			&-cards {
 				display: grid;
 				align-items: start;
-				&.col-7 {
+				&.cards-cols-7 {
 					grid-template-columns: repeat(7, minmax(0, 1fr));
 				}
-				&.col-4 {
+				&.cards-cols-4 {
 					grid-template-columns: repeat(4, minmax(0, 1fr));
 				}
 			}

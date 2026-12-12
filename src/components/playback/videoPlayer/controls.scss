@@ -62,12 +62,17 @@
                 align-items: center;
             }
         }
-        .MuiSlider-valueLabel {
-            padding: 0;
-            background: transparent;
-            overflow: hidden;
-            border-radius: $border-radius-default;
-            border: 1.2px solid rgb(255 255 255 / 0.1);
+        .video-player-seek-slider {
+            // Chapter marks
+            &-mark {
+                position: absolute;
+                top: 50%;
+                width: 2px;
+                height: 4px;
+                transform: translate(-50%, -50%);
+                background: rgb(0 0 0 / 0.6);
+                pointer-events: none;
+            }
         }
     }
 }

@@ -1,8 +1,12 @@
-import IconButton from "@mui/material/IconButton";
-import Tooltip from "@mui/material/Tooltip";
 import React, { type ReactNode } from "react";
 import QueueButton from "@/components/buttons/queueButton";
+import { Button } from "@/components/ui/button";
 import { useTranslation } from "@/i18n";
+import {
+	Tooltip,
+	TooltipContent,
+	TooltipTrigger,
+} from "@/components/ui/tooltip";
 
 interface PlayerActionsProps {
 	/** Opens the full-screen player. */
@@ -18,15 +22,31 @@ const PlayerActions = ({ onExpand, onClose, children }: PlayerActionsProps) => {
 		<div className="audio-player-actions">
 			<QueueButton />
 			<div className="audio-player-volume">{children}</div>
-			<Tooltip title={t("player.open")}>
-				<IconButton onClick={onExpand} aria-label={t("player.open")}>
-					<span className="material-symbols-rounded">open_in_full</span>
-				</IconButton>
+			<Tooltip>
+				<TooltipTrigger asChild>
+					<Button
+						variant="ghost"
+						size="icon-round"
+						onClick={onExpand}
+						aria-label={t("player.open")}
+					>
+						<span className="material-symbols-rounded">open_in_full</span>
+					</Button>
+				</TooltipTrigger>
+				<TooltipContent>Open player</TooltipContent>
 			</Tooltip>
-			<Tooltip title={t("player.stopAndClose")}>
-				<IconButton onClick={onClose} aria-label={t("player.stopAndClose")}>
-					<span className="material-symbols-rounded">close</span>
-				</IconButton>
+			<Tooltip>
+				<TooltipTrigger asChild>
+					<Button
+						variant="ghost"
+						size="icon-round"
+						onClick={onClose}
+						aria-label={t("player.stopAndClose")}
+					>
+						<span className="material-symbols-rounded">close</span>
+					</Button>
+				</TooltipTrigger>
+				<TooltipContent>Stop and close</TooltipContent>
 			</Tooltip>
 		</div>
 	);

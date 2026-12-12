@@ -3,19 +3,19 @@ import {
 	SortOrder,
 	type UserDto,
 } from "@jellyfin/sdk/lib/generated-client";
-import { getLibraryApi } from "@jellyfin/sdk/lib/utils/api/library-api";
 
-import Typography from "@mui/material/Typography";
+import { getLibraryApi } from "@jellyfin/sdk/lib/utils/api/library-api";
 import { useQuery } from "@tanstack/react-query";
 import React from "react";
-import { useTranslation } from "@/i18n";
 import LikeButton from "../../buttons/likeButton";
 import PlayButton from "../../buttons/playButton";
 
 import "./albumArtist.scss";
 import { Link } from "@tanstack/react-router";
 import AlbumMusicTrack from "@/components/albumMusicTrack";
+import { ItemImage } from "@/components/image/itemImage";
 import { useApiInContext } from "@/utils/store/api";
+import { useTranslation } from "@/i18n";
 
 type ArtistAlbumProps = {
 	user: UserDto;
@@ -54,21 +54,16 @@ export const ArtistAlbum = ({ user, album, boxProps }: ArtistAlbumProps) => {
 			>
 				{!!album.ImageTags?.Primary && (
 					<div className="album-image">
-						<img
+						<ItemImage
 							alt={album.Name ?? t("common.albumImage")}
-							src={`${api?.basePath}/Items/${album.Id}/Images/Primary?fillHeight=532&fillWidth=532&quality=96`}
-							style={{
-								width: "100%",
-								height: "100%",
-								objectFit: "cover",
-								opacity: 0,
-								transition: "opacity 250ms",
-								position: "relative",
-								zIndex: 2,
-							}}
-							onLoad={(e) => {
-								e.currentTarget.style.opacity = "1";
-							}}
+							itemId={album.Id}
+							tag={album.ImageTags.Primary}
+							blurhash={
+								album.ImageBlurHashes?.Primary?.[album.ImageTags.Primary]
+							}
+							quality={96}
+							// Above the icon placeholder.
+							style={{ zIndex: 2 }}
 						/>
 						<div className="album-image-icon-container">
 							<span
@@ -89,23 +84,15 @@ export const ArtistAlbum = ({ user, album, boxProps }: ArtistAlbumProps) => {
 					}}
 				>
 					<div className="flex flex-column">
-						<Typography
-							variant="h5"
-							style={{ opacity: "0.6" }}
-							sx={{
-								fontWeight: 300,
-							}}
-						>
+						<p className="text-2xl font-light opacity-60">
 							{album.ProductionYear}
-						</Typography>
+						</p>
 						<Link
 							to="/music/album/$id"
 							params={{ id: album.Id ?? "" }}
-							style={{ color: "white", textDecoration: "none" }}
+							className="text-white no-underline"
 						>
-							<Typography variant="h4" color="white">
-								{album.Name}
-							</Typography>
+							<h3 className="text-4xl text-white">{album.Name}</h3>
 						</Link>
 					</div>
 					<div
@@ -120,13 +107,6 @@ export const ArtistAlbum = ({ user, album, boxProps }: ArtistAlbumProps) => {
 							item={album}
 							itemType={album.Type ?? "MusicAlbum"}
 							userId={user.Id}
-							buttonProps={{
-								//@ts-ignore
-								color: "white",
-								style: {
-									color: "black ",
-								},
-							}}
 						/>
 
 						<LikeButton
@@ -150,8 +130,8 @@ export const ArtistAlbum = ({ user, album, boxProps }: ArtistAlbumProps) => {
 				<div>
 					<div className="item-info-track header">
 						<span className="material-symbols-rounded index">tag</span>
-						<Typography variant="subtitle1">{t("common.title")}</Typography>
-						<Typography variant="subtitle1">{t("common.duration")}</Typography>
+						<p className="text-base">{t("common.title")}</p>
+						<p className="text-base">{t("common.duration")}</p>
 					</div>
 					{albumTracks.data?.Items?.map((track, index) => (
 						<AlbumMusicTrack

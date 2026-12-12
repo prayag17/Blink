@@ -7,7 +7,7 @@ import React from "react";
 import PlayButton from "@/components/buttons/playButton";
 import { Card } from "@/components/card/card";
 import CardScroller from "@/components/cardScroller/cardScroller";
-import { useTranslation } from "@/i18n";
+import SubtitleManager from "@/components/subtitleManager";
 import { getUpcomingEpisodesQueryOptions } from "@/utils/queries/itemDetail";
 import { useApiInContext } from "@/utils/store/api";
 import { useCentralStore } from "@/utils/store/central";
@@ -15,6 +15,7 @@ import CastAndCrew from "../castAndCrew";
 import ItemDetailLayout, { ExternalLinks } from "../itemDetailLayout";
 import { TrackSelectors, useMediaTracks } from "../mediaTracks";
 import SimilarItems from "../similarItems";
+import { useTranslation } from "@/i18n";
 
 const UpcomingEpisodes = ({ episode }: { episode: BaseItemDto }) => {
 	const { t } = useTranslation();
@@ -26,11 +27,7 @@ const UpcomingEpisodes = ({ episode }: { episode: BaseItemDto }) => {
 	if (!upcomingEpisodes.data?.Items?.length) return null;
 
 	return (
-		<CardScroller
-			title={t("item.upcomingEpisodes")}
-			displayCards={4}
-			disableDecoration
-		>
+		<CardScroller title={t("item.upcomingEpisodes")} displayCards={4} disableDecoration>
 			{upcomingEpisodes.data.Items.map((upcoming) => (
 				<Card
 					key={upcoming.Id}
@@ -49,7 +46,6 @@ const UpcomingEpisodes = ({ episode }: { episode: BaseItemDto }) => {
 
 /** Movies, episodes, videos and any other playable item. */
 const DefaultView = ({ item }: { item: BaseItemDto }) => {
-	const api = useApiInContext((s) => s.api);
 	const user = useCentralStore((s) => s.currentUser);
 	const { tracks, selection, setSelection, mediaQualityInfo } =
 		useMediaTracks(item);
@@ -69,7 +65,8 @@ const DefaultView = ({ item }: { item: BaseItemDto }) => {
 					currentAudioTrack={selection.audio}
 					currentSubTrack={selection.subtitle}
 					userId={user?.Id}
-					buttonProps={{ fullWidth: true }}
+					fullWidth
+					morphRole="target"
 				/>
 			}
 			aside={
@@ -79,11 +76,12 @@ const DefaultView = ({ item }: { item: BaseItemDto }) => {
 						selection={selection}
 						setSelection={setSelection}
 					/>
+					<SubtitleManager item={item} />
 					<ExternalLinks item={item} />
 				</>
 			}
 		>
-			<CastAndCrew people={item.People} api={api} />
+			<CastAndCrew people={item.People} />
 			{isEpisode ? (
 				<UpcomingEpisodes episode={item} />
 			) : (

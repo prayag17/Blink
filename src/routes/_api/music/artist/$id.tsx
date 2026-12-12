@@ -4,14 +4,10 @@ import {
 	SortOrder,
 } from "@jellyfin/sdk/lib/generated-client";
 import { getLibraryApi } from "@jellyfin/sdk/lib/utils/api/library-api";
-import Box from "@mui/material/Box";
-import CircularProgress from "@mui/material/CircularProgress";
-import Divider from "@mui/material/Divider";
-import Tab from "@mui/material/Tab";
-import Tabs from "@mui/material/Tabs";
-import Typography from "@mui/material/Typography";
 import { useQuery } from "@tanstack/react-query";
 import { AnimatePresence, motion } from "motion/react";
+import type { TranslationKey } from "@/i18n";
+import { useTranslation } from "@/i18n";
 import React, {
 	type ReactNode,
 	useEffect,
@@ -19,6 +15,7 @@ import React, {
 	useRef,
 	useState,
 } from "react";
+
 import LikeButton from "@/components/buttons/likeButton";
 import PlayButton from "@/components/buttons/playButton";
 import { Card } from "@/components/card/card";
@@ -27,20 +24,26 @@ import { ArtistAlbum } from "@/components/layouts/artist/artistAlbum";
 import MusicTrack from "@/components/musicTrack";
 import { ErrorNotice } from "@/components/notices/errorNotice/errorNotice";
 import ShowMoreText from "@/components/showMoreText";
-import type { TranslationKey } from "@/i18n";
-import { useTranslation } from "@/i18n";
 import { useBackdropStore } from "@/utils/store/backdrop";
 import "./artist.scss";
 
 import type { Api } from "@jellyfin/sdk";
 import type { BaseItemDto } from "@jellyfin/sdk/lib/generated-client";
-import IconButton from "@mui/material/IconButton";
-import Tooltip from "@mui/material/Tooltip";
 import { createFileRoute } from "@tanstack/react-router";
 import IconLink from "@/components/iconLink";
+import { Button } from "@/components/ui/button";
+import { Separator } from "@/components/ui/separator";
+import { Spinner } from "@/components/ui/spinner";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+	Tooltip,
+	TooltipContent,
+	TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { useCentralStore } from "@/utils/store/central";
 import { playItemFromQueue } from "@/utils/store/playback";
 import { setQueue } from "@/utils/store/queue";
+import { pageMountInitial } from "@/utils/viewTransition";
 
 /** Queues the given tracks in random order and starts playing. */
 const shuffleAndPlay = (
@@ -75,7 +78,7 @@ function TabPanel(props: TabPanelProp) {
 			{...other}
 			style={{ marginTop: "1em" }}
 		>
-			{value === index && <Box>{children}</Box>}
+			{value === index && children}
 		</div>
 	);
 }
@@ -159,15 +162,9 @@ function ArtistTitlePage() {
 	});
 
 	const artistTabs = [
-		{
-			titleKey: "artist.discography" as TranslationKey,
-			data: artistDiscography,
-		},
+		{ titleKey: "artist.discography" as TranslationKey, data: artistDiscography },
 		{ titleKey: "library.view.songs" as TranslationKey, data: artistSongs },
-		{
-			titleKey: "artist.appearances" as TranslationKey,
-			data: artistAppearances,
-		},
+		{ titleKey: "artist.appearances" as TranslationKey, data: artistAppearances },
 	];
 	const [activeArtistTab, setActiveArtistTab] = useState(0);
 
@@ -221,26 +218,16 @@ function ArtistTitlePage() {
 
 	if (item.isPending) {
 		return (
-			<Box
-				sx={{
-					width: "100%",
-					height: "100vh",
-					display: "flex",
-					alignItems: "center",
-					justifyContent: "center",
-				}}
-			>
-				<CircularProgress />
-			</Box>
+			<div className="flex h-screen w-full items-center justify-center">
+				<Spinner className="size-10 text-primary" />
+			</div>
 		);
 	}
 	if (item.isSuccess && item.data) {
 		return (
 			<motion.div
 				key={id}
-				initial={{
-					opacity: 0,
-				}}
+				initial={pageMountInitial}
 				animate={{
 					opacity: 1,
 				}}
@@ -263,13 +250,16 @@ function ArtistTitlePage() {
 								itemType={BaseItemKind.MusicArtist}
 								userId={user?.Id}
 								audio
-								buttonProps={{ fullWidth: true }}
+								fullWidth
 							/>
 						</div>
 						<div className="flex flex-row" style={{ gap: "1em" }}>
-							<Tooltip title={t("common.shuffle")}>
-								<span>
-									<IconButton
+							<Tooltip>
+								<TooltipTrigger asChild>
+								<span className="inline-flex">
+									<Button
+										variant="ghost"
+										size="icon-round"
 										aria-label={t("common.shuffle")}
 										disabled={!artistSongs.data?.Items?.length}
 										onClick={() =>
@@ -281,8 +271,10 @@ function ArtistTitlePage() {
 										}
 									>
 										<span className="material-symbols-rounded">shuffle</span>
-									</IconButton>
+									</Button>
 								</span>
+								</TooltipTrigger>
+								<TooltipContent>Shuffle</TooltipContent>
 							</Tooltip>
 							<LikeButton
 								itemName={item.data.Name}
@@ -297,9 +289,7 @@ function ArtistTitlePage() {
 				<div className="item-detail">
 					<div style={{ width: "100%", overflow: "hidden" }}>
 						{catalogueSummary && (
-							<Typography sx={{ opacity: 0.8, mb: 1.5 }}>
-								{catalogueSummary}
-							</Typography>
+							<p className="mb-3 opacity-80">{catalogueSummary}</p>
 						)}
 						<ShowMoreText
 							content={item.data.Overview ?? ""}
@@ -329,25 +319,18 @@ function ArtistTitlePage() {
 					>
 						{item.data.PremiereDate && (
 							<div>
-								<Typography variant="h5">{t("common.born")}</Typography>
-								<Typography sx={{ opacity: 0.8 }}>
+								<h2 className="text-2xl">{t("common.born")}</h2>
+								<p className="opacity-80">
 									{new Date(item.data.PremiereDate).toDateString()}
-								</Typography>
+								</p>
 							</div>
 						)}
 						{item.data.EndDate && (
 							<div>
-								<Typography
-									variant="h5"
-									sx={{
-										mt: 2,
-									}}
-								>
-									{t("common.death")}
-								</Typography>
-								<Typography sx={{ opacity: 0.8 }}>
+								<h2 className="mt-4 text-2xl">{t("common.death")}</h2>
+								<p className="opacity-80">
 									{new Date(item.data.EndDate).toDateString()}
-								</Typography>
+								</p>
 							</div>
 						)}
 					</div>
@@ -355,9 +338,9 @@ function ArtistTitlePage() {
 				<div className="item-detail-artist-container">
 					<div className="item-detail-artist-header">
 						<Tabs
-							variant="scrollable"
-							value={activeArtistTab}
-							onChange={(_, newVal) => {
+							value={String(activeArtistTab)}
+							onValueChange={(value) => {
+								const newVal = Number(value);
 								if (newVal > activeArtistTab) {
 									setAnimationDirection("forward");
 								} else if (newVal < activeArtistTab) {
@@ -366,17 +349,22 @@ function ArtistTitlePage() {
 								setActiveArtistTab(newVal);
 							}}
 						>
-							{artistTabs.map((tab) => {
-								return (
-									<Tab
-										key={tab.titleKey}
-										label={t(tab.titleKey)}
-										disabled={tab.data.data?.TotalRecordCount === 0}
-									/>
-								);
-							})}
+							<TabsList variant="line" className="max-w-full justify-start overflow-x-auto">
+								{artistTabs.map((tab, index) => {
+									return (
+										<TabsTrigger
+											key={tab.titleKey}
+											value={String(index)}
+											className="flex-none px-4"
+											disabled={tab.data.data?.TotalRecordCount === 0}
+										>
+											{t(tab.titleKey)}
+										</TabsTrigger>
+									);
+								})}
+							</TabsList>
 						</Tabs>
-						<Divider />
+						<Separator />
 					</div>
 					<AnimatePresence>
 						<TabPanel value={activeArtistTab} index={0}>
@@ -460,7 +448,7 @@ function ArtistTitlePage() {
 									duration: 0.2,
 									ease: "anticipate",
 								}}
-								className="grid"
+								className="artist-card-grid"
 							>
 								{artistAppearances.isSuccess &&
 									artistAppearances.data?.Items?.map((tabitem) => {

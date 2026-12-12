@@ -1,6 +1,9 @@
 // Overrides for virtualized library items layout to prevent horizontal overflow
 .library-items-container.virtualized {
-  overflow-x: hidden;
+  // `clip` (not `hidden`) so this never becomes a vertical scroll container:
+  // a scrollbar here would shrink the measured width and re-size the cards in
+  // a loop. See .library-items in library.scss.
+  overflow-x: clip;
   box-sizing: border-box;
   width: 100%;
   display: block !important; // override grid from route styles

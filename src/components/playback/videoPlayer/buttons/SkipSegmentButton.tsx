@@ -1,7 +1,7 @@
-import { Box, Button } from "@mui/material";
 import { AnimatePresence, motion } from "motion/react";
 import React from "react";
 import { useShallow } from "zustand/shallow";
+import { Button } from "@/components/ui/button";
 import { usePlaybackStore } from "@/utils/store/playback";
 
 const SkipSegmentButton = () => {
@@ -54,33 +54,13 @@ const SkipSegmentButton = () => {
 				>
 					<Button
 						onClick={skipSegment}
-						variant="contained"
-						startIcon={
-							<span className="material-symbols-rounded">skip_next</span>
-						}
-						sx={{
-							bgcolor: "rgba(20, 20, 20, 0.6)",
-							backdropFilter: "blur(16px) saturate(180%)",
-							color: "white",
-							border: "1px solid rgba(255, 255, 255, 0.1)",
-							borderRadius: "12px",
-							padding: "12px 24px",
-							textTransform: "none",
-							fontSize: "1rem",
-							fontWeight: 600,
-							boxShadow: "0 8px 32px 0 rgba(0, 0, 0, 0.2)",
-							transition: "all 0.2s ease",
-							"&:hover": {
-								bgcolor: "rgba(255, 255, 255, 0.1)",
-								transform: "scale(1.02)",
-								boxShadow: "0 8px 32px 0 rgba(0, 0, 0, 0.3)",
-								border: "1px solid rgba(255, 255, 255, 0.2)",
-							},
-							"&:active": {
-								transform: "scale(0.98)",
-							},
-						}}
+						size="xl"
+						variant="secondary"
+						className="rounded-xl border-white/10 bg-black/60 font-semibold text-white shadow-[0_8px_32px_0_rgba(0,0,0,0.2)] backdrop-blur-lg backdrop-saturate-[1.8] hover:scale-[1.02] hover:border-white/20 hover:bg-white/10 active:scale-[0.98]"
 					>
+						<span className="material-symbols-rounded" data-icon="inline-start">
+							skip_next
+						</span>
 						Skip {mediaSegments?.Items?.[currentSegmentIndex].Type}
 					</Button>
 				</motion.div>

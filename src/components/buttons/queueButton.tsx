@@ -1,34 +1,49 @@
-import Drawer from "@mui/material/Drawer";
-import IconButton from "@mui/material/IconButton";
-import Tooltip from "@mui/material/Tooltip";
 import React, { useState } from "react";
 import QueueView from "@/components/queue/queueView";
+import { Button } from "@/components/ui/button";
 import { useTranslation } from "@/i18n";
+import {
+	Sheet,
+	SheetContent,
+	SheetDescription,
+	SheetTitle,
+	SheetTrigger,
+} from "@/components/ui/sheet";
+import {
+	Tooltip,
+	TooltipContent,
+	TooltipTrigger,
+} from "@/components/ui/tooltip";
 
-/** Opens the play queue in a side drawer. */
+/** Opens the play queue in a side sheet. */
 const QueueButton = () => {
 	const { t } = useTranslation();
 	const [open, setOpen] = useState(false);
 
 	return (
-		<>
-			<Tooltip title={t("common.queue")}>
-				<IconButton onClick={() => setOpen(true)} aria-label={t("queue.open")}>
-					<span className="material-symbols-rounded">queue_music</span>
-				</IconButton>
+		<Sheet open={open} onOpenChange={setOpen}>
+			<Tooltip>
+				<TooltipTrigger asChild>
+					<SheetTrigger asChild>
+						<Button variant="ghost" size="icon-round" aria-label={t("queue.open")}>
+							<span className="material-symbols-rounded">queue_music</span>
+						</Button>
+					</SheetTrigger>
+				</TooltipTrigger>
+				<TooltipContent>{t("common.queue")}</TooltipContent>
 			</Tooltip>
-			<Drawer
-				anchor="right"
-				open={open}
-				onClose={() => setOpen(false)}
-				slotProps={{
-					backdrop: { sx: { backgroundColor: "rgb(0 0 0 / 0.3)" } },
-					paper: { className: "queue-drawer-paper" },
-				}}
+			<SheetContent
+				side="right"
+				showCloseButton={false}
+				className="queue-drawer-paper"
 			>
+				<SheetTitle className="sr-only">{t("common.queue")}</SheetTitle>
+				<SheetDescription className="sr-only">
+					Tracks playing now and up next
+				</SheetDescription>
 				<QueueView variant="drawer" onClose={() => setOpen(false)} />
-			</Drawer>
-		</>
+			</SheetContent>
+		</Sheet>
 	);
 };
 

@@ -1,33 +1,14 @@
-import { Skeleton } from "@mui/material";
 import React from "react";
+import { Skeleton } from "@/components/ui/skeleton";
 
 const LibraryItemsSkeleton = () => {
 	return (
-		<div
-			style={{
-				display: "flex",
-				width: "100%",
-				overflow: "visible",
-				flexWrap: "wrap",
-				alignItems: "center",
-				justifyContent: "center",
-			}}
-		>
-			{Array.from(new Array(18)).map((item, index) => (
+		<div className="flex w-full flex-wrap items-center justify-center overflow-visible">
+			{Array.from({ length: 18 }).map((_, index) => (
 				<Skeleton
+					// biome-ignore lint/suspicious/noArrayIndexKey: This is a skeleton component
 					key={index}
-					variant="rounded"
-					sx={{
-						flexBasis: 185,
-						height: "auto",
-						aspectRatio: 0.6666,
-						// background: "red",
-						marginRight: "1.5em",
-						marginBottom: "1.5em",
-						flexShrink: 1,
-						flexGrow: 0,
-						borderRadius: "10px",
-					}}
+					className="mr-6 mb-6 aspect-[0.6666] shrink grow-0 basis-[185px] rounded-[10px]"
 				/>
 			))}
 		</div>

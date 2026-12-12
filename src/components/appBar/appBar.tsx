@@ -1,12 +1,13 @@
-import MuiAppBar from "@mui/material/AppBar";
-import IconButton from "@mui/material/IconButton";
-import useScrollTrigger from "@mui/material/useScrollTrigger";
 import { useLocation, useNavigate } from "@tanstack/react-router";
-import React, { useCallback, useMemo, useState } from "react";
+import React, { useCallback, useState } from "react";
 
 import "./appBar.scss";
 
 import { useShallow } from "zustand/shallow";
+import { Button } from "@/components/ui/button";
+import { useTranslation } from "@/i18n";
+import { cn } from "@/lib/utils";
+import useScrollTrigger from "@/utils/hooks/useScrollTrigger";
 // removed search placeholder; library state now managed via zustand
 import { useApiInContext } from "@/utils/store/api";
 import { useCentralStore } from "@/utils/store/central";
@@ -30,6 +31,7 @@ const HIDDEN_PATHS = [
 ];
 
 export const AppBar = () => {
+	const { t } = useTranslation();
 	const navigate = useNavigate();
 	const location = useLocation();
 
@@ -44,19 +46,9 @@ export const AppBar = () => {
 			location.pathname === "/",
 	);
 
-	const trigger = useScrollTrigger({
-		disableHysteresis: true,
-		threshold: 20,
-	});
+	const trigger = useScrollTrigger(20);
 
 	const [showDrawer, setShowDrawer] = useState(false);
-
-	const appBarStyling = useMemo(() => {
-		return {
-			backgroundColor: "transparent",
-			paddingRight: "0 !important",
-		};
-	}, []);
 
 	const _handleNavigateToSearch = useCallback(
 		() => navigate({ to: "/search", search: { query: "" } }),
@@ -84,44 +76,39 @@ export const AppBar = () => {
 	if (display) {
 		return (
 			<>
-				<MuiAppBar
-					style={appBarStyling}
-					className={
-						trigger
-							? "appBar flex flex-row flex-justify-spaced-between elevated"
-							: "appBar flex flex-row flex-justify-spaced-between"
-					}
-					elevation={0}
-					color="transparent"
+				<header
+					className={cn(
+						"appBar fixed inset-x-0 top-0 flex flex-row justify-between bg-transparent",
+						trigger && "elevated",
+					)}
 				>
-					<div className="flex flex-row" style={{ gap: "0.6em" }}>
-						<IconButton onClick={handleDrawerOpen}>
+					<div className="appBar-group flex flex-row gap-[0.6em]">
+						<Button variant="ghost" size="icon-round" onClick={handleDrawerOpen} aria-label={t("nav.openNavigation")}>
 							<span className="material-symbols-rounded">menu</span>
-						</IconButton>
+						</Button>
 						<MemoizeBackButton />
-						<IconButton onClick={handleNavigateToHome}>
+						<Button variant="ghost" size="icon-round" onClick={handleNavigateToHome} aria-label={t("nav.home")}>
 							<span
-								className={
-									location.pathname === "/home"
-										? "material-symbols-rounded fill"
-										: "material-symbols-rounded"
-								}
+								className={cn(
+									"material-symbols-rounded",
+									location.pathname === "/home" && "fill",
+								)}
 							>
 								home
 							</span>
-						</IconButton>
+						</Button>
 					</div>
 
-					<div className="flex flex-row" style={{ gap: "0.6em" }}>
-						<IconButton onClick={toggleSearchDialog}>
+					<div className="appBar-group flex flex-row gap-[0.6em]">
+						<Button variant="ghost" size="icon-round" onClick={toggleSearchDialog} aria-label={t("nav.search")}>
 							<span className="material-symbols-rounded">search</span>
-						</IconButton>
-						<IconButton onClick={handleNavigateToFavorite}>
+						</Button>
+						<Button variant="ghost" size="icon-round" onClick={handleNavigateToFavorite} aria-label={t("nav.favorites")}>
 							<span className="material-symbols-rounded">favorite</span>
-						</IconButton>
+						</Button>
 						<UserAvatarMenu />
 					</div>
-				</MuiAppBar>
+				</header>
 				<NavigationDrawer open={showDrawer} onClose={handleDrawerClose} />
 			</>
 		);

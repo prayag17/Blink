@@ -1,6 +1,4 @@
-import Typography from "@mui/material/Typography";
 import React from "react";
-import { useTranslation } from "@/i18n";
 import { getRuntimeMusic } from "../../utils/date/time";
 import { useAudioPlayback } from "../../utils/store/audioPlayback";
 import LikeButton from "../buttons/likeButton";
@@ -8,9 +6,9 @@ import PlayButton from "../buttons/playButton";
 import "./musicTrack.scss";
 import type { BaseItemDto } from "@jellyfin/sdk/lib/generated-client";
 import { Link } from "@tanstack/react-router";
-import getImageUrlsApi from "@/utils/methods/getImageUrlsApi";
-import { useApiInContext } from "@/utils/store/api";
+import { ItemImage } from "@/components/image/itemImage";
 import lyrics_icon from "../../assets/icons/lyrics.svg";
+import { useTranslation } from "@/i18n";
 
 /**
  * @description Music Track element displayed in ArtistTitlePage and Songs library
@@ -33,45 +31,25 @@ const MusicTrack = ({
 	className?: string;
 }) => {
 	const { t } = useTranslation();
-	const api = useApiInContext((s) => s.api);
 	const [currentTrackItem] = useAudioPlayback((state) => [state.item]);
+	const hasOwnImage = Object.keys(item.ImageTags ?? {}).length > 0;
 
 	return (
 		<div className={`music-track ${className}`}>
 			<div className="music-track-image">
 				<div className="music-track-icon">
-					<span
-						className="material-symbols-rounded"
-						style={{ fontSize: "2em !important" }}
-					>
+					<span className="material-symbols-rounded text-[2em]">
 						music_note
 					</span>
 				</div>
-				<img
+				<ItemImage
 					alt={item.Name ?? "Music Track"}
-					src={
-						api &&
-						getImageUrlsApi(api).getItemImageUrlById(
-							(Object.keys(item.ImageTags ?? {}).length === 0
-								? item.AlbumId
-								: item.Id) ?? "",
-							"Primary",
-							{
-								quality: 70,
-								fillHeight: 128,
-								fillWidth: 128,
-							},
-						)
+					itemId={hasOwnImage ? item.Id : item.AlbumId}
+					tag={
+						hasOwnImage ? item.ImageTags?.Primary : item.AlbumPrimaryImageTag
 					}
-					style={{
-						width: "100%",
-						height: "100%",
-						objectFit: "cover",
-						opacity: 0,
-					}}
-					onLoad={(e) => {
-						e.currentTarget.style.opacity = "1";
-					}}
+					quality={70}
+					hideWhenOutOfView
 				/>
 				<div className="music-track-image-overlay">
 					<PlayButton
@@ -88,15 +66,15 @@ const MusicTrack = ({
 				</div>
 			</div>
 			<div className="music-track-info">
-				<Typography
-					variant="subtitle1"
-					style={{
-						color:
-							item.Id === currentTrackItem?.Id ? "hsl(337, 96%, 56%)" : "white",
-					}}
+				<p
+					className={
+						item.Id === currentTrackItem?.Id
+							? "text-base text-primary"
+							: "text-base text-white"
+					}
 				>
 					{item.Name}
-				</Typography>
+				</p>
 
 				<div
 					style={{
@@ -116,23 +94,13 @@ const MusicTrack = ({
 							style={{ display: "inline-flex", alignItems: "center" }}
 							key={artist.Id}
 						>
-							<Typography
-								variant="subtitle2"
-								style={{
-									textDecoration: "none",
-								}}
-								sx={{
-									fontWeight: "400",
-								}}
+							<Link
+								className="text-sm font-normal text-white no-underline"
+								to="/music/artist/$id"
+								params={{ id: artist.Id ?? "" }}
 							>
-								<Link
-									style={{ textDecoration: "none", color: "white" }}
-									to="/music/artist/$id"
-									params={{ id: artist.Id ?? "" }}
-								>
-									{artist.Name}
-								</Link>
-							</Typography>
+								{artist.Name}
+							</Link>
 							{index !== (item.ArtistItems?.length ?? 0) - 1 && (
 								<span
 									style={{
@@ -146,9 +114,7 @@ const MusicTrack = ({
 					))}
 				</div>
 			</div>
-			<Typography variant="subtitle1">
-				{getRuntimeMusic(item.RunTimeTicks ?? 0)}
-			</Typography>
+			<p className="text-base">{getRuntimeMusic(item.RunTimeTicks ?? 0)}</p>
 			<LikeButton
 				itemId={item.Id}
 				isFavorite={item.UserData?.IsFavorite}

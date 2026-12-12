@@ -49,10 +49,18 @@
 			max-width: 11em;
 		}
 	}
+	// Use `clip`, not `hidden`: `overflow-x: hidden` silently turns overflow-y
+	// into `auto`, making these fit-content wrappers scroll containers. Any
+	// sub-pixel overflow then shows a scrollbar, which narrows the virtualized
+	// grid, which resizes the cards, which removes the scrollbar... (the cards
+	// "vibrate"). The page itself scrolls on the window.
+	&.scrollY {
+		overflow-x: clip;
+		overflow-y: visible;
+	}
 	&-items {
 		height: fit-content;
-		overflow-y: auto;
-		overflow-x: hidden;
+		overflow-x: clip;
 		padding: 1.5em $page-margin;
 		// padding-top: 4em;
 		&-header {
@@ -68,23 +76,9 @@
 			border-radius: 100px;
 			overflow: hidden;
 			z-index: 1000;
-			&::after {
-				content: "";
-				position: absolute;
-				inset: 0 -0.35em;
-				pointer-events: none;
-				border-radius: inherit;
-				
-                @include glass-effect;
-
-				opacity: 0;
-				z-index: -1;
-				transition: all $transition-time-fast;
-			}
+			@include glass-bar;
 			&.scrolling {
-				&::after {
-					opacity: 1;
-				}
+				@include glass-bar-active;
 			}
 		}
 		&-options {

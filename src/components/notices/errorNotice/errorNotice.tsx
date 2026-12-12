@@ -1,6 +1,3 @@
-import Box from "@mui/material/Box";
-import { red } from "@mui/material/colors";
-import Typography from "@mui/material/Typography";
 import React from "react";
 import { useTranslation } from "@/i18n";
 
@@ -8,61 +5,24 @@ export const ErrorNotice = ({ error }: { error?: Error }) => {
 	const { t } = useTranslation();
 	console.error(error);
 	return (
-		<Box
-			sx={{
-				width: "100%",
-				height: "100vh",
-				display: "flex",
-				justifyContent: "center",
-				alignItems: "center",
-				flexFlow: "column",
-				// opacity: 0.2,
-			}}
-		>
+		<div role="alert" className="flex h-screen w-full flex-col items-center justify-center">
 			<div
-				className="material-symbols-rounded animate-icon"
-				style={{
-					fontSize: "10em",
-					color: red[800],
-					//@ts-ignore
-					"--clr": "rgb(198 40 40 / 30%)",
-					fontVariationSettings: '"FILL" 1, "wght" 400, "GRAD" 25, "opsz" 60',
-				}}
+				className="material-symbols-rounded animate-icon text-[10em] text-[#c62828]"
+				style={
+					{
+						"--clr": "rgb(198 40 40 / 30%)",
+						fontVariationSettings: '"FILL" 1, "wght" 400, "GRAD" 25, "opsz" 60',
+					} as React.CSSProperties
+				}
 			>
 				error
 			</div>
-			<Typography
-				variant="h3"
-				sx={{
-					color: "white",
-					fontWeight: 300,
-				}}
-			>
-				{t("common.somethingWentWrongDot")}
-			</Typography>
-			<Typography
-				variant="body2"
-				component="pre"
-				style={{
-					padding: "0.5em",
-					background: "rgb(0 0 0 / 1)",
-					borderRadius: "8px",
-					border: "2px dashed rgb(255 255 255 / 0.5)",
-					maxWidth: "40em",
-					maxHeight: "20em",
-					overflow: "auto",
-					marginTop: "1em",
-					whiteSpace: "pre-wrap",
-				}}
-				sx={{
-					color: "grey.400",
-					fontFamily: "JetBrains Mono Variable",
-				}}
-			>
+			<h1 className="text-5xl font-light text-white">{t("common.somethingWentWrongDot")}</h1>
+			<pre className="mt-4 max-h-[20em] max-w-[40em] overflow-auto rounded-lg border-2 border-dashed border-white/50 bg-black p-2 font-mono text-sm whitespace-pre-wrap text-neutral-400">
 				{error
 					? error.stack || `${error.name}: ${error.message}`
 					: t("common.unknownError")}
-			</Typography>
-		</Box>
+			</pre>
+		</div>
 	);
 };

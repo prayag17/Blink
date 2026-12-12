@@ -1,8 +1,5 @@
 import { BaseItemKind, SortOrder } from "@jellyfin/sdk/lib/generated-client";
 import { getLibraryApi } from "@jellyfin/sdk/lib/utils/api/library-api";
-import Box from "@mui/material/Box";
-import CircularProgress from "@mui/material/CircularProgress";
-import Typography from "@mui/material/Typography";
 import { useQuery } from "@tanstack/react-query";
 import React, { useLayoutEffect, useMemo } from "react";
 import LikeButton from "@/components/buttons/likeButton";
@@ -11,20 +8,23 @@ import { Card } from "@/components/card/card";
 import CardScroller from "@/components/cardScroller/cardScroller";
 import { ErrorNotice } from "@/components/notices/errorNotice/errorNotice";
 import { getTypeIcon } from "@/components/utils/iconsCollection";
-import { useTranslation } from "@/i18n";
 import { getRuntimeCompact } from "@/utils/date/time";
 import { useBackdropStore } from "@/utils/store/backdrop";
 import "./album.scss";
 
-import { Chip } from "@mui/material";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { createPortal } from "react-dom";
 import AlbumMusicTrack from "@/components/albumMusicTrack";
+import Image from "@/components/image";
 import ShowMoreText from "@/components/showMoreText";
 import TagChip from "@/components/tagChip";
-import getImageUrlsApi from "@/utils/methods/getImageUrlsApi";
+import { Badge } from "@/components/ui/badge";
+import { Spinner } from "@/components/ui/spinner";
+import getPosterUrl from "@/utils/methods/getPosterUrl";
 import { useApiInContext } from "@/utils/store/api";
 import { useCentralStore } from "@/utils/store/central";
+import { morphTarget } from "@/utils/viewTransition";
+import { useTranslation } from "@/i18n";
 
 export const Route = createFileRoute("/_api/music/album/$id")({
 	component: MusicAlbumTitlePage,
@@ -123,63 +123,44 @@ function MusicAlbumTitlePage() {
 
 	if (item.isPending || similarItems.isPending) {
 		return (
-			<Box
-				sx={{
-					width: "100%",
-					height: "100vh",
-					display: "flex",
-					alignItems: "center",
-					justifyContent: "center",
-				}}
-			>
-				<CircularProgress />
-			</Box>
+			<div className="flex h-screen w-full items-center justify-center">
+				<Spinner className="size-10 text-primary" />
+			</div>
 		);
 	}
 	if (item.isSuccess && item.data && similarItems.isSuccess) {
 		return (
 			<div key={id} className="scrollY padded-top item item-album">
 				<div className="item-info">
-					<Typography className="item-info-name" variant="h3">
-						{item.data?.Name}
-					</Typography>
+					<h1 className="item-info-name text-5xl">{item.data?.Name}</h1>
 					<div className="flex flex-align-center item-info-album-info">
-						{/* @ts-ignore - Using Link as component  */}
-						<Link
-							to="/music/artist/$id"
-							params={{ id: item.data.AlbumArtists?.[0].Id ?? "" }}
+						<Badge
+							variant="secondary"
+							asChild
+							className="h-8 px-3 text-sm text-foreground"
 						>
-							<Chip
-								// component={Link}
-								className="flex flex-align-center"
-								style={{
-									color: "white",
-									textDecoration: "none",
-								}}
-								icon={
-									<span
-										className="material-symbols-rounded fill"
-										style={{
-											paddingLeft: "0.25em",
-										}}
-									>
-										artist
-									</span>
-								}
-								label={item.data.AlbumArtist}
-							/>
-						</Link>
-						<Typography className="opacity-07">
-							{item.data.ProductionYear}
-						</Typography>
-						<Typography className="opacity-07">
+							<Link
+								to="/music/artist/$id"
+								params={{ id: item.data.AlbumArtists?.[0].Id ?? "" }}
+							>
+								<span
+									className="material-symbols-rounded fill text-lg"
+									data-icon="inline-start"
+								>
+									artist
+								</span>
+								{item.data.AlbumArtist}
+							</Link>
+						</Badge>
+						<p className="opacity-07">{item.data.ProductionYear}</p>
+						<p className="opacity-07">
 							{(musicTracks.data?.TotalRecordCount ?? 0) > 1
 								? `${musicTracks.data?.TotalRecordCount} songs`
 								: "Single"}
-						</Typography>
-						<Typography className="opacity-07">
+						</p>
+						<p className="opacity-07">
 							{getRuntimeCompact(item.data.CumulativeRunTimeTicks ?? 0)}
-						</Typography>
+						</p>
 					</div>
 					<div className="item-info-buttons">
 						<PlayButton
@@ -210,16 +191,12 @@ function MusicAlbumTitlePage() {
 										>
 											album
 										</span>
-										<Typography variant="h5">Disc {disc}</Typography>
+										<h2 className="text-2xl">Disc {disc}</h2>
 									</div>
 									<div className="item-info-track header">
 										<span className="material-symbols-rounded index">tag</span>
-										<Typography variant="subtitle1">
-											{t("common.title")}
-										</Typography>
-										<Typography variant="subtitle1">
-											{t("common.duration")}
-										</Typography>
+										<span className="text-base">{t("common.title")}</span>
+										<span className="text-base">{t("common.duration")}</span>
 									</div>
 									{musicTracks.data?.Items?.map(
 										(track, index) =>
@@ -238,12 +215,8 @@ function MusicAlbumTitlePage() {
 							<div>
 								<div className="item-info-track header">
 									<span className="material-symbols-rounded index">tag</span>
-									<Typography variant="subtitle1">
-										{t("common.title")}
-									</Typography>
-									<Typography variant="subtitle1">
-										{t("common.duration")}
-									</Typography>
+									<span className="text-base">{t("common.title")}</span>
+									<span className="text-base">{t("common.duration")}</span>
 								</div>
 								{musicTracks.data?.Items?.map((track, index) => (
 									<AlbumMusicTrack
@@ -259,22 +232,25 @@ function MusicAlbumTitlePage() {
 				</div>
 				{createPortal(
 					<div className="item-info-sidebar">
-						<div className="item-info-sidebar-image-container">
+						<div
+							className="item-info-sidebar-image-container"
+							{...morphTarget("poster", item.data.Id)}
+						>
 							{item.data.ImageTags?.Primary ? (
-								<img
+								<Image
+									// Same URL a card preloads on click, so a morph finds it decoded.
+									layout="intrinsic"
 									className="item-info-sidebar-image"
 									alt={item.data.Name ?? "Album"}
 									src={
 										api &&
-										getImageUrlsApi(api).getItemImageUrlById(
+										getPosterUrl(
+											api,
 											item.data.Id ?? "",
-											"Primary",
-											{
-												tag: item.data.ImageTags.Primary,
-												quality: 90,
-											},
+											item.data.ImageTags.Primary,
 										)
 									}
+									priority
 								/>
 							) : (
 								<div className="item-info-sidebar-icon">

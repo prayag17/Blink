@@ -1,15 +1,11 @@
-import React from "react";
-
-import { Skeleton } from "@mui/material";
 import { motion } from "motion/react";
+import React from "react";
+import { Skeleton } from "@/components/ui/skeleton";
 
 const ItemSkeleton = () => {
 	return (
 		<motion.div
-			className="item item-detail-page item-default scrollY padded-top flex flex-column"
-			style={{
-				width: "100vw",
-			}}
+			className="item item-detail-page item-default scrollY padded-top flex flex-column w-screen"
 			initial={{
 				opacity: 0,
 			}}
@@ -21,104 +17,30 @@ const ItemSkeleton = () => {
 			}}
 		>
 			<div className="item-hero">
-				<div
-					className="item-hero-image-container"
-					style={{
-						aspectRatio: 0.6666,
-						boxShadow: "0 0 black",
-					}}
-				>
-					<Skeleton
-						variant="rounded"
-						style={{
-							height: "50vh",
-						}}
-					/>
+				<div className="item-hero-image-container aspect-[0.6666] shadow-none">
+					<Skeleton className="h-[50vh] rounded-xl" />
 				</div>
-				<div
-					className="item-hero-detail flex flex-column"
-					style={
-						{
-							// width: "50vw",
-						}
-					}
-				>
-					<Skeleton variant="text" sx={{ fontSize: "4rem" }} width="50%" />
-					{/* </Typography> */}
-
-					<div
-						className="item-hero-buttons-container flex flex-row"
-						style={{
-							width: "70%",
-							gap: "1em",
-							justifyContent: "flex-start",
-						}}
-					>
-						<Skeleton
-							width="10rem"
-							height="3rem"
-							sx={{
-								fontSize: "3rem",
-								borderRadius: "3em",
-								transform: "scale(1)",
-							}}
-						/>
-						<div className="flex flex-row" style={{ gap: "1em" }}>
-							<Skeleton
-								width="3rem"
-								height="3rem"
-								sx={{
-									fontSize: "3rem",
-									borderRadius: "3em",
-									transform: "scale(1)",
-									aspectRatio: "1",
-								}}
-							/>
-							<Skeleton
-								width="3rem"
-								height="3rem"
-								sx={{
-									fontSize: "3rem",
-									borderRadius: "3em",
-									transform: "scale(1)",
-									aspectRatio: "1",
-								}}
-							/>
+				<div className="item-hero-detail flex flex-column gap-4">
+					<Skeleton className="h-16 w-1/2" />
+					<div className="item-hero-buttons-container flex w-[70%] flex-row justify-start gap-4">
+						<Skeleton className="h-12 w-40 rounded-full" />
+						<div className="flex flex-row gap-4">
+							<Skeleton className="size-12 rounded-full" />
+							<Skeleton className="size-12 rounded-full" />
 						</div>
 					</div>
 				</div>
 			</div>
 			<div className="item-detail">
-				<div style={{ width: "100%" }}>
-					<Skeleton variant="text" />
-					<Skeleton variant="text" />
-					<Skeleton variant="text" />
+				<div className="flex w-full flex-col gap-2">
+					<Skeleton className="h-4 w-full" />
+					<Skeleton className="h-4 w-full" />
+					<Skeleton className="h-4 w-full" />
 				</div>
-				<div
-					style={{
-						width: "100%",
-					}}
-				>
-					<Skeleton
-						variant="rounded"
-						sx={{
-							fontSize: "2.4rem",
-							mb: 1,
-						}}
-					/>
-					<Skeleton
-						variant="rounded"
-						sx={{
-							fontSize: "2.4rem",
-							mb: 1,
-						}}
-					/>
-					<Skeleton
-						variant="rounded"
-						sx={{
-							fontSize: "2.4rem",
-						}}
-					/>
+				<div className="flex w-full flex-col gap-2">
+					<Skeleton className="h-10 w-full" />
+					<Skeleton className="h-10 w-full" />
+					<Skeleton className="h-10 w-full" />
 				</div>
 			</div>
 		</motion.div>

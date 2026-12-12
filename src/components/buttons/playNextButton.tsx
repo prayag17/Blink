@@ -1,5 +1,5 @@
 import { getUserApi } from "@jellyfin/sdk/lib/utils/api/user-api";
-import { IconButton } from "@mui/material";
+import { Button } from "@/components/ui/button";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import React from "react";
 import { useApiInContext } from "@/utils/store/api";
@@ -30,9 +30,9 @@ const PlayNextButton = () => {
 	useQueue((state) => [state.tracks, state.currentItemIndex, state.repeatMode]);
 	const hasNext = getNextTrackIndex() !== undefined;
 	return (
-		<IconButton disabled={!hasNext} onClick={() => handlePlayNext.mutate()}>
+		<Button variant="ghost" size="icon-round" disabled={!hasNext} onClick={() => handlePlayNext.mutate()}>
 			<span className="material-symbols-rounded">skip_next</span>
-		</IconButton>
+		</Button>
 	);
 };
 

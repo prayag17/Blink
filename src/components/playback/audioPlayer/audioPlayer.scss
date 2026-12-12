@@ -31,7 +31,7 @@ $art-size: 48px;
 		gap: 0.75rem;
 		min-width: 0;
 
-		> .MuiIconButton-root {
+		> [data-slot="button"] {
 			flex-shrink: 0;
 			color: rgb(255 255 255 / 0.75);
 			.material-symbols-rounded {
@@ -139,7 +139,7 @@ $art-size: 48px;
 		.player-controls {
 			gap: 0.5rem !important;
 
-			.MuiFab-root {
+			.player-controls-fab {
 				width: 36px;
 				height: 36px;
 				min-height: 36px;
@@ -155,23 +155,24 @@ $art-size: 48px;
 	&-progress {
 		gap: 0.6rem !important;
 
-		.MuiTypography-root {
+		.player-progress-time {
 			min-width: 2.75em !important;
 			font-size: 0.7rem;
 			opacity: 0.6 !important;
 		}
 
-		.MuiSlider-root {
+		[data-slot="slider"] {
 			padding: 8px 0;
 		}
-		.MuiSlider-thumb {
+		[data-slot="slider-thumb"] {
 			width: 10px;
 			height: 10px;
 			opacity: 0;
 			transition: opacity 0.15s ease;
 		}
-		&:hover .MuiSlider-thumb,
-		.MuiSlider-root.Mui-active .MuiSlider-thumb {
+		&:hover [data-slot="slider-thumb"],
+		[data-slot="slider-thumb"]:focus-visible,
+		[data-slot="slider-thumb"]:active {
 			opacity: 1;
 		}
 	}
@@ -183,7 +184,7 @@ $art-size: 48px;
 		gap: 0.25rem;
 		min-width: 0;
 
-		.MuiIconButton-root {
+		[data-slot="button"] {
 			color: rgb(255 255 255 / 0.75);
 			&:hover {
 				color: white;
@@ -197,15 +198,14 @@ $art-size: 48px;
 		min-width: 0;
 
 		// Secondary control: neutral and compact
-		.MuiSlider-root {
+		[data-slot="slider"] {
 			width: 5.5rem !important;
-			color: rgb(255 255 255 / 0.85);
 		}
 	}
 
 	@media (max-width: 900px) {
 		.audio-player-volume,
-		.audio-player-progress .MuiTypography-root {
+		.audio-player-progress .player-progress-time {
 			display: none;
 		}
 	}
@@ -217,7 +217,7 @@ $art-size: 48px;
 		width: calc(100% - 1rem);
 		height: 64px;
 
-		.audio-player-center .player-controls > :not(:has(.MuiFab-root)),
+		.audio-player-center .player-controls > :not(:has(.player-controls-fab)),
 		.audio-player-progress {
 			display: none;
 		}

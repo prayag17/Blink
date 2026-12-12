@@ -1,21 +1,24 @@
 import type { BaseItemKind } from "@jellyfin/sdk/lib/generated-client";
 import { ItemSortBy, SortOrder } from "@jellyfin/sdk/lib/generated-client";
 import { getLibraryApi } from "@jellyfin/sdk/lib/utils/api/library-api";
-import {
-	AppBar,
-	Chip,
-	IconButton,
-	MenuItem,
-	TextField,
-	Typography,
-	useScrollTrigger,
-} from "@mui/material";
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { getRouteApi, useNavigate } from "@tanstack/react-router";
-import type { ChangeEvent } from "react";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { useShallow } from "zustand/shallow";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { useTranslation } from "@/i18n";
+import {
+	Select,
+	SelectContent,
+	SelectGroup,
+	SelectItem,
+	SelectLabel,
+	SelectTrigger,
+	SelectValue,
+} from "@/components/ui/select";
+import { cn } from "@/lib/utils";
+import useScrollTrigger from "@/utils/hooks/useScrollTrigger";
 import { AVAILABLE_VIEWS, SORT_BY_OPTIONS } from "@/utils/constants/library";
 import { getLibraryQueryOptions } from "@/utils/queries/library";
 // import removed: header reads name/count from Zustand slice
@@ -95,10 +98,7 @@ export const LibraryHeader = () => {
 	const currentLibrary = useSuspenseQuery(
 		getLibraryQueryOptions(api, user?.Id, currentLibraryId),
 	);
-	const scrollTrigger = useScrollTrigger({
-		disableHysteresis: true,
-		threshold: 20,
-	});
+	const scrollTrigger = useScrollTrigger(20);
 
 	const compatibleViews = useMemo(
 		() =>
@@ -143,13 +143,12 @@ export const LibraryHeader = () => {
 		currentLibrary.data.CollectionType,
 	]);
 
-	const handleChangeViewType = (e: ChangeEvent<HTMLInputElement>) => {
-		const next = e.target.value as unknown as BaseItemKind | "Artist";
+	const handleChangeViewType = (value: string) => {
+		const next = value as BaseItemKind | "Artist";
 		if (currentLibraryId)
 			updateLibrary(currentLibraryId, { currentViewType: next });
 	};
-	const handleChangeSortBy = (e: ChangeEvent<HTMLInputElement>) => {
-		const next = e.target.value as unknown as string;
+	const handleChangeSortBy = (next: string) => {
 		if (currentLibraryId) updateLibrary(currentLibraryId, { sortBy: next });
 	};
 	const handleSortAscendingToggle = () => {
@@ -226,11 +225,6 @@ export const LibraryHeader = () => {
 		[normalizedViewType, currentLibrary.data.CollectionType],
 	);
 
-	const appBarStyling = useMemo(
-		() => ({ backgroundColor: "transparent", paddingRight: "0 !important" }),
-		[],
-	);
-
 	// Read values from Zustand: name set by route, count set by grid
 	const libraryName = libraryNameFromStore ?? currentLibrary.data.Name;
 	const totalCount = itemsTotalCount;
@@ -259,143 +253,155 @@ export const LibraryHeader = () => {
 
 	return (
 		<>
-			<AppBar
-				className={
-					scrollTrigger
-						? "library-header scrolling flex flex-row"
-						: "library-header flex flex-row"
-				}
-				style={appBarStyling}
-				elevation={0}
-				color="transparent"
+			<header
+				className={cn(
+					"library-header flex flex-row bg-transparent",
+					scrollTrigger && "scrolling",
+				)}
 			>
 				<div className="flex flex-row" style={{ gap: "0.6em" }}>
-					<IconButton onClick={handleDrawerOpen}>
-						<div className="material-symbols-rounded">menu</div>
-					</IconButton>
+					<Button
+						variant="ghost"
+						size="icon-round"
+						onClick={handleDrawerOpen}
+						aria-label={t("nav.openNavigation")}
+					>
+						<span className="material-symbols-rounded">menu</span>
+					</Button>
 					<MemoizeBackButton />
-					<IconButton onClick={handleNavigateToHome}>
-						<div
-							className={
-								location.pathname === "/home"
-									? "material-symbols-rounded fill"
-									: "material-symbols-rounded"
-							}
+					<Button
+						variant="ghost"
+						size="icon-round"
+						onClick={handleNavigateToHome}
+						aria-label={t("nav.home")}
+					>
+						<span
+							className={cn(
+								"material-symbols-rounded",
+								location.pathname === "/home" && "fill",
+							)}
 						>
 							home
-						</div>
-					</IconButton>
+						</span>
+					</Button>
 				</div>
 				<div
-					className="flex flex-row library-header-center"
+					className="flex flex-row items-center library-header-center"
 					style={{ gap: "0.6em" }}
 				>
 					<div
 						className="library-title-count flex flex-row flex-align-center"
-						title={`${libraryName}${typeof totalCount === "number" ? ` · ${totalCount.toLocaleString()} items` : ""}`}
+						title={
+							typeof totalCount === "number"
+								? t("library.itemsCount", {
+										name: libraryName ?? "",
+										count: totalCount.toLocaleString(),
+									})
+								: (libraryName ?? undefined)
+						}
 					>
-						<Typography variant="subtitle1" noWrap align="center">
+						<span className="truncate text-center text-base">
 							{libraryName}
-						</Typography>
+						</span>
 						{typeof totalCount === "number" && (
-							<Chip label={totalCount} sx={{ px: 0.5, ml: 1 }} />
+							<Badge variant="secondary" className="ml-2">
+								{totalCount}
+							</Badge>
 						)}
 					</div>
-					<TextField
-						select
-						size="small"
+					<Select
 						value={String(normalizedViewType)}
-						onChange={handleChangeViewType}
-						slotProps={{
-							select: {
-								MenuProps: {
-									slotProps: { paper: { className: "glass-menu-paper" } },
-								},
-							},
-						}}
+						onValueChange={handleChangeViewType}
 					>
-						<MenuItem disabled value="">
-							<Typography variant="overline" color="textSecondary">
-								{t("common.view")}
-							</Typography>
-						</MenuItem>
-						{compatibleViews.map((v) => (
-							<MenuItem key={String(v.value)} value={String(v.value)}>
-								{t(v.titleKey)}
-							</MenuItem>
-						))}
-					</TextField>
-					<IconButton
+						<SelectTrigger aria-label={t("common.view")}>
+							<SelectValue />
+						</SelectTrigger>
+						<SelectContent position="popper">
+							<SelectGroup>
+								<SelectLabel>{t("common.view")}</SelectLabel>
+								{compatibleViews.map((v) => (
+									<SelectItem key={String(v.value)} value={String(v.value)}>
+										{t(v.titleKey)}
+									</SelectItem>
+								))}
+							</SelectGroup>
+						</SelectContent>
+					</Select>
+					<Button
+						variant="ghost"
+						size="icon-round"
 						onClick={handleSortAscendingToggle}
 						aria-label={t("library.sort.toggleOrder")}
 					>
-						<div
+						<span
 							className="material-symbols-rounded"
 							style={{
 								transform: sortAscending ? "rotateX(0deg)" : "rotateX(180deg)",
 							}}
 						>
 							sort
-						</div>
-					</IconButton>
-					<TextField
-						select
-						size="small"
+						</span>
+					</Button>
+					<Select
 						value={normalizedSortBy}
-						onChange={handleChangeSortBy}
+						onValueChange={handleChangeSortBy}
 						disabled={disableSortOption}
-						slotProps={{
-							select: {
-								MenuProps: {
-									slotProps: { paper: { className: "glass-menu-paper" } },
-								},
-							},
-						}}
 					>
-						<MenuItem disabled value="">
-							<Typography variant="overline" color="textSecondary">
-								{t("common.sortBy")}
-							</Typography>
-						</MenuItem>
-						{SORT_BY_OPTIONS.map((option) => {
-							const isCompatible =
-								option.compatibleViewTypes?.includes(currentViewType as any) ||
-								option.compatibleCollectionTypes?.includes(
-									currentLibrary.data.CollectionType as any,
-								);
-							if (!isCompatible) return null;
-							const valueStr = Array.isArray(option.value)
-								? option.value.join(",")
-								: option.value;
-							return (
-								<MenuItem
-									key={
-										Array.isArray(option.value)
-											? option.value.join(",")
-											: option.value
-									}
-									value={valueStr}
-									onMouseEnter={() =>
-										prefetchItems(String(valueStr), sortAscending)
-									}
-								>
-									{t(option.titleKey)}
-								</MenuItem>
-							);
-						})}
-					</TextField>
+						<SelectTrigger aria-label={t("library.sort.by")}>
+							<SelectValue />
+						</SelectTrigger>
+						<SelectContent position="popper">
+							<SelectGroup>
+								<SelectLabel>{t("common.sortBy")}</SelectLabel>
+								{SORT_BY_OPTIONS.map((option) => {
+									const isCompatible =
+										option.compatibleViewTypes?.includes(
+											currentViewType as any,
+										) ||
+										option.compatibleCollectionTypes?.includes(
+											currentLibrary.data.CollectionType as any,
+										);
+									if (!isCompatible) return null;
+									const valueStr = Array.isArray(option.value)
+										? option.value.join(",")
+										: option.value;
+									return (
+										<SelectItem
+											key={valueStr}
+											value={valueStr}
+											onMouseEnter={() =>
+												prefetchItems(String(valueStr), sortAscending)
+											}
+										>
+											{t(option.titleKey)}
+										</SelectItem>
+									);
+								})}
+							</SelectGroup>
+						</SelectContent>
+					</Select>
 					<FiltersDialogTrigger />
 				</div>
 				<div className="flex flex-row" style={{ gap: "0.6em" }}>
-					<IconButton onClick={toggleSearchDialog}>
-						<div className="material-symbols-rounded">search</div>
-					</IconButton>
-					<IconButton onClick={handleNavigateToFavorite}>
-						<div className="material-symbols-rounded">favorite</div>
-					</IconButton>
+					<Button
+						variant="ghost"
+						size="icon-round"
+						onClick={toggleSearchDialog}
+						aria-label={t("common.search")}
+					>
+						<span className="material-symbols-rounded">search</span>
+					</Button>
+					<Button
+						variant="ghost"
+						size="icon-round"
+						onClick={handleNavigateToFavorite}
+						aria-label={t("common.favorites")}
+					>
+						<span className="material-symbols-rounded">favorite</span>
+					</Button>
 					<UserAvatarMenu />
 				</div>
-			</AppBar>
+			</header>
 			<NavigationDrawer open={showDrawer} onClose={handleDrawerClose} />
 		</>
 	);

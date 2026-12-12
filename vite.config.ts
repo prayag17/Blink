@@ -1,11 +1,12 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
+import tailwindcss from "@tailwindcss/vite";
 import svgr from "vite-plugin-svgr";
 import wasm from "vite-plugin-wasm";
 import { tanstackRouter } from '@tanstack/router-vite-plugin'
 import path from "path";
 
-const plugins = [react(), svgr(), tanstackRouter(), wasm()];
+const plugins = [react(), tailwindcss(), svgr(), tanstackRouter(), wasm()];
 
 export default defineConfig({
   plugins: plugins,

@@ -5,14 +5,8 @@ import {
 } from "@jellyfin/sdk/lib/generated-client";
 import { getLibraryApi } from "@jellyfin/sdk/lib/utils/api/library-api";
 import { getShowApi } from "@jellyfin/sdk/lib/utils/api/show-api";
-import Chip from "@mui/material/Chip";
-import CircularProgress from "@mui/material/CircularProgress";
-import Divider from "@mui/material/Divider";
-import MenuItem from "@mui/material/MenuItem";
-import TextField from "@mui/material/TextField";
-import Typography from "@mui/material/Typography";
 import { useQuery } from "@tanstack/react-query";
-import { useNavigate } from "@tanstack/react-router";
+import { getRouteApi, useNavigate } from "@tanstack/react-router";
 import { motion } from "motion/react";
 import React from "react";
 import LikeButton from "@/components/buttons/likeButton";
@@ -20,9 +14,21 @@ import MarkPlayedButton from "@/components/buttons/markPlayedButton";
 import PlayButton from "@/components/buttons/playButton";
 import { Card } from "@/components/card/card";
 import CardScroller from "@/components/cardScroller/cardScroller";
+import { ItemImage } from "@/components/image/itemImage";
 import EpisodeSkeleton from "@/components/skeleton/episode";
 import { SeasonSelectorSkeleton } from "@/components/skeleton/seasonSelector";
+import { Badge } from "@/components/ui/badge";
 import { useTranslation } from "@/i18n";
+import {
+	Select,
+	SelectContent,
+	SelectGroup,
+	SelectItem,
+	SelectTrigger,
+	SelectValue,
+} from "@/components/ui/select";
+import { Separator } from "@/components/ui/separator";
+import { Spinner } from "@/components/ui/spinner";
 import { getRuntimeCompact, getRuntimeMusic } from "@/utils/date/time";
 import useDefaultSeason from "@/utils/hooks/useDefaultSeason";
 import getImageUrlsApi from "@/utils/methods/getImageUrlsApi";
@@ -31,10 +37,13 @@ import {
 	getSpecialFeaturesQueryOptions,
 } from "@/utils/queries/itemDetail";
 import { useApiInContext } from "@/utils/store/api";
+import { useBackdropPreferences } from "@/utils/store/backdropPreferences";
 import { useCentralStore } from "@/utils/store/central";
 import CastAndCrew from "../castAndCrew";
 import ItemDetailLayout, { ExternalLinks } from "../itemDetailLayout";
 import SimilarItems from "../similarItems";
+
+const itemRoute = getRouteApi("/_api/item/$id");
 
 const getEpisodeDateString = (date: Date) =>
 	new Intl.DateTimeFormat(navigator.language ?? "en-US", {
@@ -53,7 +62,12 @@ const SeriesView = ({ item }: { item: BaseItemDto }) => {
 		getSpecialFeaturesQueryOptions(api, user?.Id, id),
 	);
 
-	const [currentSeason, setCurrentSeason] = useDefaultSeason(seasons, id);
+	const { season: requestedSeasonId } = itemRoute.useSearch();
+	const [currentSeason, setCurrentSeason] = useDefaultSeason(
+		seasons,
+		id,
+		requestedSeasonId,
+	);
 	const currentSeasonId = seasons.data?.Items?.[currentSeason]?.Id;
 
 	const currentSeasonItem = useQuery({
@@ -89,9 +103,12 @@ const SeriesView = ({ item }: { item: BaseItemDto }) => {
 		refetchOnWindowFocus: true,
 	});
 
-	// Prefer the selected season's backdrop over the series one.
+	// Prefer the selected season's backdrop over the series one, unless
+	// season backdrops are turned off in settings.
+	const seasonBackdrops = useBackdropPreferences((s) => s.seasonBackdrops);
 	const season = currentSeasonItem.data;
-	const backdropOwner = season?.BackdropImageTags?.length ? season : item;
+	const backdropOwner =
+		seasonBackdrops && season?.BackdropImageTags?.length ? season : item;
 	const backdropTag = backdropOwner.BackdropImageTags?.[0];
 	const backdropSrc =
 		api && backdropTag
@@ -116,7 +133,8 @@ const SeriesView = ({ item }: { item: BaseItemDto }) => {
 					item={item}
 					itemType={BaseItemKind.Series}
 					userId={user?.Id}
-					buttonProps={{ fullWidth: true }}
+					fullWidth
+					morphRole="target"
 				/>
 			}
 			main={<ExternalLinks item={item} />}
@@ -134,26 +152,20 @@ const SeriesView = ({ item }: { item: BaseItemDto }) => {
 							paddingBottom: " 0.5em",
 						}}
 					>
-						<div style={{ display: "flex", gap: "1em" }}>
-							<Typography variant="h5">
+						<div className="flex items-center gap-4">
+							<h2 className="text-2xl">
 								{seasons.data?.Items?.[currentSeason]?.Name}
-							</Typography>
-							<Chip
-								label={
-									episodes.isPending ? (
-										<CircularProgress
-											size={20}
-											style={{
-												display: "flex",
-												alignItems: "center",
-												justifyContent: "center",
-											}}
-										/>
-									) : (
-										episodes.data?.TotalRecordCount
-									)
-								}
-							/>
+							</h2>
+							<Badge
+								variant="secondary"
+								className="h-8 min-w-8 text-sm [&>svg]:size-4!"
+							>
+								{episodes.isPending ? (
+									<Spinner />
+								) : (
+									episodes.data?.TotalRecordCount
+								)}
+							</Badge>
 						</div>
 						<div style={{ display: "flex", gap: "0.75em" }}>
 							{season && (
@@ -174,10 +186,10 @@ const SeriesView = ({ item }: { item: BaseItemDto }) => {
 									/>
 								</>
 							)}
-							<TextField
-								value={currentSeason}
-								onChange={(e) => {
-									const seasonIndex = Number(e.target.value);
+							<Select
+								value={String(currentSeason)}
+								onValueChange={(value) => {
+									const seasonIndex = Number(value);
 									if (Number.isFinite(seasonIndex)) {
 										setCurrentSeason(seasonIndex);
 										sessionStorage.setItem(
@@ -186,21 +198,23 @@ const SeriesView = ({ item }: { item: BaseItemDto }) => {
 										);
 									}
 								}}
-								select
-								slotProps={{
-									select: { MenuProps: { disableScrollLock: true } },
-								}}
-								size="small"
 							>
-								{seasons.data?.Items?.map((seasonItem, index) => (
-									<MenuItem key={seasonItem.Id} value={index}>
-										{seasonItem.Name}
-									</MenuItem>
-								))}
-							</TextField>
+								<SelectTrigger aria-label="Season">
+									<SelectValue />
+								</SelectTrigger>
+								<SelectContent position="popper" align="end">
+									<SelectGroup>
+										{seasons.data?.Items?.map((seasonItem, index) => (
+											<SelectItem key={seasonItem.Id} value={String(index)}>
+												{seasonItem.Name}
+											</SelectItem>
+										))}
+									</SelectGroup>
+								</SelectContent>
+							</Select>
 						</div>
 					</div>
-					<Divider />
+					<Separator />
 					<div className="item-detail-episode-container">
 						{episodes.isPending ? (
 							<EpisodeSkeleton />
@@ -222,11 +236,11 @@ const SeriesView = ({ item }: { item: BaseItemDto }) => {
 									style={{ width: "100%" }}
 									className="item-detail-episode"
 								>
-									<Typography variant="subtitle1" sx={{ textAlign: "center" }}>
+									<p className="text-center text-base">
 										{episode.IndexNumberEnd
 											? `${episode.IndexNumber} / ${episode.IndexNumberEnd}`
 											: (episode.IndexNumber ?? 0)}
-									</Typography>
+									</p>
 									<div
 										className={
 											episode.UserData?.Played
@@ -240,11 +254,7 @@ const SeriesView = ({ item }: { item: BaseItemDto }) => {
 												itemType={BaseItemKind.Episode}
 												userId={user?.Id}
 												size="medium"
-												buttonProps={{
-													//@ts-expect-error
-													color: "white",
-													style: { color: "black " },
-												}}
+												variant="contrast"
 												iconOnly
 											/>
 										</div>
@@ -253,20 +263,19 @@ const SeriesView = ({ item }: { item: BaseItemDto }) => {
 												tv_gen
 											</span>
 										</div>
-										<img
+										<ItemImage
 											alt={episode.Name ?? ""}
-											src={
-												api &&
-												getImageUrlsApi(api).getItemImageUrlById(
-													episode.Id ?? "",
-													"Primary",
-													{ tag: episode.ImageTags?.Primary, fillHeight: 300 },
-												)
+											itemId={episode.Id}
+											tag={episode.ImageTags?.Primary}
+											blurhash={
+												episode.ImageTags?.Primary
+													? episode.ImageBlurHashes?.Primary?.[
+															episode.ImageTags.Primary
+														]
+													: undefined
 											}
 											className="item-detail-episode-image"
-											onLoad={(e) => {
-												e.currentTarget.style.opacity = "1";
-											}}
+											hideWhenOutOfView
 										/>
 										{(episode.UserData?.PlaybackPositionTicks ?? 0) > 0 && (
 											<div className="card-progress-container">
@@ -280,38 +289,23 @@ const SeriesView = ({ item }: { item: BaseItemDto }) => {
 										)}
 									</div>
 									<div className="item-detail-episode-info">
-										<Typography variant="subtitle1">{episode.Name}</Typography>
+										<p className="text-base">{episode.Name}</p>
 										<div
 											className="flex flex-row flex-align-center"
 											style={{ gap: "0.5em" }}
 										>
 											{episode.PremiereDate && (
-												<Chip
-													variant="filled"
-													label={getEpisodeDateString(
-														new Date(episode.PremiereDate),
-													)}
-													size="small"
-												/>
+												<Badge variant="secondary">
+													{getEpisodeDateString(new Date(episode.PremiereDate))}
+												</Badge>
 											)}
-											<Typography variant="caption">
+											<span className="text-xs">
 												{getRuntimeCompact(episode.RunTimeTicks ?? 0)}
-											</Typography>
+											</span>
 										</div>
-										<Typography
-											variant="caption"
-											style={{
-												display: "-webkit-box",
-												textOverflow: "ellipsis",
-												overflow: "hidden",
-												WebkitLineClamp: 2,
-												WebkitBoxOrient: "vertical",
-												width: "100%",
-												opacity: 0.7,
-											}}
-										>
+										<p className="line-clamp-2 w-full text-xs opacity-70">
 											{episode.Overview}
-										</Typography>
+										</p>
 									</div>
 									<div
 										className="item-detail-episode-buttons"
@@ -338,7 +332,7 @@ const SeriesView = ({ item }: { item: BaseItemDto }) => {
 					</div>
 				</div>
 			)}
-			<CastAndCrew people={item.People} api={api} />
+			<CastAndCrew people={item.People} />
 			{(specialFeatures.data?.length ?? 0) > 0 && (
 				<CardScroller
 					title={t("item.specialFeatures")}

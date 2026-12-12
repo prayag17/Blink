@@ -1,7 +1,7 @@
 import { getSessionApi } from "@jellyfin/sdk/lib/utils/api/session-api";
-import CircularProgress from "@mui/material/CircularProgress";
 import { WebviewWindow as appWindow } from "@tauri-apps/api/webviewWindow";
 import React, { useCallback, useEffect, useRef } from "react";
+import { Spinner } from "@/components/ui/spinner";
 import ReactPlayer from "react-player";
 import { secToTicks, ticksToSec } from "@/utils/date/time";
 import { playItemFromQueue, usePlaybackStore } from "@/utils/store/playback";
@@ -24,6 +24,7 @@ import VideoPlayerControls from "@/components/playback/videoPlayer/controls";
 import ErrorDisplay from "@/components/playback/videoPlayer/ErrorDisplay";
 import LoadingIndicator from "@/components/playback/videoPlayer/LoadingIndicator";
 import StatsForNerds from "@/components/playback/videoPlayer/StatsForNerds";
+import SubtitleOverlay from "@/components/playback/videoPlayer/SubtitleOverlay";
 import UpNextFlyout from "@/components/playback/videoPlayer/upNextFlyout";
 import VolumeChangeOverlay from "@/components/playback/videoPlayer/VolumeChangeOverlay";
 import getImageUrlsApi from "@/utils/methods/getImageUrlsApi";
@@ -34,8 +35,19 @@ import useQueue, { clearQueue } from "@/utils/store/queue";
 import type subtitlePlaybackInfo from "@/utils/types/subtitlePlaybackInfo";
 import font from "./Noto-Sans-Indosphere.ttf?url";
 
+function removeSubtitleTracks(videoElem: HTMLMediaElement) {
+	videoElem.querySelectorAll("track").forEach((t) => {
+		if (t.track) t.track.mode = "disabled";
+		t.remove();
+	});
+}
+
 /**
  * This function is used to add a subtitle track (.vtt and .srt) to the react player instance.
+ *
+ * The track is loaded in "hidden" mode: the browser parses it and fires `cuechange`
+ * events, but the cues are drawn by <SubtitleOverlay />. Chromium's native cue
+ * renderer drops overlapping cues and clips text, and can't be styled.
  */
 function addSubtitleTrackToReactPlayer(
 	videoElem: HTMLMediaElement,
@@ -50,10 +62,7 @@ function addSubtitleTrackToReactPlayer(
 		if (!reqSubTrack) return;
 
 		// Remove existing tracks to ensure clean state
-		const existingTracks = videoElem.querySelectorAll("track");
-		existingTracks.forEach((t) => {
-			t.remove();
-		});
+		removeSubtitleTracks(videoElem);
 
 		const track = document.createElement("track");
 		const separator = subtitleTracks.url.includes("?") ? "&" : "?";
@@ -62,23 +71,23 @@ function addSubtitleTrackToReactPlayer(
 		track.kind = "subtitles";
 		track.srclang = reqSubTrack.Language ?? "en";
 		track.label = reqSubTrack.DisplayTitle ?? "Subtitle";
-		track.default = true;
 		track.id = subtitleTracks.url;
 
 		track.addEventListener("load", () => {
-			const a = track.track;
-			a.mode = "showing";
+			track.track.mode = "hidden";
 		});
 		track.addEventListener("error", (e) => {
 			console.error("Error loading subtitle track", e);
 		});
 
 		videoElem.appendChild(track);
-		if (track.track) {
-			track.track.mode = "showing";
-		}
+		// A non-disabled mode is what makes the browser fetch the track
+		track.track.mode = "hidden";
 	}
 }
+
+const isTextTrackSubtitle = (format: string | null | undefined) =>
+	format === "subrip" || format === "vtt" || format === "srt";
 
 export function VideoPlayer() {
 	const api = useApiInContext((s) => s.api);
@@ -476,10 +485,7 @@ export function VideoPlayer() {
 				jassubRenderer.ready.then(() => {
 					console.log("JASSUB subtitle renderer is ready");
 				});
-			} else if (
-				mediaSource.subtitle.format === "subrip" ||
-				mediaSource.subtitle.format === "vtt"
-			) {
+			} else if (isTextTrackSubtitle(mediaSource.subtitle.format)) {
 				addSubtitleTrackToReactPlayer(
 					internalPlayer,
 					mediaSource.subtitle,
@@ -500,16 +506,12 @@ export function VideoPlayer() {
 				if (pgsRenderer) {
 					pgsRenderer.dispose();
 				}
+				// Drop the text track so it can't keep rendering after a switch
+				removeSubtitleTracks(internalPlayer);
 			};
 		}
 		if (player.current && mediaSource.subtitle.enable === false) {
-			const internalPlayer = player.current;
-
-			if (internalPlayer?.textTracks) {
-				for (const i of internalPlayer.textTracks) {
-					i.mode = "hidden";
-				}
-			}
+			removeSubtitleTracks(player.current);
 		}
 	}, [
 		mediaSource.subtitle?.track,
@@ -575,16 +577,7 @@ export function VideoPlayer() {
 	if (!playbackStream) {
 		return (
 			<div className="video-player">
-				<CircularProgress
-					size={72}
-					thickness={1.4}
-					style={{
-						position: "absolute",
-						top: "50%",
-						left: "50%",
-						transform: "translate(-50%, -50%)",
-					}}
-				/>
+				<Spinner className="absolute top-1/2 left-1/2 size-18 -translate-x-1/2 -translate-y-1/2 text-primary" />
 			</div>
 		);
 	}
@@ -610,6 +603,14 @@ export function VideoPlayer() {
 				}}
 			/>
 			<StatsForNerds playerRef={player as any} />
+			<SubtitleOverlay
+				videoRef={player}
+				enabled={
+					Boolean(mediaSource.subtitle?.enable) &&
+					isTextTrackSubtitle(mediaSource.subtitle?.format)
+				}
+				trackKey={`${playsessionId}-${mediaSource.subtitle?.track}-${isPlayerReady}`}
+			/>
 			<VideoPlayerControls
 				// isVisible={areControlsVisible}
 				onHover={handleMouseMove}

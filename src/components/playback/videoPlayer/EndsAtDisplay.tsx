@@ -1,4 +1,3 @@
-import { Typography } from "@mui/material";
 import React from "react";
 import { useShallow } from "zustand/shallow";
 import { endsAt } from "@/utils/date/time";
@@ -13,14 +12,12 @@ const EndsAtDisplay = () => {
 		})),
 	);
 
-	if (!itemDuration) return <Typography variant="subtitle1">--:--</Typography>;
+	if (!itemDuration) return <p className="text-base">--:--</p>;
 
 	const remaining = itemDuration - (currentTime ?? 0);
 
 	return (
-		<Typography variant="subtitle1">
-			{endsAt(remaining)}
-		</Typography>
+		<p className="text-base">{endsAt(remaining)}</p>
 	);
 };
 

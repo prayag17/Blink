@@ -6,29 +6,30 @@ import { useQuery } from "@tanstack/react-query";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { Card } from "@/components/card/card";
 import CardScroller from "@/components/cardScroller/cardScroller";
-import type { TranslationKey } from "@/i18n";
-import { useTranslation } from "@/i18n";
 import { useBackdropStore } from "@/utils/store/backdrop";
 import "./search.scss";
-import {
-	AppBar,
-	Box,
-	Chip,
-	Fade,
-	FormControl,
-	Grow,
-	IconButton,
-	InputBase,
-	MenuItem,
-	OutlinedInput,
-	Select,
-	type SelectChangeEvent,
-	Typography,
-	useScrollTrigger,
-} from "@mui/material";
 import { createFileRoute, Outlet, useNavigate } from "@tanstack/react-router";
 import { useShallow } from "zustand/shallow";
 import BackButton from "@/components/buttons/backButton";
+import { Button } from "@/components/ui/button";
+import type { TranslationKey } from "@/i18n";
+import { useTranslation } from "@/i18n";
+import {
+	InputGroup,
+	InputGroupAddon,
+	InputGroupButton,
+	InputGroupInput,
+} from "@/components/ui/input-group";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import {
+	Empty,
+	EmptyDescription,
+	EmptyHeader,
+	EmptyTitle,
+} from "@/components/ui/empty";
+import { Skeleton } from "@/components/ui/skeleton";
+import { cn } from "@/lib/utils";
+import useScrollTrigger from "@/utils/hooks/useScrollTrigger";
 import { UserAvatarMenu } from "@/components/userAvatarMenu";
 import useDebounce from "@/utils/hooks/useDebounce";
 import { useCentralStore } from "@/utils/store/central";
@@ -41,42 +42,34 @@ export const Route = createFileRoute("/_api/search/")({
 	},
 });
 
-const CATEGORIES = [
+const CATEGORIES: {
+	labelKey: TranslationKey;
+	value: string;
+	kind: BaseItemKind | "Episode" | "Person";
+}[] = [
 	{
-		labelKey: "library.view.movies" as TranslationKey,
+		labelKey: "library.view.movies",
 		value: "Movie",
 		kind: BaseItemKind.Movie,
 	},
 	{
-		labelKey: "library.kind.tvShows" as TranslationKey,
+		labelKey: "library.kind.tvShows",
 		value: "Series",
 		kind: BaseItemKind.Series,
 	},
+	{ labelKey: "library.kind.episodes", value: "Episode", kind: "Episode" },
 	{
-		labelKey: "library.kind.episodes" as TranslationKey,
-		value: "Episode",
-		kind: "Episode",
-	},
-	{
-		labelKey: "library.kind.music" as TranslationKey,
+		labelKey: "library.kind.music",
 		value: "MusicAlbum",
 		kind: BaseItemKind.MusicAlbum,
 	},
 	{
-		labelKey: "library.kind.artists" as TranslationKey,
+		labelKey: "library.kind.artists",
 		value: "MusicArtist",
 		kind: BaseItemKind.MusicArtist,
 	},
-	{
-		labelKey: "library.kind.people" as TranslationKey,
-		value: "Person",
-		kind: "Person",
-	},
-	{
-		labelKey: "library.view.books" as TranslationKey,
-		value: "Book",
-		kind: BaseItemKind.Book,
-	},
+	{ labelKey: "library.kind.people", value: "Person", kind: "Person" },
+	{ labelKey: "library.view.books", value: "Book", kind: BaseItemKind.Book },
 ];
 
 function SearchPage() {
@@ -111,13 +104,6 @@ function SearchPage() {
 		setBackdrop("");
 	}, []);
 
-	const handleCategoryChange = (event: SelectChangeEvent<string[]>) => {
-		const {
-			target: { value },
-		} = event;
-		setSelectedCategories(typeof value === "string" ? value.split(",") : value);
-	};
-
 	const activeCategories = useMemo(() => {
 		if (selectedCategories.length === 0) return CATEGORIES;
 		return CATEGORIES.filter((cat) => selectedCategories.includes(cat.value));
@@ -129,13 +115,7 @@ function SearchPage() {
 				className={`search-page-bg ${debouncedSearchTerm ? "active" : ""}`}
 			/>
 
-			<SearchAppBar
-				searchTerm={searchTerm}
-				setSearchTerm={setSearchTerm}
-				selectedCategories={selectedCategories}
-				handleCategoryChange={handleCategoryChange}
-				handleClearCategories={() => setSelectedCategories([])}
-			/>
+			<SearchAppBar searchTerm={searchTerm} setSearchTerm={setSearchTerm} />
 
 			<div
 				className="search-page-content"
@@ -143,6 +123,21 @@ function SearchPage() {
 					paddingTop: "2.4em",
 				}}
 			>
+				<ToggleGroup
+					type="multiple"
+					variant="chip"
+					spacing={2}
+					value={selectedCategories}
+					onValueChange={setSelectedCategories}
+					aria-label={t("search.filterByType")}
+					className="mx-auto mb-6 w-full max-w-200 flex-wrap justify-center"
+				>
+					{CATEGORIES.map((cat) => (
+						<ToggleGroupItem key={cat.value} value={cat.value}>
+							{t(cat.labelKey)}
+						</ToggleGroupItem>
+					))}
+				</ToggleGroup>
 				{debouncedSearchTerm ? (
 					<SearchResultsList
 						categories={activeCategories}
@@ -151,29 +146,21 @@ function SearchPage() {
 						user={user}
 					/>
 				) : (
-					<Fade in timeout={800}>
-						<Box className="search-empty-state">
-							<Box className="icon-stack">
-								<span className="material-symbols-rounded icon-lg">movie</span>
-								<span className="material-symbols-rounded icon-sm">
-									music_note
-								</span>
-								<span className="material-symbols-rounded icon-md">tv</span>
-							</Box>
-							<Typography
-								variant="h4"
-								gutterBottom
-								sx={{
-									fontWeight: 600,
-								}}
-							>
-								{t("search.explore")}
-							</Typography>
-							<Typography variant="body1" sx={{ opacity: 0.6, maxWidth: 400 }}>
-								{t("search.exploreHint")}
-							</Typography>
-						</Box>
-					</Fade>
+					<div className="search-page-empty-state animate-in duration-800 fade-in-0">
+						<div className="icon-stack">
+							<span className="material-symbols-rounded icon-lg">movie</span>
+							<span className="material-symbols-rounded icon-sm">
+								music_note
+							</span>
+							<span className="material-symbols-rounded icon-md">tv</span>
+						</div>
+						<h2 className="mb-[0.35em] text-4xl font-semibold">
+							{t("search.explore")}
+						</h2>
+						<p className="max-w-100 opacity-60">
+							{t("search.exploreHint")}
+						</p>
+					</div>
 				)}
 			</div>
 			<Outlet />
@@ -184,28 +171,14 @@ function SearchPage() {
 interface SearchAppBarProps {
 	searchTerm: string;
 	setSearchTerm: (term: string) => void;
-	selectedCategories: string[];
-	handleCategoryChange: (event: SelectChangeEvent<string[]>) => void;
-	handleClearCategories: () => void;
 }
 
 function SearchAppBar({
 	searchTerm,
 	setSearchTerm,
-	selectedCategories,
-	handleCategoryChange,
-	handleClearCategories,
 }: SearchAppBarProps) {
 	const { t } = useTranslation();
-	const scrollTrigger = useScrollTrigger({
-		disableHysteresis: true,
-		threshold: 20,
-	});
-
-	const appBarStyling = useMemo(
-		() => ({ backgroundColor: "transparent", paddingRight: "0 !important" }),
-		[],
-	);
+	const scrollTrigger = useScrollTrigger(20);
 
 	const navigate = useNavigate();
 	const handleNavigateToHome = useCallback(() => navigate({ to: "/home" }), []);
@@ -218,175 +191,84 @@ function SearchAppBar({
 	);
 
 	return (
-		<AppBar
-			className={
-				scrollTrigger
-					? "appBar search-header scrolling flex flex-row"
-					: "appBar search-header flex flex-row"
-			}
-			style={appBarStyling}
-			elevation={0}
-			color="transparent"
+		<header
+			className={cn(
+				"appBar search-header flex flex-row bg-transparent",
+				scrollTrigger && "scrolling",
+			)}
 		>
 			<div className="flex flex-row" style={{ gap: "0.6em" }}>
-				<IconButton disabled>
-					<div className="material-symbols-rounded">menu</div>
-				</IconButton>
+				<Button variant="ghost" size="icon-round" disabled aria-label={t("common.menu")}>
+					<span className="material-symbols-rounded">menu</span>
+				</Button>
 				<BackButton />
-				<IconButton onClick={handleNavigateToHome}>
-					<div
-						className={
-							location.pathname === "/home"
-								? "material-symbols-rounded fill"
-								: "material-symbols-rounded"
-						}
+				<Button
+					variant="ghost"
+					size="icon-round"
+					onClick={handleNavigateToHome}
+					aria-label={t("nav.home")}
+				>
+					<span
+						className={cn(
+							"material-symbols-rounded",
+							location.pathname === "/home" && "fill",
+						)}
 					>
 						home
-					</div>
-				</IconButton>
+					</span>
+				</Button>
 			</div>
 			<div
 				className="flex flex-row library-header-center"
 				style={{ gap: "0.6em" }}
 			>
-				<Box className="search-input-container">
-					<span className="material-symbols-rounded search-icon">search</span>
-					<InputBase
-						className="search-input"
+				<InputGroup className="h-12 w-[min(40rem,50vw)] rounded-full px-1.5">
+					<InputGroupAddon>
+						<span className="material-symbols-rounded text-[1.35rem]">search</span>
+					</InputGroupAddon>
+					<InputGroupInput
+						className="text-base"
 						placeholder={t("search.placeholder")}
-						fullWidth
+						aria-label={t("search.inputLabel")}
+						// biome-ignore lint/a11y/noAutofocus: the page exists to search
 						autoFocus
 						value={searchTerm}
 						onChange={(e) => setSearchTerm(e.target.value)}
-						endAdornment={
-							searchTerm && (
-								<IconButton
-									size="small"
-									onClick={() => setSearchTerm("")}
-									sx={{ color: "white" }}
-								>
-									<span
-										className="material-symbols-rounded"
-										style={{ fontSize: "1.2rem" }}
-									>
-										close
-									</span>
-								</IconButton>
-							)
-						}
-						size="small"
 					/>
-
-					<FormControl size="small" className="search-category-select">
-						<Select
-							multiple
-							displayEmpty
-							value={selectedCategories}
-							onChange={handleCategoryChange}
-							input={
-								<OutlinedInput
-									endAdornment={
-										selectedCategories.length > 0 && (
-											<IconButton
-												size="small"
-												onMouseDown={(e) => {
-													e.stopPropagation();
-												}}
-												onClick={(e) => {
-													e.stopPropagation();
-													handleClearCategories();
-												}}
-												sx={{ p: 0.5 }}
-											>
-												<span
-													className="material-symbols-rounded"
-													style={{ fontSize: "1rem" }}
-												>
-													close
-												</span>
-											</IconButton>
-										)
-									}
-								/>
-							}
-							IconComponent={(props) => (
-								<span
-									{...props}
-									className={`material-symbols-rounded ${props.className}`}
-								>
-									expand_more
-								</span>
-							)}
-							renderValue={(selected) => {
-								if (selected.length === 0)
-									return (
-										<Typography
-											variant="body2"
-											color="textSecondary"
-											sx={{ opacity: 0.7 }}
-										>
-											{t("common.types")}
-										</Typography>
-									);
-								return (
-									<Box
-										sx={{
-											display: "flex",
-											flexWrap: "nowrap",
-											gap: 0.5,
-											overflow: "hidden",
-											maxWidth: "100%",
-											maskImage:
-												"linear-gradient(to right, black 85%, transparent 100%)",
-										}}
-									>
-										{selected.map((value) => {
-											const labelKey = CATEGORIES.find(
-												(c) => c.value === value,
-											)?.labelKey;
-											const label = labelKey ? t(labelKey) : value;
-											return (
-												<Chip
-													key={value}
-													label={label}
-													size="small"
-													sx={{ height: 24 }}
-												/>
-											);
-										})}
-									</Box>
-								);
-							}}
-							MenuProps={{
-								slotProps: { paper: { className: "glass-menu-paper" } },
-								disableScrollLock: true,
-							}}
-							size="small"
-						>
-							<MenuItem disabled value="">
-								<Typography variant="overline" color="textSecondary">
-									{t("search.filterByType")}
-								</Typography>
-							</MenuItem>
-							{CATEGORIES.map((cat) => (
-								<MenuItem key={cat.value} value={cat.value}>
-									{t(cat.labelKey)}
-								</MenuItem>
-							))}
-						</Select>
-					</FormControl>
-				</Box>
+					{searchTerm && (
+						<InputGroupAddon align="inline-end">
+							<InputGroupButton
+								size="icon-sm"
+								className="rounded-full"
+								onClick={() => setSearchTerm("")}
+								aria-label={t("search.clearSearch")}
+							>
+								<span className="material-symbols-rounded text-[1.2rem]">close</span>
+							</InputGroupButton>
+						</InputGroupAddon>
+					)}
+				</InputGroup>
 			</div>
 			<div className="flex flex-row" style={{ gap: "0.6em" }}>
-				<IconButton onClick={toggleSearchDialog}>
+				<Button
+					variant="ghost"
+					size="icon-round"
+					onClick={toggleSearchDialog}
+					aria-label={t("search.quickSearch")}
+				>
 					<span className="material-symbols-rounded">search</span>
-				</IconButton>
-				<IconButton onClick={handleNavigateToFavorite}>
-					<div className="material-symbols-rounded">favorite</div>
-				</IconButton>
+				</Button>
+				<Button
+					variant="ghost"
+					size="icon-round"
+					onClick={handleNavigateToFavorite}
+					aria-label={t("common.favorites")}
+				>
+					<span className="material-symbols-rounded">favorite</span>
+				</Button>
 				<UserAvatarMenu />
 			</div>
-		</AppBar>
+		</header>
 	);
 }
 
@@ -417,7 +299,7 @@ function SearchResultsList({ categories, query, api, user }: any) {
 	const _hasAnyResults = Object.values(resultsStatus).some((v) => v);
 
 	return (
-		<Box sx={{ display: "flex", flexDirection: "column", gap: "1em", pb: 4 }}>
+		<div className="flex flex-col gap-[1em] pb-8">
 			{categories.map((cat: any) => (
 				<CategorySection
 					key={cat.value}
@@ -442,7 +324,7 @@ function SearchResultsList({ categories, query, api, user }: any) {
 				categories={categories}
 				resultsStatus={resultsStatus}
 			/>
-		</Box>
+		</div>
 	);
 }
 
@@ -456,14 +338,14 @@ function NoResultsDetector({ categories, resultsStatus }: any) {
 
 	if (allReported && !hasAny) {
 		return (
-			<Fade in>
-				<Box className="search-no-results">
-					<Typography variant="h6">{t("search.noResults")}</Typography>
-					<Typography variant="body2" sx={{ opacity: 0.6 }}>
+			<Empty className="search-page-no-results animate-in fade-in-0">
+				<EmptyHeader>
+					<EmptyTitle className="text-xl">{t("search.noResults")}</EmptyTitle>
+					<EmptyDescription>
 						{t("search.noResultsHint")}
-					</Typography>
-				</Box>
-			</Fade>
+					</EmptyDescription>
+				</EmptyHeader>
+			</Empty>
 		);
 	}
 	return null;
@@ -525,8 +407,7 @@ function CategorySection({ category, query, api, user, onResult }: any) {
 
 	// ... (Card mapping logic same as before) ...
 	return (
-		<Grow in>
-			<div>
+		<div className="animate-in duration-300 fade-in-0 zoom-in-95">
 				<CardScroller
 					title={t(category.labelKey)}
 					displayCards={category.value === "Episode" ? 4 : 7}
@@ -568,37 +449,23 @@ function CategorySection({ category, query, api, user, onResult }: any) {
 						);
 					})}
 				</CardScroller>
-			</div>
-		</Grow>
+		</div>
 	);
 }
 
 function CategorySkeleton() {
 	return (
-		<Box sx={{ mb: 4, ml: 2, mr: 2 }}>
-			<Box
-				sx={{
-					height: 32,
-					width: 200,
-					bgcolor: "rgba(255,255,255,0.05)",
-					borderRadius: 2,
-					mb: 2,
-				}}
-			/>
-			<Box sx={{ display: "flex", gap: 2, overflow: "hidden" }}>
+		<div className="mx-4 mb-8">
+			<Skeleton className="mb-4 h-8 w-50 rounded-lg bg-white/5" />
+			<div className="flex gap-4 overflow-hidden">
 				{[1, 2, 3, 4, 5, 6].map((i) => (
-					<Box
+					<Skeleton
 						key={i}
-						sx={{
-							height: 260,
-							minWidth: 170,
-							bgcolor: "rgba(255,255,255,0.03)",
-							borderRadius: 3,
-						}}
+						className="h-65 min-w-[170px] rounded-xl bg-white/[0.03]"
 					/>
 				))}
-			</Box>
-		</Box>
+			</div>
+		</div>
 	);
 }
 

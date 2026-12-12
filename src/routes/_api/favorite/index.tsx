@@ -1,15 +1,22 @@
 import { useQuery } from "@tanstack/react-query";
-import React, { type SyntheticEvent, useEffect, useState } from "react";
-import { useTranslation } from "@/i18n";
+import React, { useEffect, useState } from "react";
 import { useBackdropStore } from "@/utils/store/backdrop";
 import "./favorite.scss";
+import { useTranslation } from "@/i18n";
 
 import {
 	type BaseItemDto,
 	BaseItemKind,
 } from "@jellyfin/sdk/lib/generated-client";
 import { getLibraryApi } from "@jellyfin/sdk/lib/utils/api/library-api";
-import { Fade, Tab, Tabs, Typography } from "@mui/material";
+import {
+	Empty,
+	EmptyDescription,
+	EmptyHeader,
+	EmptyMedia,
+	EmptyTitle,
+} from "@/components/ui/empty";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { createFileRoute } from "@tanstack/react-router";
 import { useShallow } from "zustand/react/shallow";
 import { Card } from "@/components/card/card";
@@ -147,10 +154,6 @@ function FavoritePage() {
 		}
 	}, [movies.data, setBackdrop]);
 
-	const handleTabChange = (_event: SyntheticEvent, newValue: string) => {
-		setTabValue(newValue);
-	};
-
 	const sections = [
 		{
 			id: "movies",
@@ -283,28 +286,27 @@ function FavoritePage() {
 		<div className="favorite-page scrollY">
 			<div className="favorite-header">
 				<div className="header-content">
-					<Typography variant="h1" component="h1">
-						{t("favorite.title")}
-					</Typography>
+					<h1>{t("favorite.title")}</h1>
 				</div>
 				<Tabs
 					value={tabValue}
-					onChange={handleTabChange}
-					variant="scrollable"
-					scrollButtons="auto"
-					aria-label={t("nav.favoriteSections")}
+					onValueChange={setTabValue}
+					className="favorite-tabs"
 				>
-					<Tab label={t("common.overview")} value="overview" />
-					{availableSections.map((section) => (
-						<Tab key={section.id} label={section.title} value={section.id} />
-					))}
+					<TabsList aria-label={t("nav.favoriteSections")}>
+						<TabsTrigger value="overview">{t("common.overview")}</TabsTrigger>
+						{availableSections.map((section) => (
+							<TabsTrigger key={section.id} value={section.id}>
+								{section.title}
+							</TabsTrigger>
+						))}
+					</TabsList>
 				</Tabs>
 			</div>
 
 			<div className="favorite-content">
 				{tabValue === "overview" && (
-					<Fade in={tabValue === "overview"}>
-						<div className="overview-section">
+						<div className="overview-section animate-in duration-300 fade-in-0">
 							{availableSections.map((section) => (
 								<CardScroller
 									key={section.id}
@@ -316,29 +318,30 @@ function FavoritePage() {
 								</CardScroller>
 							))}
 							{availableSections.length === 0 && (
-								<div className="empty-state">
-									<Typography variant="h5">
-										{t("favorite.noFavorites")}
-									</Typography>
-									<Typography variant="body1">
-										{t("favorite.noFavoritesHint")}
-									</Typography>
-								</div>
+								<Empty className="h-75">
+									<EmptyHeader>
+										<EmptyMedia variant="icon">
+											<span className="material-symbols-rounded">favorite</span>
+										</EmptyMedia>
+										<EmptyTitle>{t("favorite.noFavorites")}</EmptyTitle>
+										<EmptyDescription>
+											{t("favorite.noFavoritesHint")}
+										</EmptyDescription>
+									</EmptyHeader>
+								</Empty>
 							)}
 						</div>
-					</Fade>
 				)}
 
 				{availableSections.map(
 					(section) =>
 						tabValue === section.id && (
-							<Fade key={section.id} in={tabValue === section.id}>
 								<div
-									className={`grid-section ${["movies", "series", "books"].includes(section.id) ? "grid-landscape" : ""}`}
+									key={section.id}
+									className={`grid-section animate-in duration-300 fade-in-0 ${["movies", "series", "books"].includes(section.id) ? "grid-landscape" : ""}`}
 								>
 									{section.query.data?.Items?.map(section.renderCard)}
 								</div>
-							</Fade>
 						),
 				)}
 			</div>

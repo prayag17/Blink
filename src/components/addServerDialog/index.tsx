@@ -1,16 +1,24 @@
-import { LoadingButton } from "@mui/lab";
-import {
-	Box,
-	Button,
-	Dialog,
-	InputBase,
-	Stack,
-	Typography,
-} from "@mui/material";
 import { useMutation } from "@tanstack/react-query";
-import { enqueueSnackbar } from "notistack";
 import React, { useState } from "react";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
 import { useTranslation } from "@/i18n";
+import {
+	Dialog,
+	DialogContent,
+	DialogDescription,
+	DialogFooter,
+	DialogHeader,
+	DialogTitle,
+} from "@/components/ui/dialog";
+import { Field, FieldLabel } from "@/components/ui/field";
+import {
+	InputGroup,
+	InputGroupAddon,
+	InputGroupInput,
+} from "@/components/ui/input-group";
+import { Spinner } from "@/components/ui/spinner";
+import { cn } from "@/lib/utils";
 import { setServer } from "@/utils/storage/servers";
 import { jellyfin } from "@/utils/store/api";
 
@@ -38,9 +46,9 @@ export default function AddServerDialog(props: AddServerDialogProps) {
 			if (bestServer) {
 				await setServer(bestServer.systemInfo?.Id ?? "", bestServer);
 				setAddServerDialog(false);
-				enqueueSnackbar(t("server.clientAddedRefresh"), {
-					variant: "success",
-				});
+				toast.success(
+					t("server.clientAddedRefresh"),
+				);
 				if (sideEffect) {
 					await sideEffect();
 				}
@@ -48,145 +56,85 @@ export default function AddServerDialog(props: AddServerDialogProps) {
 		},
 		onError: (err) => {
 			console.error(err);
-			enqueueSnackbar(`${err}`, { variant: "error" });
-			enqueueSnackbar(t("common.somethingWentWrong"), { variant: "error" });
+			toast.error(`${err}`);
+			toast.error(t("common.somethingWentWrong"));
 		},
 		onSettled: async (bestServer) => {
 			if (!bestServer) {
-				enqueueSnackbar(t("server.notJellyfin"), {
-					variant: "error",
-				});
+				toast.error(t("server.notJellyfin"));
 			}
 		},
 	});
 
 	return (
-		<Dialog
-			open={open}
-			onClose={() => setAddServerDialog(false)}
-			hideBackdrop={Boolean(hideBackdrop)}
-			fullWidth
-			maxWidth="sm"
-			disableScrollLock={true}
-			slotProps={{
-				paper: {
-					sx: {
-						backgroundColor: "rgba(20, 20, 30, 0.7)",
-						backdropFilter: "blur(24px) saturate(180%)",
-						backgroundImage:
-							"linear-gradient(rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0))",
-						border: "1px solid rgba(255, 255, 255, 0.08)",
-						boxShadow: "0 20px 50px rgba(0,0,0,0.5)",
-						borderRadius: 4,
-						overflow: "hidden",
-					},
-				},
-			}}
-		>
-			<Stack
-				spacing={3}
-				sx={{
-					p: 4,
-				}}
+		<Dialog open={open} onOpenChange={setAddServerDialog}>
+			<DialogContent
+				showCloseButton={false}
+				className={cn(
+					"glass gap-6 rounded-2xl p-8 sm:max-w-xl",
+					hideBackdrop && "shadow-none",
+				)}
 			>
-				<Stack
-					spacing={1}
-					sx={{
-						alignItems: "center",
-					}}
-				>
-					<span
-						className="material-symbols-rounded"
-						style={{
-							fontSize: "48px",
-							color: "var(--mui-palette-primary-main)",
-						}}
-					>
+				<DialogHeader className="items-center text-center">
+					<span className="material-symbols-rounded text-5xl text-primary">
 						add_to_queue
 					</span>
-					<Typography
-						variant="h5"
-						sx={{
-							fontWeight: "bold",
-							textAlign: "center",
-						}}
-					>
-						{t("server.connectToServer")}
-					</Typography>
-					<Typography
-						variant="body2"
-						sx={{
-							color: "text.secondary",
-							textAlign: "center",
-						}}
-					>
+					<DialogTitle className="text-2xl font-bold">{t("server.connectToServer")}</DialogTitle>
+					<DialogDescription>
 						{t("server.enterAddressToContinue")}
-					</Typography>
-				</Stack>
+					</DialogDescription>
+				</DialogHeader>
 
-				<Box
-					sx={{
-						p: "2px 16px",
-						bgcolor: "rgba(0,0,0,0.2)",
-						borderRadius: 2,
-						border: "1px solid",
-						borderColor: "rgba(255,255,255,0.05)",
-						display: "flex",
-						alignItems: "center",
-						gap: 2,
-						"&:focus-within": {
-							borderColor: "var(--mui-palette-primary-main)",
-							bgcolor: "rgba(0,0,0,0.3)",
-						},
-						transition: "border-color 0.2s, background-color 0.2s",
+				<form
+					onSubmit={(e) => {
+						e.preventDefault();
+						if (serverIp) addServer.mutate();
 					}}
+					className="flex flex-col gap-6"
 				>
-					<span className="material-symbols-rounded" style={{ opacity: 0.5 }}>
-						dns
-					</span>
-					<InputBase
-						placeholder="https://jellyfin.example.com"
-						fullWidth
-						value={serverIp}
-						onChange={(e) => setServerIp(e.target.value)}
-						sx={{ py: 1.5 }}
-						autoFocus
-						onKeyDown={(e) => {
-							if (e.key === "Enter") {
-								addServer.mutate();
-							}
-						}}
-					/>
-				</Box>
+					<Field>
+						<FieldLabel htmlFor="add-server-address" className="sr-only">
+							{t("server.address")}
+						</FieldLabel>
+						<InputGroup className="h-12">
+							<InputGroupAddon>
+								<span className="material-symbols-rounded text-xl opacity-50">
+									dns
+								</span>
+							</InputGroupAddon>
+							<InputGroupInput
+								id="add-server-address"
+								placeholder="https://jellyfin.example.com"
+								autoComplete="url"
+								inputMode="url"
+								value={serverIp}
+								onChange={(e) => setServerIp(e.target.value)}
+								autoFocus
+							/>
+						</InputGroup>
+					</Field>
 
-				<Stack
-					direction="row"
-					spacing={2}
-					sx={{
-						justifyContent: "flex-end",
-						pt: 1,
-					}}
-				>
-					<Button
-						onClick={() => setAddServerDialog(false)}
-						color="inherit"
-						variant="text"
-						sx={{ borderRadius: 2 }}
-					>
-						{t("common.cancel")}
-					</Button>
-					<LoadingButton
-						loading={addServer.isPending}
-						onClick={() => addServer.mutate()}
-						variant="contained"
-						color="primary"
-						sx={{ borderRadius: 2, px: 3 }}
-						disabled={!serverIp}
-					>
-						{t("common.connect")}
-					</LoadingButton>
-				</Stack>
-			</Stack>
+					<DialogFooter className="mx-0 mb-0 border-0 bg-transparent p-0">
+						<Button
+							type="button"
+							variant="ghost"
+							size="lg"
+							onClick={() => setAddServerDialog(false)}
+						>
+							{t("common.cancel")}
+						</Button>
+						<Button
+							type="submit"
+							size="lg"
+							className="px-6"
+							disabled={!serverIp || addServer.isPending}
+						>
+							{addServer.isPending && <Spinner data-icon="inline-start" />}
+							{t("common.connect")}
+						</Button>
+					</DialogFooter>
+				</form>
+			</DialogContent>
 		</Dialog>
 	);
 }

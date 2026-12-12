@@ -1,26 +1,23 @@
-import type { Api } from "@jellyfin/sdk";
 import type { BaseItemPerson } from "@jellyfin/sdk/lib/generated-client";
-import Typography from "@mui/material/Typography";
 import { Link } from "@tanstack/react-router";
 import React, { useMemo } from "react";
+import { ItemImage } from "@/components/image/itemImage";
 import { getTypeIcon } from "@/components/utils/iconsCollection";
 import type { TranslationKey } from "@/i18n";
 import { useTranslation } from "@/i18n";
-import getImageUrlsApi from "@/utils/methods/getImageUrlsApi";
 
-const groups = [
-	{ type: "Actor", titleKey: "item.cast.actors" as TranslationKey },
-	{ type: "Writer", titleKey: "item.cast.writers" as TranslationKey },
-	{ type: "Director", titleKey: "item.cast.directors" as TranslationKey },
-	{ type: "Producer", titleKey: "item.cast.producers" as TranslationKey },
-] as const;
+const groups: Array<{ type: string; titleKey: TranslationKey }> = [
+	{ type: "Actor", titleKey: "item.cast.actors" },
+	{ type: "Writer", titleKey: "item.cast.writers" },
+	{ type: "Director", titleKey: "item.cast.directors" },
+	{ type: "Producer", titleKey: "item.cast.producers" },
+];
 
 type CastAndCrewProps = {
 	people: BaseItemPerson[] | null | undefined;
-	api: Api | undefined;
 };
 
-const CastAndCrew = ({ people, api }: CastAndCrewProps) => {
+const CastAndCrew = ({ people }: CastAndCrewProps) => {
 	const { t } = useTranslation();
 	const grouped = useMemo(
 		() =>
@@ -35,16 +32,14 @@ const CastAndCrew = ({ people, api }: CastAndCrewProps) => {
 
 	return (
 		<div className="item-detail-cast">
-			<Typography variant="h5" sx={{ mb: 2 }}>
-				{t("common.castAndCrew")}
-			</Typography>
+			<h2 className="mb-4 text-2xl">{t("common.castAndCrew")}</h2>
 			{grouped.map(
 				(group) =>
 					group.people.length > 0 && (
 						<div className="item-detail-cast-container" key={group.type}>
-							<Typography variant="h6" className="item-detail-cast-title">
+							<h3 className="item-detail-cast-title text-xl font-medium">
 								{t(group.titleKey)}
-							</Typography>
+							</h3>
 							<div className="item-detail-cast-grid">
 								{group.people.map((person) => (
 									<Link
@@ -55,20 +50,16 @@ const CastAndCrew = ({ people, api }: CastAndCrewProps) => {
 										search={{ type: "Person" }}
 									>
 										{person.PrimaryImageTag ? (
-											<img
+											<ItemImage
 												alt={person.Name ?? ""}
-												src={
-													api &&
-													getImageUrlsApi(api).getItemImageUrlById(
-														person.Id ?? "",
-														"Primary",
-														{
-															quality: 80,
-															fillWidth: 200,
-															fillHeight: 200,
-														},
-													)
+												itemId={person.Id}
+												tag={person.PrimaryImageTag}
+												blurhash={
+													person.ImageBlurHashes?.Primary?.[
+														person.PrimaryImageTag
+													]
 												}
+												quality={80}
 												className="item-detail-cast-card-image"
 											/>
 										) : (
@@ -77,10 +68,10 @@ const CastAndCrew = ({ people, api }: CastAndCrewProps) => {
 											</div>
 										)}
 										<div className="item-detail-cast-card-text">
-											<Typography variant="subtitle1">{person.Name}</Typography>
-											<Typography variant="subtitle2" style={{ opacity: 0.5 }}>
+											<p className="text-base">{person.Name}</p>
+											<p className="text-sm font-medium opacity-50">
 												{person.Role}
-											</Typography>
+											</p>
 										</div>
 									</Link>
 								))}

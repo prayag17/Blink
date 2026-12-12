@@ -1,97 +1,31 @@
-import { Divider, Skeleton, Typography } from "@mui/material";
 import React from "react";
+import { Separator } from "@/components/ui/separator";
+import { Skeleton } from "@/components/ui/skeleton";
 
 const EpisodeSkeleton = () => {
-    return Array.from(new Array(8)).map((_, index) => {
-					return (
-						<div
-							// biome-ignore lint/suspicious/noArrayIndexKey: this is a skeleton
-							key={index}
-							style={{
-								width: "100%",
-							}}
-						>
-							<div className="item-detail-episode">
-								<Typography variant="h6">
-									<Skeleton
-										variant="circular"
-										sx={{
-											animationDelay: `${index * 0.25}s`,
-											animationDuration: "1.4s",
-											animationName: "pulse",
-											opacity: 0.1,
-											aspectRatio: 1,
-											width: "3rem",
-											height: "3rem",
-										}}
-									/>
-								</Typography>
-								<div className="item-detail-episode-image-container">
-									<Skeleton
-										className="item-detail-episode-image"
-										variant="rectangular"
-										sx={{
-											animationDelay: `${index * 0.2}s`,
-											animationDuration: "1.4s",
-											animationName: "pulse",
-											opacity: 0.1,
-										}}
-									/>
-								</div>
-								<div className="item-detail-episode-info">
-									<Typography variant="h4">
-										<Skeleton
-											variant="text"
-											width="10em"
-											sx={{
-												animationDelay: `${index * 0.2}s`,
-												animationDuration: "1.4s",
-												animationName: "pulse",
-												opacity: 0.1,
-											}}
-										/>
-									</Typography>
-									<Skeleton
-										variant="rounded"
-										width="5em"
-										style={{ borderRadius: "100px" }}
-										sx={{
-											animationDelay: `${index * 0.2}s`,
-											animationDuration: "1.4s",
-											animationName: "pulse",
-											opacity: 0.1,
-										}}
-									/>
-									<Typography
-										style={{
-											width: "100%",
-										}}
-									>
-										<Skeleton
-											width="100%"
-											sx={{
-												animationDelay: `${index * 0.2}s`,
-												animationDuration: "1.4s",
-												animationName: "pulse",
-												opacity: 0.1,
-											}}
-										/>
-										<Skeleton
-											width="100%"
-											sx={{
-												animationDelay: `${index * 0.2}s`,
-												animationDuration: "1.4s",
-												animationName: "pulse",
-												opacity: 0.1,
-											}}
-										/>
-									</Typography>
-								</div>
-							</div>
-							{index !== 7 && <Divider orientation="horizontal" flexItem />}
+	return Array.from({ length: 8 }).map((_, index) => {
+		const delay = { animationDelay: `${index * 0.2}s` };
+		return (
+			// biome-ignore lint/suspicious/noArrayIndexKey: this is a skeleton
+			<div key={index} className="w-full">
+				<div className="item-detail-episode">
+					<Skeleton className="size-12 rounded-full" style={delay} />
+					<div className="item-detail-episode-image-container">
+						<Skeleton className="item-detail-episode-image" style={delay} />
+					</div>
+					<div className="item-detail-episode-info">
+						<Skeleton className="h-9 w-[10em]" style={delay} />
+						<Skeleton className="h-6 w-[5em] rounded-full" style={delay} />
+						<div className="flex w-full flex-col gap-2">
+							<Skeleton className="h-4 w-full" style={delay} />
+							<Skeleton className="h-4 w-full" style={delay} />
 						</div>
-					);
-				});
-}
+					</div>
+				</div>
+				{index !== 7 && <Separator />}
+			</div>
+		);
+	});
+};
 
-export default EpisodeSkeleton
+export default EpisodeSkeleton;

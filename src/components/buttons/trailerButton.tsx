@@ -1,7 +1,14 @@
 import type { MediaUrl } from "@jellyfin/sdk/lib/generated-client";
-import { Dialog, IconButton } from "@mui/material";
 import React, { useState } from "react";
 import ReactPlayer from "react-player";
+import { Button } from "@/components/ui/button";
+import { useTranslation } from "@/i18n";
+import {
+	Dialog,
+	DialogContent,
+	DialogTitle,
+	DialogTrigger,
+} from "@/components/ui/dialog";
 
 type TrailerButtonType = {
 	trailerItem: MediaUrl[];
@@ -9,29 +16,24 @@ type TrailerButtonType = {
 };
 
 const TrailerButton = (props: TrailerButtonType) => {
+	const { t } = useTranslation();
 	const [dialog, setDialog] = useState(false);
 	return (
-		<div>
-			<IconButton
-				disabled={props.disabled ?? false}
-				onClick={() => setDialog(true)}
-			>
-				<span className="material-symbols-rounded">theaters</span>
-			</IconButton>
-			<Dialog
-				maxWidth="md"
-				fullWidth
-				open={dialog}
-				onClose={() => setDialog(false)}
-				slotProps={{
-					paper: {
-						className: "glass",
-						style: {
-							overflow: "hidden",
-						},
-					},
-				}}
-			>
+		<Dialog open={dialog} onOpenChange={setDialog}>
+			<DialogTrigger asChild>
+				<Button
+					variant="ghost"
+					size="icon-round"
+					disabled={props.disabled ?? false}
+					aria-label={t("player.playTrailer")}
+				>
+					<span className="material-symbols-rounded">theaters</span>
+				</Button>
+			</DialogTrigger>
+			<DialogContent className="overflow-hidden p-0 sm:max-w-4xl">
+				<DialogTitle className="sr-only">
+					{props.trailerItem[0]?.Name ?? "Trailer"}
+				</DialogTitle>
 				{props.trailerItem[0]?.Url && (
 					<ReactPlayer
 						playing={false}
@@ -44,8 +46,8 @@ const TrailerButton = (props: TrailerButtonType) => {
 						controls
 					/>
 				)}
-			</Dialog>
-		</div>
+			</DialogContent>
+		</Dialog>
 	);
 };
 

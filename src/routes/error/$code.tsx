@@ -1,7 +1,7 @@
-import { Button, Typography } from "@mui/material";
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { Link, createFileRoute } from "@tanstack/react-router";
 import { relaunch } from "@tauri-apps/plugin-process";
 import React from "react";
+import { Button } from "@/components/ui/button";
 import { useTranslation } from "@/i18n";
 
 export const Route = createFileRoute("/error/$code")({
@@ -24,29 +24,18 @@ function ErrorRoute() {
 					>
 						report
 					</span>
-					<Typography
-						variant="h5"
-						sx={{
-							fontWeight: 500,
-						}}
-					>
-						{t("server.errorConnecting")}
-					</Typography>
-					<Typography variant="subtitle2" style={{ opacity: 0.6 }}>
+					<h1 className="text-2xl font-medium">{t("server.errorConnecting")}</h1>
+					<p className="text-sm font-medium text-muted-foreground">
 						{t("server.checkConnection")}
-					</Typography>
+					</p>
 					<div
 						className="flex flex-center"
 						style={{ gap: "1em", marginTop: "0.5em" }}
 					>
-						<Button
-							component={Link}
-							to="/setup/server/list"
-							variant="contained"
-						>
-							{t("nav.changeServer")}
+						<Button asChild size="lg">
+							<Link to="/setup/server/list">{t("nav.changeServer")}</Link>
 						</Button>
-						<Button variant="contained" onClick={async () => await relaunch()}>
+						<Button size="lg" onClick={async () => await relaunch()}>
 							{t("server.restartBlink")}
 						</Button>
 					</div>

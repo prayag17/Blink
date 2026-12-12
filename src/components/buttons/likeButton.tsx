@@ -1,10 +1,10 @@
 import type { UserItemDataDto } from "@jellyfin/sdk/lib/generated-client";
 import { getUserDataApi } from "@jellyfin/sdk/lib/utils/api/user-data-api";
-import { pink } from "@mui/material/colors";
-import IconButton from "@mui/material/IconButton";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useSnackbar } from "notistack";
+import { toast } from "sonner";
 import React from "react";
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { useApiInContext } from "@/utils/store/api";
 
 export default function LikeButton({
@@ -22,7 +22,6 @@ export default function LikeButton({
 }) {
 	const api = useApiInContext((s) => s.api);
 	const queryClient = useQueryClient();
-	const { enqueueSnackbar } = useSnackbar();
 
 	const handleLiking = async () => {
 		let result: UserItemDataDto = null!;
@@ -50,9 +49,7 @@ export default function LikeButton({
 	const mutation = useMutation({
 		mutationFn: handleLiking,
 		onError: (error) => {
-			enqueueSnackbar(`An error occured while updating "${itemName}"`, {
-				variant: "error",
-			});
+			toast.error(`An error occured while updating "${itemName}"`);
 			console.error(error);
 		},
 		onSettled: async () => {
@@ -64,34 +61,30 @@ export default function LikeButton({
 	});
 
 	return (
-		<IconButton
+		<Button
+			variant="ghost"
+			size="icon-round"
+			aria-label={isFavorite ? "Remove from favorites" : "Add to favorites"}
+			aria-pressed={Boolean(isFavorite)}
 			onClick={(e) => {
 				if (!mutation.isPending) {
 					mutation.mutate();
 					e.stopPropagation();
 				}
 			}}
-			style={{
-				opacity: mutation.isPending ? 0.5 : 1,
-				transition: "opacity 250ms",
-			}}
+			className={cn(mutation.isPending && "opacity-50")}
 		>
+			{/* Optimistically show the new state while the request is pending */}
 			<span
-				className="material-symbols-rounded"
-				style={
-					isFavorite
-						? ({
-								"--fill": mutation.isPending ? 0 : 1,
-								color: mutation.isPending ? "white" : pink.A700,
-							} as React.CSSProperties)
-						: ({
-								"--fill": mutation.isPending ? 1 : 0,
-								color: mutation.isPending ? pink.A700 : "white",
-							} as React.CSSProperties)
-				}
+				className={cn(
+					"material-symbols-rounded",
+					Boolean(isFavorite) !== mutation.isPending
+						? "fill text-[#c51162]"
+						: "text-white",
+				)}
 			>
 				favorite
 			</span>
-		</IconButton>
+		</Button>
 	);
 }

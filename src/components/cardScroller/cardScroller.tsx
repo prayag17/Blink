@@ -8,8 +8,7 @@ const Carousel = ((
 	CarouselModule as unknown as { default?: typeof CarouselModule }
 ).default ?? CarouselModule) as typeof CarouselModule;
 
-import IconButton from "@mui/material/IconButton";
-import Typography from "@mui/material/Typography";
+import { Button } from "@/components/ui/button";
 
 import "./cardScroller.scss";
 
@@ -30,33 +29,35 @@ const ScrollerHeader = ({
 		<div
 			className={`card-scroller-header-container ${disableDecoration ? "hidden-decoration" : ""}`}
 		>
-			<Typography
-				variant="h5"
-				color="textPrimary"
-				className="card-scroller-heading"
+			<h2
+				className="card-scroller-heading text-2xl text-foreground"
 				{...headingProps}
 			>
-				<div className="card-scroller-heading-decoration" />
+				<span className="card-scroller-heading-decoration" />
 				{title}
-			</Typography>
+			</h2>
 
 			<div className="card-scroller-controls">
-				<IconButton
+				<Button
+					variant="ghost"
+					size="icon-round-sm"
 					onClick={onPrevious}
 					disabled={isFirst}
-					size="small"
 					className="scroller-nav-btn"
+					aria-label={`Previous ${title}`}
 				>
 					<span className="material-symbols-rounded">chevron_left</span>
-				</IconButton>
-				<IconButton
+				</Button>
+				<Button
+					variant="ghost"
+					size="icon-round-sm"
 					onClick={onNext}
 					disabled={isNextDisabled}
-					size="small"
 					className="scroller-nav-btn"
+					aria-label={`Next ${title}`}
 				>
 					<span className="material-symbols-rounded">chevron_right</span>
-				</IconButton>
+				</Button>
 			</div>
 		</div>
 	);
@@ -66,7 +67,7 @@ type CardScrollerProps = {
 	children: ReactNode;
 	displayCards: number;
 	title: string;
-	headingProps?: object;
+	headingProps?: React.ComponentProps<"h2">;
 	disableDecoration?: boolean;
 	boxProps?: object;
 };

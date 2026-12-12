@@ -1,16 +1,22 @@
-import { IconButton } from "@mui/material";
+import { Button } from "@/components/ui/button";
 import { useRouter } from "@tanstack/react-router";
 import React from "react";
+import { useTranslation } from "@/i18n";
 
 export default function BackButton() {
+	const { t } = useTranslation();
 	const { history } = useRouter();
 	const handleClick = () => {
 		history.back();
 	};
 
 	return (
-		<IconButton onClick={handleClick} disabled={history.length === 0}>
+		<Button variant="ghost" size="icon-round"
+			onClick={handleClick}
+			disabled={history.length === 0}
+			aria-label={t("common.back")}
+		>
 			<span className="material-symbols-rounded">arrow_back</span>
-		</IconButton>
+		</Button>
 	);
 }

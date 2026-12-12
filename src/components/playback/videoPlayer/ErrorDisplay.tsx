@@ -1,5 +1,5 @@
-import { Button, Typography } from "@mui/material";
 import React from "react";
+import { Button } from "@/components/ui/button";
 import { useTranslation } from "@/i18n";
 
 interface ErrorDisplayProps {
@@ -14,36 +14,19 @@ const ErrorDisplay = ({ error, onRetry, onExit }: ErrorDisplayProps) => {
 
 	return (
 		<div
-			style={{
-				position: "absolute",
-				top: 0,
-				left: 0,
-				width: "100%",
-				height: "100%",
-				backgroundColor: "rgba(0, 0, 0, 0.8)",
-				display: "flex",
-				flexDirection: "column",
-				alignItems: "center",
-				justifyContent: "center",
-				zIndex: 100,
-				color: "white",
-				gap: "1rem",
-			}}
+			role="alert"
+			className="absolute inset-0 z-100 flex flex-col items-center justify-center gap-4 bg-black/80 text-white"
 		>
-			<Typography variant="h5" color="error">
-				{t("player.playbackError")}
-			</Typography>
-			<Typography variant="body1">
-				{error.message || t("player.playbackErrorUnknown")}
-			</Typography>
-			<div style={{ display: "flex", gap: "1rem" }}>
+			<h2 className="text-2xl text-destructive">{t("player.playbackError")}</h2>
+			<p>{error.message || t("player.playbackErrorUnknown")}</p>
+			<div className="flex gap-4">
 				{onRetry && (
-					<Button variant="contained" color="primary" onClick={onRetry}>
+					<Button size="lg" onClick={onRetry}>
 						{t("common.retry")}
 					</Button>
 				)}
 				{onExit && (
-					<Button variant="outlined" color="secondary" onClick={onExit}>
+					<Button size="lg" variant="outline" onClick={onExit}>
 						{t("common.exit")}
 					</Button>
 				)}

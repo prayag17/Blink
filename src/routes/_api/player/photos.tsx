@@ -1,23 +1,25 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { save } from "@tauri-apps/plugin-dialog";
 import { AnimatePresence, motion } from "motion/react";
-import React, { type MouseEvent, useCallback, useMemo, useState } from "react";
-import { useTranslation } from "@/i18n";
+import React, { useCallback, useMemo, useState } from "react";
 import { useApiInContext } from "@/utils/store/api";
 import { usePhotosPlayback } from "@/utils/store/photosPlayback";
-//@ts-ignore
 import brokenImage from "/assetsStatic/broken-image.png?url";
 
 import "./photos.scss";
-import {
-	IconButton,
-	ListItemIcon,
-	ListItemText,
-	Menu,
-	MenuItem,
-} from "@mui/material";
 import { download } from "@tauri-apps/plugin-upload";
-import { useSnackbar } from "notistack";
+import { toast } from "sonner";
+import Image from "@/components/image";
+import { ItemImage } from "@/components/image/itemImage";
+import { Button } from "@/components/ui/button";
+import { useTranslation } from "@/i18n";
+import {
+	ContextMenu,
+	ContextMenuContent,
+	ContextMenuGroup,
+	ContextMenuItem,
+	ContextMenuTrigger,
+} from "@/components/ui/context-menu";
 import getImageUrlsApi from "@/utils/methods/getImageUrlsApi";
 
 export const Route = createFileRoute("/_api/player/photos")({
@@ -29,7 +31,6 @@ function PhotosPlayer() {
 	const api = useApiInContext((s) => s.api);
 	const [photos, startIndex] = usePhotosPlayback((s) => [s.photos, s.index]);
 	const [currentIndex, setCurrentIndex] = useState(startIndex);
-	const { enqueueSnackbar } = useSnackbar();
 	const currentPhoto = useMemo(
 		() => photos?.[currentIndex],
 		[photos, currentIndex],
@@ -44,14 +45,15 @@ function PhotosPlayer() {
 						index === currentIndex ? "photos-preview active" : "photos-preview"
 					}
 				>
-					<img
+					<Image
+						layout="intrinsic"
 						src={
 							api
 								? getImageUrlsApi(api).getItemImageUrlById(
 										item.Id ?? "",
 										"Primary",
 										{
-											// width: 250,
+											tag: item.ImageTags?.Primary,
 											fillWidth: 250,
 											quality: 70,
 										},
@@ -64,6 +66,7 @@ function PhotosPlayer() {
 							borderRadius: "2px",
 						}}
 						alt={t("common.item")}
+						animation="fade"
 					/>
 				</div>
 			)),
@@ -76,22 +79,6 @@ function PhotosPlayer() {
 	const handlePhotosChangeNext = useCallback(() => {
 		setCurrentIndex(currentIndex + 1);
 	}, [currentIndex]);
-
-	const [contextMenu, setContextMenu] = useState<{
-		mouseX: number;
-		mouseY: number;
-	} | null>(null);
-	const handleShowContextMenu = (e: MouseEvent) => {
-		e.preventDefault();
-		if (contextMenu === null) {
-			setContextMenu({ mouseX: e.clientX + 2, mouseY: e.clientY - 6 });
-		} else {
-			setContextMenu(null);
-		}
-	};
-	const handleContextMenuClose = useCallback(() => {
-		setContextMenu(null);
-	}, []);
 
 	const handleImageDownload = useCallback(async () => {
 		const pathToSave = await save({
@@ -108,53 +95,68 @@ function PhotosPlayer() {
 				`${api?.basePath}/Items/${currentPhoto?.Id}/Download?ApiKey=${api?.accessToken}`,
 				pathToSave,
 			);
-			enqueueSnackbar(t("player.photoDownloadQueued"), { variant: "info" });
+			toast.info(t("player.photoDownloadQueued"));
 		}
 	}, [currentIndex]);
 
 	return (
 		<div className="photos">
 			<AnimatePresence mode="wait">
-				<motion.img
-					initial={{ opacity: 0 }}
-					animate={{ opacity: 1 }}
-					exit={{ opacity: 0 }}
+				<motion.div
 					key={currentPhoto?.Id ?? "noPhoto"}
-					src={
-						currentPhoto
-							? `${api?.basePath}/Items/${currentPhoto.Id}/Download?ApiKey=${api?.accessToken}`
-							: brokenImage
-					}
-					alt={t("common.item")}
-					transition={{ duration: 0.1 }}
 					className="photos-currentPhoto"
-				/>
+					exit={{ opacity: 0 }}
+					transition={{ duration: 0.1 }}
+				>
+					{currentPhoto ? (
+						<ItemImage
+							itemId={currentPhoto.Id}
+							tag={currentPhoto.ImageTags?.Primary}
+							alt={t("common.item")}
+							fit="contain"
+							animation="fade"
+							priority
+						/>
+					) : (
+						<Image
+							src={brokenImage}
+							alt={t("common.item")}
+							fit="contain"
+							animation="none"
+						/>
+					)}
+				</motion.div>
 			</AnimatePresence>
-			<div className="photos-actions" onContextMenu={handleShowContextMenu}>
-				<IconButton onClick={handlePhotosChangePrev}>
-					<span className="material-symbols-rounded">chevron_left</span>
-				</IconButton>
-				<IconButton onClick={handlePhotosChangeNext}>
-					<span className="material-symbols-rounded">chevron_right</span>
-				</IconButton>
-			</div>
-			<Menu
-				open={!!contextMenu?.mouseX}
-				onClose={handleContextMenuClose}
-				anchorReference="anchorPosition"
-				anchorPosition={
-					contextMenu !== null
-						? { left: contextMenu.mouseX, top: contextMenu.mouseY }
-						: undefined
-				}
-			>
-				<MenuItem onClick={handleImageDownload}>
-					<ListItemIcon>
-						<span className="material-symbols-rounded">download</span>
-					</ListItemIcon>
-					<ListItemText>{t("common.download")}</ListItemText>
-				</MenuItem>
-			</Menu>
+			<ContextMenu>
+				<ContextMenuTrigger asChild>
+					<div className="photos-actions">
+						<Button
+							variant="ghost"
+							size="icon-round"
+							onClick={handlePhotosChangePrev}
+							aria-label="Previous photo"
+						>
+							<span className="material-symbols-rounded">chevron_left</span>
+						</Button>
+						<Button
+							variant="ghost"
+							size="icon-round"
+							onClick={handlePhotosChangeNext}
+							aria-label="Next photo"
+						>
+							<span className="material-symbols-rounded">chevron_right</span>
+						</Button>
+					</div>
+				</ContextMenuTrigger>
+				<ContextMenuContent>
+					<ContextMenuGroup>
+						<ContextMenuItem onSelect={handleImageDownload}>
+							<span className="material-symbols-rounded">download</span>
+							{t("common.download")}
+						</ContextMenuItem>
+					</ContextMenuGroup>
+				</ContextMenuContent>
+			</ContextMenu>
 			<div className="photos-overlay">
 				<div className="photos-preview-container">{allPhotos}</div>
 			</div>

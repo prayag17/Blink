@@ -98,37 +98,6 @@ body {
 	animation: 0.5s fadeOutPage forwards;
 }
 
-.glass-panel {
-	@include glass-effect;
-}
-
-.glass-menu-paper, .glass-dialog-paper {
-    @include glass-effect;
-    border-radius: 16px !important;
-}
-
-.glass-menu-paper {
-    .MuiMenuItem-root {
-        font-family: inherit;
-        transition: background-color 0.2s;
-        border-radius: 8px;
-        margin: 4px;
-
-        &:hover {
-           background-color: rgba(255, 255, 255, 0.1); 
-        }
-        &.Mui-selected {
-            background-color: rgba(255, 255, 255, 0.2) !important;
-            color: white;
-            &:hover {
-                background-color: rgba(255, 255, 255, 0.25) !important; 
-            }
-        }
-    }
-}
-
-
-
 @keyframes fadeInPage {
 	from {
 		opacity: 0;
@@ -151,8 +120,10 @@ body {
 	}
 }
 
-h1 {
-	color: white !important;
+@layer base {
+	h1 {
+		color: white;
+	}
 }
 
 .scrollY {
@@ -173,23 +144,21 @@ h1 {
 	display: none;
 }
 
-.MuiChip-label {
-	display: flex;
-	align-items: center;
-	justify-content: center;
-}
+// Base layer, like the icon font's own CSS (src/styles/index.css), so
+// Tailwind utilities and component styles can override the icon size.
+@layer base {
+	.material-symbols-rounded {
+		--fill: 0;
+		--wght: 300;
+		--grad: 25;
+		--opsz: 40;
 
-.material-symbols-rounded {
-	--fill: 0;
-	--wght: 300;
-	--grad: 25;
-	--opsz: 40;
-	
-	font-variation-settings: "FILL" var(--fill, 0), "wght" var(--wght, 300), "GRAD" var(--grad, 25), "opsz" var(--opsz, 40);
-	font-size: 1.1em;
-	transition: all $transition-time-default;
-	&.fill{
-		--fill: 1;
+		font-variation-settings: "FILL" var(--fill, 0), "wght" var(--wght, 300), "GRAD" var(--grad, 25), "opsz" var(--opsz, 40);
+		font-size: 1.1em;
+		transition: all $transition-time-default;
+		&.fill{
+			--fill: 1;
+		}
 	}
 }
 
@@ -211,10 +180,6 @@ h1 {
 }
 
 // Normalize listItemIcons for material symbols
-.MuiListItemIcon-root {
-	font-size: 24px;
-}
-
 .animate-icon {
 	position: relative;
 	&::after {
@@ -259,23 +224,27 @@ h1 {
 	}
 }
 
-.flex {
-	display: flex;
-	&-row {
-		flex-direction: row !important;
-	}
-	&-column {
-		flex-direction: column;
-	}
-	&-center {
-		align-items: center;
-		justify-content: center;
-	}
-	&-align-center {
-		align-items: center;
-	}
-	&-justify-spaced-between {
-		justify-content: space-between;
+// Legacy layout helpers. In the components layer so Tailwind utilities
+// (including responsive ones like md:flex-col) can override them.
+@layer components {
+	.flex {
+		display: flex;
+		&-row {
+			flex-direction: row;
+		}
+		&-column {
+			flex-direction: column;
+		}
+		&-center {
+			align-items: center;
+			justify-content: center;
+		}
+		&-align-center {
+			align-items: center;
+		}
+		&-justify-spaced-between {
+			justify-content: space-between;
+		}
 	}
 }
 
@@ -337,6 +306,9 @@ h1 {
 	opacity: 0.7;
 }
 
-a {
-	color: $clr-accent-default;
+// Base element styles live in a layer so Tailwind utilities (text-*) win.
+@layer base {
+	a {
+		color: $clr-accent-default;
+	}
 }

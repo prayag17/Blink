@@ -1,31 +1,13 @@
-// Write a react component that included an MUI circluar progress element utilizing NProgrss
-
-import { CircularProgress } from "@mui/material";
-import { useNProgress } from "@tanem/react-nprogress";
 import React from "react";
+import { Spinner } from "@/components/ui/spinner";
 
+/** Centered spinner shown while a route's data loads (route pendingComponent). */
 const CircularPageLoadingAnimation = () => {
-	const { progress } = useNProgress({
-		isAnimating: true,
-	});
-
 	return (
-		<div
-			style={{
-				pointerEvents: "none",
-				position: "absolute",
-				top: "50%",
-				left: "50%",
-				transform: "translate(-50%, -50%)",
-				zIndex: "10001",
-			}}
-		>
-			<CircularProgress
-				// variant="indeterminate"
-				sx={{
-					transitionDuration: "0.3s",
-					transform: `scale(${progress})`,
-				}}
+		<div className="pointer-events-none absolute top-1/2 left-1/2 z-10001 -translate-1/2">
+			<Spinner
+				strokeWidth={1.5}
+				className="size-18 text-primary"
 			/>
 		</div>
 	);

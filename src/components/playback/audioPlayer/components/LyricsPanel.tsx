@@ -1,11 +1,10 @@
 import type { Api } from "@jellyfin/sdk";
 import type { BaseItemDto } from "@jellyfin/sdk/lib/generated-client";
 import { getLyricApi } from "@jellyfin/sdk/lib/utils/api/lyric-api";
-import { Typography } from "@mui/material";
 import { queryOptions, useQuery } from "@tanstack/react-query";
 import React, { useEffect, useRef } from "react";
-import { useTranslation } from "@/i18n";
 import { secToTicks } from "@/utils/date/time";
+import { useTranslation } from "@/i18n";
 
 export const getLyricsQueryOptions = (
 	item: BaseItemDto | undefined | null,
@@ -62,7 +61,7 @@ const LyricsPanel = ({ item, api, currentTime, onSeek }: LyricsPanelProps) => {
 	if (lyrics.isLoading) {
 		return (
 			<div className="audio-lyrics-status">
-				<Typography>{t("player.lyricsLoading")}</Typography>
+				<p>{t("player.lyricsLoading")}</p>
 			</div>
 		);
 	}
@@ -70,7 +69,7 @@ const LyricsPanel = ({ item, api, currentTime, onSeek }: LyricsPanelProps) => {
 	if (lyrics.isError || !lyrics.data || !lyrics.data.Lyrics?.length) {
 		return (
 			<div className="audio-lyrics-status">
-				<Typography>{t("player.noLyrics")}</Typography>
+				<p>{t("player.noLyrics")}</p>
 			</div>
 		);
 	}
@@ -94,9 +93,7 @@ const LyricsPanel = ({ item, api, currentTime, onSeek }: LyricsPanelProps) => {
 					};
 
 					return (
-						<Typography
-							variant="body1"
-							component="p"
+						<p
 							className={`audio-lyrics-line ${isActive ? "active" : ""}`}
 							key={`${lyric.Text}-${index}`}
 							data-active-lyric={isActive}
@@ -114,16 +111,14 @@ const LyricsPanel = ({ item, api, currentTime, onSeek }: LyricsPanelProps) => {
 							})}
 						>
 							{lyric.Text}
-						</Typography>
+						</p>
 					);
 				})}
 			</div>
 			{!hasSyncedLyrics && (
 				<div className="audio-lyrics-unsynced-notice">
 					<span className="material-symbols-rounded">info</span>
-					<Typography variant="caption">
-						{t("player.noSyncedLyrics")}
-					</Typography>
+					<span className="text-xs">{t("player.noSyncedLyrics")}</span>
 				</div>
 			)}
 		</div>

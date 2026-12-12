@@ -1,6 +1,6 @@
 import type { BaseItemDto } from "@jellyfin/sdk/lib/generated-client";
-import { Box, Paper, Typography } from "@mui/material";
 import React, { useEffect, useState } from "react";
+import { Card, CardContent } from "@/components/ui/card";
 import { useTranslation } from "@/i18n";
 
 interface StatsPanelProps {
@@ -15,25 +15,16 @@ const StatRow = ({
 	label: string;
 	value: string | number | undefined | null;
 }) => (
-	<Box
-		sx={{
-			display: "flex",
-			justifyContent: "space-between",
-			mb: 1,
-			borderBottom: "1px solid rgba(255,255,255,0.1)",
-			pb: 0.5,
-		}}
-	>
-		<Typography variant="body2" sx={{ opacity: 0.7, fontFamily: "monospace" }}>
-			{label}
-		</Typography>
-		<Typography
-			variant="body2"
-			sx={{ fontFamily: "monospace", fontWeight: 600 }}
-		>
+	<div className="mb-2 flex justify-between gap-4 border-b border-white/10 pb-1 font-mono text-sm">
+		<span className="text-muted-foreground">{label}</span>
+		<span className="min-w-0 break-all text-right font-semibold">
 			{value || "-"}
-		</Typography>
-	</Box>
+		</span>
+	</div>
+);
+
+const SectionHeading = ({ children }: { children: React.ReactNode }) => (
+	<h4 className="mb-2 text-sm font-medium uppercase opacity-50">{children}</h4>
 );
 
 const StatsPanel: React.FC<StatsPanelProps> = ({ item, audioRef }) => {
@@ -64,99 +55,68 @@ const StatsPanel: React.FC<StatsPanelProps> = ({ item, audioRef }) => {
 	);
 
 	return (
-		<Box sx={{ p: 2 }}>
-			<Typography variant="h6" sx={{ mb: 2 }}>
-				{t("player.stats.title")}
-			</Typography>
+		<div className="p-4">
+			<h3 className="mb-4 text-xl font-medium">{t("player.stats.title")}</h3>
 
-			<Paper
-				sx={{
-					p: 2,
-					background: "rgba(0,0,0,0.2)",
-					backdropFilter: "blur(10px)",
-				}}
-			>
-				<Typography
-					variant="subtitle2"
-					sx={{ mb: 1, opacity: 0.5, textTransform: "uppercase" }}
-				>
-					{t("player.stats.mediaSource")}
-				</Typography>
-				<StatRow
-					label={t("player.stats.container")}
-					value={mediaSource?.Container}
-				/>
-				<StatRow
-					label={t("player.stats.bitrate")}
-					value={
-						mediaSource?.Bitrate
-							? `${Math.round(mediaSource.Bitrate / 1000)} kbps`
-							: undefined
-					}
-				/>
-				<StatRow
-					label={t("player.stats.size")}
-					value={
-						mediaSource?.Size
-							? `${(mediaSource.Size / 1024 / 1024).toFixed(2)} MB`
-							: undefined
-					}
-				/>
-				<StatRow label={t("player.stats.path")} value={mediaSource?.Path} />
+			<Card className="bg-black/20 backdrop-blur-md">
+				<CardContent className="flex flex-col gap-6">
+					<section>
+						<SectionHeading>{t("player.stats.mediaSource")}</SectionHeading>
+						<StatRow label={t("player.stats.container")} value={mediaSource?.Container} />
+						<StatRow
+							label={t("player.stats.bitrate")}
+							value={
+								mediaSource?.Bitrate
+									? `${Math.round(mediaSource.Bitrate / 1000)} kbps`
+									: undefined
+							}
+						/>
+						<StatRow
+							label={t("player.stats.size")}
+							value={
+								mediaSource?.Size
+									? `${(mediaSource.Size / 1024 / 1024).toFixed(2)} MB`
+									: undefined
+							}
+						/>
+						<StatRow label={t("player.stats.path")} value={mediaSource?.Path} />
+					</section>
 
-				<Box sx={{ mt: 3 }}>
-					<Typography
-						variant="subtitle2"
-						sx={{ mb: 1, opacity: 0.5, textTransform: "uppercase" }}
-					>
-						{t("player.stats.audioStream")}
-					</Typography>
-					<StatRow label={t("player.stats.codec")} value={mediaStream?.Codec} />
-					<StatRow
-						label={t("player.stats.channels")}
-						value={mediaStream?.Channels}
-					/>
-					<StatRow
-						label={t("player.stats.sampleRate")}
-						value={
-							mediaStream?.SampleRate
-								? `${mediaStream.SampleRate} Hz`
-								: undefined
-						}
-					/>
-					<StatRow
-						label={t("player.stats.bitDepth")}
-						value={mediaStream?.BitDepth}
-					/>
-					<StatRow
-						label={t("player.stats.language")}
-						value={mediaStream?.Language}
-					/>
-				</Box>
+					<section>
+						<SectionHeading>{t("player.stats.audioStream")}</SectionHeading>
+						<StatRow label={t("player.stats.codec")} value={mediaStream?.Codec} />
+						<StatRow label={t("player.stats.channels")} value={mediaStream?.Channels} />
+						<StatRow
+							label={t("player.stats.sampleRate")}
+							value={
+								mediaStream?.SampleRate
+									? `${mediaStream.SampleRate} Hz`
+									: undefined
+							}
+						/>
+						<StatRow label={t("player.stats.bitDepth")} value={mediaStream?.BitDepth} />
+						<StatRow label={t("player.stats.language")} value={mediaStream?.Language} />
+					</section>
 
-				<Box sx={{ mt: 3 }}>
-					<Typography
-						variant="subtitle2"
-						sx={{ mb: 1, opacity: 0.5, textTransform: "uppercase" }}
-					>
-						{t("player.stats.player")}
-					</Typography>
-					<StatRow label={t("player.stats.buffered")} value={buffered} />
-					<StatRow
-						label={t("player.stats.volume")}
-						value={
-							audioRef?.current
-								? `${Math.round(audioRef.current.volume * 100)}%`
-								: undefined
-						}
-					/>
-					<StatRow
-						label={t("player.stats.playbackRate")}
-						value={audioRef?.current?.playbackRate}
-					/>
-				</Box>
-			</Paper>
-		</Box>
+					<section>
+						<SectionHeading>{t("player.stats.player")}</SectionHeading>
+						<StatRow label={t("player.stats.buffered")} value={buffered} />
+						<StatRow
+							label={t("player.stats.volume")}
+							value={
+								audioRef?.current
+									? `${Math.round(audioRef.current.volume * 100)}%`
+									: undefined
+							}
+						/>
+						<StatRow
+							label={t("player.stats.playbackRate")}
+							value={audioRef?.current?.playbackRate}
+						/>
+					</section>
+				</CardContent>
+			</Card>
+		</div>
 	);
 };
 

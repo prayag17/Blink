@@ -1,13 +1,16 @@
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import type { BaseItemDto } from "@jellyfin/sdk/lib/generated-client";
-import IconButton from "@mui/material/IconButton";
-import Tooltip from "@mui/material/Tooltip";
 import React from "react";
+import { ItemImage } from "@/components/image/itemImage";
+import { Button } from "@/components/ui/button";
 import { t, useTranslation } from "@/i18n";
+import {
+	Tooltip,
+	TooltipContent,
+	TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { getRuntimeMusic } from "@/utils/date/time";
-import getImageUrlsApi from "@/utils/methods/getImageUrlsApi";
-import { useApiInContext } from "@/utils/store/api";
 
 export const getQueueItemText = (item: BaseItemDto) => {
 	if (item.Type === "Episode") {
@@ -27,21 +30,13 @@ export const getQueueItemText = (item: BaseItemDto) => {
 	};
 };
 
-const useQueueItemImage = (item: BaseItemDto) => {
-	const api = useApiInContext((s) => s.api);
-	if (!api || !item.Id) return undefined;
-	const size = { fillWidth: 96, fillHeight: 96, quality: 85 };
-	if (item.ImageTags?.Primary) {
-		return getImageUrlsApi(api).getItemImageUrlById(item.Id, "Primary", {
-			...size,
-			tag: item.ImageTags.Primary,
-		});
+/** The item's own image, or its album's. */
+const getQueueItemImage = (item: BaseItemDto) => {
+	if (item.Id && item.ImageTags?.Primary) {
+		return { itemId: item.Id, tag: item.ImageTags.Primary };
 	}
 	if (item.AlbumId && item.AlbumPrimaryImageTag) {
-		return getImageUrlsApi(api).getItemImageUrlById(item.AlbumId, "Primary", {
-			...size,
-			tag: item.AlbumPrimaryImageTag,
-		});
+		return { itemId: item.AlbumId, tag: item.AlbumPrimaryImageTag };
 	}
 	return undefined;
 };
@@ -61,7 +56,7 @@ export const QueueRow = React.forwardRef<
 	QueueRowProps & { style?: React.CSSProperties }
 >(({ item, variant, onPlay, onRemove, dragHandle, isDragging, style }, ref) => {
 	const { t } = useTranslation();
-	const imageUrl = useQueueItemImage(item);
+	const image = getQueueItemImage(item);
 	const { title, subtitle } = getQueueItemText(item);
 	const isCurrent = variant === "current";
 
@@ -91,7 +86,7 @@ export const QueueRow = React.forwardRef<
 				<button
 					type="button"
 					className="queue-row-handle"
-					aria-label={`Reorder ${title}`}
+					aria-label={t("queue.reorder", { title })}
 					onClick={(e) => e.stopPropagation()}
 					{...dragHandle}
 				>
@@ -102,7 +97,17 @@ export const QueueRow = React.forwardRef<
 				<span className="material-symbols-rounded queue-row-art-fallback">
 					{item.Type === "Episode" ? "tv_gen" : "music_note"}
 				</span>
-				{imageUrl && <img src={imageUrl} alt="" loading="lazy" />}
+				{image && (
+					<ItemImage
+						alt=""
+						itemId={image.itemId}
+						tag={image.tag}
+						quality={85}
+						className="queue-row-art-image"
+						animation="fade"
+						hideWhenOutOfView
+					/>
+				)}
 				{isCurrent && (
 					<span className="queue-row-art-overlay material-symbols-rounded">
 						graphic_eq
@@ -124,18 +129,22 @@ export const QueueRow = React.forwardRef<
 				{item.RunTimeTicks ? getRuntimeMusic(item.RunTimeTicks) : ""}
 			</span>
 			{onRemove && (
-				<Tooltip title={t("queue.remove")}>
-					<IconButton
-						size="small"
-						className="queue-row-remove"
-						aria-label={`Remove ${title} from queue`}
-						onClick={(e) => {
-							e.stopPropagation();
-							onRemove();
-						}}
-					>
-						<span className="material-symbols-rounded">close</span>
-					</IconButton>
+				<Tooltip>
+					<TooltipTrigger asChild>
+						<Button
+							variant="ghost"
+							size="icon-round-sm"
+							className="queue-row-remove"
+							aria-label={t("queue.removeItem", { title })}
+							onClick={(e) => {
+								e.stopPropagation();
+								onRemove();
+							}}
+						>
+							<span className="material-symbols-rounded">close</span>
+						</Button>
+					</TooltipTrigger>
+					<TooltipContent>{t("queue.remove")}</TooltipContent>
 				</Tooltip>
 			)}
 		</div>

@@ -1,14 +1,13 @@
 import type { Api } from "@jellyfin/sdk";
 import type { BaseItemDto } from "@jellyfin/sdk/lib/generated-client";
-import Typography from "@mui/material/Typography";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import React from "react";
 import LikeButton from "@/components/buttons/likeButton";
-import { useTranslation } from "@/i18n";
-import getImageUrlsApi from "@/utils/methods/getImageUrlsApi";
+import { ItemImage } from "@/components/image/itemImage";
 import { getItemQueryOptions } from "@/utils/queries/items";
 import { useCentralStore } from "@/utils/store/central";
+import { useTranslation } from "@/i18n";
 
 interface PlayerInfoProps {
 	item: BaseItemDto | undefined | null;
@@ -43,34 +42,28 @@ const PlayerInfo = ({ item, api, onOpen }: PlayerInfoProps) => {
 				<span className="material-symbols-rounded audio-player-image-icon">
 					music_note
 				</span>
-				<img
+				<ItemImage
 					alt=""
 					className="audio-player-image"
-					src={getImageUrlsApi(api).getItemImageUrlById(
-						(!item.ImageTags?.Primary ? item.AlbumId : item.Id) ?? "",
-						"Primary",
-						{ quality: 85, fillHeight: 120, fillWidth: 120 },
-					)}
+					itemId={item.ImageTags?.Primary ? item.Id : item.AlbumId}
+					tag={item.ImageTags?.Primary ?? item.AlbumPrimaryImageTag}
+					quality={85}
+					animation="fade"
 				/>
 				<span className="material-symbols-rounded audio-player-image-expand">
 					expand_less
 				</span>
 			</button>
 			<div className="audio-player-info-text">
-				<Typography
-					variant="subtitle2"
-					component="button"
-					className="audio-player-info-title"
+				<button
+					type="button"
+					className="audio-player-info-title text-sm font-medium"
 					title={item.Name ?? undefined}
 					onClick={onOpen}
 				>
 					{item.Name}
-				</Typography>
-				<Typography
-					variant="caption"
-					noWrap
-					className="audio-player-info-artist"
-				>
+				</button>
+				<span className="audio-player-info-artist block truncate text-xs">
 					{artists.map((artist, index) => (
 						<React.Fragment key={artist.Id ?? artist.Name}>
 							{index > 0 && ", "}
@@ -83,7 +76,7 @@ const PlayerInfo = ({ item, api, onOpen }: PlayerInfoProps) => {
 							)}
 						</React.Fragment>
 					))}
-				</Typography>
+				</span>
 			</div>
 			<LikeButton
 				itemId={item.Id ?? undefined}

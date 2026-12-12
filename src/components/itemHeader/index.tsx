@@ -1,9 +1,5 @@
 import type { Api } from "@jellyfin/sdk";
 import type { BaseItemDto } from "@jellyfin/sdk/lib/generated-client";
-import Chip from "@mui/material/Chip";
-import { green, red, yellow } from "@mui/material/colors";
-import Stack from "@mui/material/Stack";
-import Typography from "@mui/material/Typography";
 import { Link } from "@tanstack/react-router";
 import React, { type ReactNode, type RefObject } from "react";
 import { Blurhash } from "react-blurhash";
@@ -22,11 +18,19 @@ import hdr10Icon from "@/assets/icons/hdr10.svg";
 import hdr10PlusIcon from "@/assets/icons/hdr10-plus.svg";
 import sdIcon from "@/assets/icons/sd.svg";
 import sdrIcon from "@/assets/icons/sdr.svg";
+import Image from "@/components/image";
 import ItemBackdrop from "@/components/itemBackdrop";
+import { Badge } from "@/components/ui/badge";
 import { getTypeIcon } from "@/components/utils/iconsCollection";
 import { endsAt, getRuntime } from "@/utils/date/time";
-import getImageUrlsApi from "@/utils/methods/getImageUrlsApi";
+import {
+	getItemBackdropUrl,
+	getItemLogoUrl,
+} from "@/utils/methods/getItemHeroImages";
+import getPosterUrl from "@/utils/methods/getPosterUrl";
+import { useBackdropPreferences } from "@/utils/store/backdropPreferences";
 import type MediaQualityInfo from "@/utils/types/mediaQualityInfo";
+import { morphTarget } from "@/utils/viewTransition";
 import "./itemHeader.scss";
 
 interface ItemHeaderProps {
@@ -49,68 +53,43 @@ const ItemHeader = ({
 	const isEpisode = item.Type === "Episode";
 	// A runtime / "ends at" is meaningless for people and artists (it sums their whole catalogue)
 	const showRuntime = item.Type !== "MusicArtist" && item.Type !== "Person";
-	const backdropTag =
-		isEpisode && item.ParentBackdropImageTags?.length
-			? item.ParentBackdropImageTags[0]
-			: item.BackdropImageTags?.[0];
-	const backdropId =
-		isEpisode && item.ParentBackdropImageTags?.length
-			? (item.ParentBackdropItemId ?? item.Id)
-			: item.Id;
+	// Episodes link their (series) logo to the series page.
+	const seriesId = isEpisode ? (item.SeriesId ?? item.Id) : null;
+	const logoSrc = getItemLogoUrl(api, item);
+	const seasonBackdrops = useBackdropPreferences((s) => s.seasonBackdrops);
 
-	const parentLogoImageTag =
-		(item as any).ParentLogoImageTag || (item as any).ParentLogoImageTags?.[0];
-	const logoTag =
-		isEpisode && parentLogoImageTag ? parentLogoImageTag : item.ImageTags?.Logo;
-	const logoId =
-		isEpisode && parentLogoImageTag ? (item.SeriesId ?? item.Id) : item.Id;
-
-	const logo = logoTag ? (
-		<img
+	const logo = logoSrc ? (
+		// Same URL the slide preloads, so a morph finds it decoded.
+		<Image
+			layout="intrinsic"
 			alt={item.Name ?? ""}
-			src={
-				api &&
-				getImageUrlsApi(api).getItemImageUrlById(logoId ?? "", "Logo", {
-					quality: 90,
-					fillWidth: 592,
-					fillHeight: 592,
-					tag: logoTag,
-				})
-			}
-			onLoad={(e) => {
-				e.currentTarget.style.opacity = "1";
-			}}
+			src={logoSrc}
 			className="item-hero-logo"
+			animation="fade"
+			priority
+			{...morphTarget("logo", item.Id)}
 		/>
 	) : (
-		<Typography
-			variant="h2"
-			sx={{
-				mb: 2,
-				fontWeight: 200,
-			}}
+		<h1
+			className="mb-4 text-6xl font-extralight"
+			{...morphTarget("logo", item.Id)}
 		>
 			{isEpisode ? item.SeriesName : item.Name}
-		</Typography>
+		</h1>
 	);
 
 	return (
 		<div className="item-hero">
-			<div className="item-hero-backdrop-container">
+			<div
+				className="item-hero-backdrop-container"
+				{...morphTarget("backdrop", item.Id)}
+			>
 				{scrollTargetRef && (
 					<ItemBackdrop
 						targetRef={scrollTargetRef}
 						alt={item.Name ?? ""}
 						backdropSrc={
-							backdropSrc ??
-							(backdropTag
-								? api &&
-									getImageUrlsApi(api).getItemImageUrlById(
-										backdropId ?? "",
-										"Backdrop",
-										{ tag: backdropTag },
-									)
-								: undefined)
+							backdropSrc ?? getItemBackdropUrl(api, item, seasonBackdrops)
 						}
 						fallbackSrc={heroBg}
 					/>
@@ -118,6 +97,7 @@ const ItemHeader = ({
 			</div>
 			<div
 				className="item-hero-image-container"
+				{...morphTarget("poster", item.Id)}
 				style={{
 					aspectRatio: item.PrimaryImageAspectRatio ?? 1,
 				}}
@@ -130,23 +110,15 @@ const ItemHeader = ({
 							}
 							className="item-hero-image-blurhash"
 						/>
-						<img
+						{/* Same URL a card preloads on click, so a morph finds it decoded. */}
+						<Image
+							layout="intrinsic"
 							alt={item.Name ?? ""}
 							src={
-								api &&
-								getImageUrlsApi(api).getItemImageUrlById(
-									item.Id ?? "",
-									"Primary",
-									{
-										quality: 90,
-										tag: item.ImageTags.Primary,
-									},
-								)
+								api && getPosterUrl(api, item.Id ?? "", item.ImageTags.Primary)
 							}
-							onLoad={(e) => {
-								e.currentTarget.style.opacity = "1";
-							}}
 							className="item-hero-image"
+							priority
 						/>
 					</div>
 				) : (
@@ -155,11 +127,14 @@ const ItemHeader = ({
 					</div>
 				)}
 			</div>
-			<div className="item-hero-detail flex flex-column">
-				{isEpisode && logoId ? (
+			<div
+				className="item-hero-detail flex flex-column"
+				{...morphTarget("info", item.Id)}
+			>
+				{seriesId ? (
 					<Link
 						to="/item/$id"
-						params={{ id: logoId }}
+						params={{ id: seriesId }}
 						search={{ type: "Series" }}
 						style={{
 							textDecoration: "none",
@@ -173,28 +148,15 @@ const ItemHeader = ({
 					logo
 				)}
 				{isEpisode && (
-					<Typography
-						variant="h4"
-						sx={{
-							mb: 2,
-							fontWeight: 200,
-						}}
-					>
+					<h2 className="mb-4 text-4xl font-extralight">
 						{item.ParentIndexNumber !== undefined &&
 						item.IndexNumber !== undefined
 							? `S${item.ParentIndexNumber}:E${item.IndexNumber} - `
 							: ""}
 						{item.Name}
-					</Typography>
+					</h2>
 				)}
-				<Stack
-					direction="row"
-					sx={{
-						gap: 2,
-						justifyItems: "flex-start",
-						alignItems: "center",
-					}}
-				>
+				<div className="flex flex-row items-center gap-4">
 					{mediaQualityInfo?.isUHD && (
 						<img
 							src={ultraHdIcon}
@@ -232,12 +194,12 @@ const ItemHeader = ({
 						/>
 					)}
 					{item.PremiereDate && (
-						<Typography style={{ opacity: "0.8" }} variant="subtitle2">
+						<span className="text-sm font-medium opacity-80">
 							{item.ProductionYear ?? ""}
-						</Typography>
+						</span>
 					)}
 					{item.OfficialRating && (
-						<Chip variant="filled" size="small" label={item.OfficialRating} />
+						<Badge variant="secondary">{item.OfficialRating}</Badge>
 					)}
 
 					{item.CommunityRating && (
@@ -253,19 +215,14 @@ const ItemHeader = ({
 								className="material-symbols-rounded fill"
 								style={{
 									// fontSize: "2.2em",
-									color: yellow[400],
+									color: "#ffee58",
 								}}
 							>
 								star
 							</div>
-							<Typography
-								style={{
-									opacity: "0.8",
-								}}
-								variant="subtitle2"
-							>
+							<span className="text-sm font-medium opacity-80">
 								{Math.round(item.CommunityRating * 10) / 10}
-							</Typography>
+							</span>
 						</div>
 					)}
 					{item.CriticRating && (
@@ -280,47 +237,35 @@ const ItemHeader = ({
 							<div
 								className="material-symbols-rounded fill"
 								style={{
-									color: item.CriticRating > 50 ? green[400] : red[400],
+									color: item.CriticRating > 50 ? "#66bb6a" : "#ef5350",
 								}}
 							>
 								{item.CriticRating > 50 ? "thumb_up" : "thumb_down"}
 							</div>
-							<Typography
-								style={{
-									opacity: "0.8",
-								}}
-								variant="subtitle2"
-							>
+							<span className="text-sm font-medium opacity-80">
 								{item.CriticRating}
-							</Typography>
+							</span>
 						</div>
 					)}
 
 					{showRuntime && item.RunTimeTicks && (
-						<Typography style={{ opacity: "0.8" }} variant="subtitle2">
+						<span className="text-sm font-medium opacity-80">
 							{getRuntime(item.RunTimeTicks)}
-						</Typography>
+						</span>
 					)}
 					{showRuntime && item.RunTimeTicks && (
-						<Typography style={{ opacity: "0.8" }} variant="subtitle2">
+						<span className="text-sm font-medium opacity-80">
 							{endsAt(
 								item.RunTimeTicks - (item.UserData?.PlaybackPositionTicks ?? 0),
 							)}
-						</Typography>
+						</span>
 					)}
-					<Typography variant="subtitle2" style={{ opacity: 0.8 }}>
+					<span className="text-sm font-medium opacity-80">
 						{item.Genres?.slice(0, 4).join(" / ")}
-					</Typography>
-				</Stack>
+					</span>
+				</div>
 				{mediaQualityInfo && (
-					<Stack
-						direction="row"
-						sx={{
-							gap: 2,
-							justifyItems: "flex-start",
-							alignItems: "center",
-						}}
-					>
+					<div className="flex flex-row items-center gap-4">
 						{mediaQualityInfo?.isHDR10Plus && (
 							<img
 								src={hdr10PlusIcon}
@@ -373,7 +318,7 @@ const ItemHeader = ({
 								className="item-hero-mediaInfo"
 							/>
 						)}
-					</Stack>
+					</div>
 				)}
 			</div>
 			{children}

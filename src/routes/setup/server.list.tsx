@@ -1,17 +1,13 @@
-import Chip from "@mui/material/Chip";
-import IconButton from "@mui/material/IconButton";
-import Paper from "@mui/material/Paper";
-import Typography from "@mui/material/Typography";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useTranslation } from "@/i18n";
 import {
 	createFileRoute,
 	useNavigate,
 	useRouter,
 } from "@tanstack/react-router";
-import { useSnackbar } from "notistack";
+import { toast } from "sonner";
 import React, { useLayoutEffect, useState } from "react";
 import AppBarBackOnly from "@/components/appBar/backOnly";
-import { useTranslation } from "@/i18n";
 import {
 	delServer,
 	getAllServers,
@@ -24,6 +20,17 @@ import { useBackdropStore } from "@/utils/store/backdrop";
 import "./serverList.scss";
 import { useShallow } from "zustand/shallow";
 import AddServerDialog from "@/components/addServerDialog";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+	Item,
+	ItemActions,
+	ItemContent,
+	ItemDescription,
+	ItemMedia,
+	ItemTitle,
+} from "@/components/ui/item";
 import { useApiInContext } from "@/utils/store/api";
 
 export const Route = createFileRoute("/setup/server/list")({
@@ -33,7 +40,6 @@ export const Route = createFileRoute("/setup/server/list")({
 function ServerList() {
 	const { t } = useTranslation();
 	const navigate = useNavigate();
-	const { enqueueSnackbar } = useSnackbar();
 	const router = useRouter();
 
 	const createApi = useApiInContext((s) => s.createApi);
@@ -64,9 +70,7 @@ function ServerList() {
 		},
 		onError: (error) => {
 			console.error(error);
-			enqueueSnackbar(t("server.errorChanging"), {
-				variant: "error",
-			});
+			toast.error(t("server.errorChanging"));
 		},
 	});
 
@@ -89,7 +93,7 @@ function ServerList() {
 			queryClient.removeQueries();
 			navigate({ to: "/" });
 		}
-		enqueueSnackbar(t("server.deleted"), { variant: "success" });
+		toast.success(t("server.deleted"));
 
 		await servers.refetch();
 		await defaultServer.refetch();
@@ -108,125 +112,72 @@ function ServerList() {
 	return (
 		<div className="server-list flex flex-column flex-center centered">
 			<AppBarBackOnly />
-			<Paper
-				sx={{
-					p: 4,
-					width: "100%",
-					maxWidth: "600px",
-					backgroundColor: "rgba(20, 20, 30, 0.7)",
-					backdropFilter: "blur(24px) saturate(180%)",
-					backgroundImage:
-						"linear-gradient(rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0))",
-					border: "1px solid rgba(255, 255, 255, 0.08)",
-					boxShadow: "0 20px 50px rgba(0,0,0,0.5)",
-					borderRadius: 4,
-					overflow: "hidden",
-					display: "flex",
-					flexDirection: "column",
-					gap: 3,
-				}}
-			>
-				<div
-					style={{
-						display: "flex",
-						justifyContent: "space-between",
-						alignItems: "center",
-					}}
-				>
-					<Typography
-						variant="h4"
-						sx={{
-							fontWeight: "bold",
-						}}
-					>
-						{t("server.title")}
-					</Typography>
-					<IconButton
-						onClick={() => setAddServerDialog(true)}
-						sx={{
-							bgcolor: "rgba(255,255,255,0.05)",
-							"&:hover": { bgcolor: "rgba(255,255,255,0.1)" },
-						}}
-					>
-						<span className="material-symbols-rounded">add</span>
-					</IconButton>
-				</div>
+			<Card className="glass w-full max-w-[600px] gap-6 rounded-2xl p-8">
+				<CardHeader className="px-0">
+					<CardTitle className="text-4xl font-bold">{t("server.title")}</CardTitle>
+					<CardAction>
+						<Button
+							variant="secondary"
+							size="icon-round"
+							onClick={() => setAddServerDialog(true)}
+							aria-label="Add server"
+						>
+							<span className="material-symbols-rounded">add</span>
+						</Button>
+					</CardAction>
+				</CardHeader>
 
-				<div className="flex flex-column" style={{ gap: "1em" }}>
+				<CardContent className="flex flex-col gap-4 px-0">
 					{servers.isSuccess &&
 						servers.data.map((server) => (
-							<div
+							<Item
 								key={server.id}
-								className="server-list-item"
-								style={{
-									display: "flex",
-									alignItems: "center",
-									padding: "16px",
-									borderRadius: "16px",
-									backgroundColor: "rgba(0,0,0,0.2)",
-									border: "1px solid rgba(255,255,255,0.05)",
-									gap: "16px",
-								}}
+								variant="outline"
+								className="server-list-item flex-nowrap gap-4 rounded-2xl border-white/5 bg-black/20 p-4"
 							>
-								<div
-									className="material-symbols-rounded"
-									style={{ fontSize: "24px", opacity: 0.7 }}
-								>
-									dns
-								</div>
-								<div style={{ flex: 1 }}>
-									<Typography
-										variant="h6"
-										sx={{
-											fontWeight: 600,
-											display: "flex",
-											alignItems: "center",
-											gap: 1,
-										}}
-									>
+								<ItemMedia>
+									<span className="material-symbols-rounded text-2xl opacity-70">
+										dns
+									</span>
+								</ItemMedia>
+								<ItemContent className="min-w-0">
+									<ItemTitle className="text-xl font-semibold">
 										{server.systemInfo?.ServerName}
 										{server.id === defaultServer.data && (
-											<Chip
-												label={t("common.current")}
-												color="primary"
-												size="small"
-												sx={{ height: 20, fontSize: "0.7rem", fontWeight: 700 }}
-											/>
+											<Badge className="h-5 text-[0.7rem] font-bold">{t("common.current")}</Badge>
 										)}
-									</Typography>
-									<Typography variant="body2" style={{ opacity: 0.7 }} noWrap>
+									</ItemTitle>
+									<ItemDescription className="truncate">
 										{server.address}
-									</Typography>
-								</div>
-								<div style={{ display: "flex", gap: "8px" }}>
-									<IconButton
+									</ItemDescription>
+								</ItemContent>
+								<ItemActions>
+									<Button
+										variant="secondary"
+										size="icon-round-sm"
 										onClick={() => {
 											handleServerChange.mutate(server);
 										}}
 										disabled={handleServerChange.isPending}
-										size="small"
-										sx={{
-											bgcolor: "rgba(255,255,255,0.05)",
-											"&:hover": { bgcolor: "var(--mui-palette-primary-main)" },
-										}}
+										className="hover:bg-primary hover:text-primary-foreground"
+										aria-label={`Connect to ${server.systemInfo?.ServerName ?? server.address}`}
 									>
 										<span className="material-symbols-rounded">login</span>
-									</IconButton>
-									<IconButton
+									</Button>
+									<Button
+										variant="secondary"
+										size="icon-round-sm"
 										onClick={() => handleDelete(server)}
-										size="small"
-										sx={{
-											bgcolor: "rgba(255,255,255,0.05)",
-											"&:hover": { bgcolor: "var(--mui-palette-error-main)" },
-										}}
+										className="hover:bg-destructive hover:text-white"
+										aria-label={`Remove ${server.systemInfo?.ServerName ?? server.address}`}
 									>
 										<span className="material-symbols-rounded">delete</span>
-									</IconButton>
-								</div>
-							</div>
+									</Button>
+								</ItemActions>
+							</Item>
 						))}
-				</div>
-			</Paper>
+				</CardContent>
+			</Card>
 			<AddServerDialog
 				open={addServerDialog}
 				sideEffect={() => servers.refetch()}

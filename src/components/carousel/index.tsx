@@ -7,8 +7,8 @@ import {
 	type BaseItemDto,
 	BaseItemKind,
 } from "@jellyfin/sdk/lib/generated-client";
-import getImageUrlsApi from "@/utils/methods/getImageUrlsApi";
 import { useApiInContext } from "@/utils/store/api";
+import { isViewTransitionActive } from "@/utils/viewTransition";
 import CarouselSlide from "../carouselSlide";
 import CarouselTickers from "./tickers";
 
@@ -22,7 +22,16 @@ const Carousel = ({
 	content: BaseItemDto[];
 	onChange: (currentSlide: number) => void;
 }) => {
-	const [currentSlide, setCurrentSlide] = useState(0);
+	// Back on home, show the slide that was showing when it was left.
+	const [currentSlide, setCurrentSlide] = useState(() => {
+		const { activeItemId } = useCarouselStore.getState();
+		const index = content.findIndex((item) => item.Id === activeItemId);
+		return Math.max(index, 0);
+	});
+	// Rendering into a page transition: the slide must be in place for the
+	// browser to capture (and for an item page to morph back into), not
+	// sliding in.
+	const [animateFirstSlide] = useState(() => !isViewTransitionActive());
 	const [isPaused, setIsPaused] = useState(false);
 	const sidebarRef = React.useRef<HTMLDivElement>(null);
 	const tickerRefs = React.useRef<(HTMLDivElement | null)[]>([]);
@@ -36,6 +45,9 @@ const Carousel = ({
 
 	useEffect(() => {
 		onChange(currentSlide);
+		useCarouselStore
+			.getState()
+			.setActiveItemId(content[currentSlide]?.Id ?? null);
 
 		// Auto-scroll sidebar to keep active item in view
 		const activeTicker = tickerRefs.current[currentSlide];
@@ -96,7 +108,7 @@ const Carousel = ({
 			onMouseEnter={() => setIsPaused(true)}
 			onMouseLeave={() => setIsPaused(false)}
 		>
-			<AnimatePresence mode="sync">
+			<AnimatePresence mode="sync" initial={animateFirstSlide}>
 				<MemoizedCarouselSlide
 					item={content[currentSlide]}
 					key={content[currentSlide].Id}
@@ -112,18 +124,8 @@ const Carousel = ({
 						className="carousel-ticker-wrapper"
 					>
 						<CarouselTickers
-							imageUrl={
-								item.ImageTags?.Thumb
-									? getImageUrlsApi(api).getItemImageUrlById(
-											item.Id ?? "",
-											"Thumb",
-											{
-												quality: 90,
-												fillHeight: 360,
-											},
-										)
-									: undefined
-							}
+							itemId={item.Id}
+							thumbTag={item.ImageTags?.Thumb}
 							isActive={index === currentSlide}
 							itemName={item.Name ?? "Unknown"}
 							itemYear={

@@ -1,4 +1,4 @@
-import { IconButton } from "@mui/material";
+import { Button } from "@/components/ui/button";
 import React from "react";
 import { useShallow } from "zustand/shallow";
 import { usePlaybackStore } from "@/utils/store/playback";
@@ -12,11 +12,11 @@ const FullscreenButton = () => {
 	);
 
 	return (
-		<IconButton onClick={toggleIsPlayerFullscreen}>
+		<Button variant="ghost" size="icon-round" onClick={toggleIsPlayerFullscreen}>
 			<span className="material-symbols-rounded fill">
 				{isPlayerFullscreen ? "fullscreen_exit" : "fullscreen"}
 			</span>
-		</IconButton>
+		</Button>
 	);
 };
 

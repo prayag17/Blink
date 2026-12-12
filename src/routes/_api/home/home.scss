@@ -28,7 +28,10 @@
 			right: 0;
 			bottom: 0;
 			height: 100%;
-			
+			// The slide clips it anyway; this is the radius the backdrop
+			// morph to the item page starts from.
+			border-radius: inherit;
+
 			// Gradient overlay to make text readable
 			&::after {
 				content: "";

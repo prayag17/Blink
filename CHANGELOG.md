@@ -1,3 +1,22 @@
+- # Beta 1 (10/12/2026)
+    - feat: move to shadcn/ui
+    - feat: redesigned login pages
+    - feat: revamped settings page, color themes and more themes
+    - feat: subtitle customization and management
+    - feat: option to position subtitles over the black bars or the video
+    - feat: new music player
+    - feat: improved view transition animations
+    - feat: option to use series backdrop instead of season backdrop
+    - feat: better image component
+    - feat: Windows ARM64 build support
+    - feat: redesigned update notification with download progress
+    - fix: updater never detecting new releases
+    - fix: subtitles not rendering in fullscreen
+    - fix: player throwing an error when the settings panel is opened
+    - fix: quick connect not saving the user
+    - fix: layout breaks introduced by the shadcn migration
+    - chore(deps): update dependencies and migrate to latest node and cargo packages
+
 - # Alpha 3 (11/12/2024)
     - refactor: prepare for alpha 3
     - refactor: cleanup

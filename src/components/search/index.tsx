@@ -1,24 +1,11 @@
 import { ItemSortBy } from "@jellyfin/sdk/lib/generated-client";
 import { getLibraryApi } from "@jellyfin/sdk/lib/utils/api/library-api";
 import { getSearchApi } from "@jellyfin/sdk/lib/utils/api/search-api";
-import {
-	Box,
-	Button,
-	Dialog,
-	Grow,
-	IconButton,
-	InputBase,
-	LinearProgress,
-	Stack,
-	Typography,
-	useTheme,
-} from "@mui/material";
-import type { TransitionProps } from "@mui/material/transitions";
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { register } from "@tauri-apps/plugin-global-shortcut";
+import { useTranslation } from "@/i18n";
 import React, {
-	type ChangeEvent,
 	useCallback,
 	useEffect,
 	useMemo,
@@ -26,26 +13,31 @@ import React, {
 	useState,
 } from "react";
 import { useShallow } from "zustand/shallow";
-import { useTranslation } from "@/i18n";
+import { Button } from "@/components/ui/button";
+import {
+	Command,
+	CommandDialog,
+	CommandGroup,
+	CommandInput,
+	CommandList,
+} from "@/components/ui/command";
+import {
+	Empty,
+	EmptyHeader,
+	EmptyMedia,
+	EmptyTitle,
+} from "@/components/ui/empty";
+import { InputGroupButton } from "@/components/ui/input-group";
+import { Spinner } from "@/components/ui/spinner";
+import { cn } from "@/lib/utils";
 import useDebounce from "@/utils/hooks/useDebounce";
-import getImageUrlsApi from "@/utils/methods/getImageUrlsApi";
 import { useApiInContext } from "@/utils/store/api";
 import { useCentralStore } from "@/utils/store/central";
 import useSearchStore from "@/utils/store/search";
 import SearchItem from "./item";
 
-const Transition = React.forwardRef(function Transition(
-	props: TransitionProps & {
-		children: React.ReactElement<any, any>;
-	},
-	ref: React.Ref<unknown>,
-) {
-	return <Grow ref={ref} {...props} />;
-});
-
 const Search = () => {
 	const { t } = useTranslation();
-	const theme = useTheme();
 	const { isOpen, handleClose, toggleSearchDialog } = useSearchStore(
 		useShallow((s) => ({
 			isOpen: s.showSearchDialog,
@@ -74,18 +66,6 @@ const Search = () => {
 	const [searchTerm, setSearchTerm] = useState("");
 	const debouncedSearchTerm = useDebounce(searchTerm, 300);
 	const inputRef = useRef<HTMLInputElement>(null);
-
-	useEffect(() => {
-		if (isOpen) {
-			setTimeout(() => {
-				inputRef.current?.focus();
-			}, 100);
-		}
-	}, [isOpen]);
-
-	const handleSearchChange = (e: ChangeEvent<HTMLInputElement>) => {
-		setSearchTerm(e.target.value);
-	};
 
 	const searchResults = useQuery({
 		queryKey: ["search", debouncedSearchTerm],
@@ -130,6 +110,7 @@ const Search = () => {
 	const navigate = useNavigate();
 	const handleClearSearch = useCallback(() => {
 		setSearchTerm("");
+		inputRef.current?.focus();
 	}, []);
 	const handleAdvancedSearch = useCallback(() => {
 		navigate({ to: "/search", search: { query: debouncedSearchTerm } });
@@ -147,201 +128,57 @@ const Search = () => {
 		registerglobalShortcut();
 	}, []);
 
+	const hasResults =
+		debouncedSearchTerm.length > 0 &&
+		(searchResults.data?.SearchHints?.length ?? 0) > 0;
+	const noResults =
+		debouncedSearchTerm.length > 0 &&
+		searchResults.isSuccess &&
+		searchResults.data?.SearchHints?.length === 0;
+
 	return (
-		<Dialog
+		<CommandDialog
 			open={isOpen}
-			slotProps={{
-				transition: Transition,
-				paper: {
-					className: "glass-panel",
-					sx: {
-						willChange: "opacity, transform, backdrop-filter",
-						borderRadius: 4,
-						overflow: "hidden",
-					},
-				},
-			}}
-			onClose={handleClose}
-			fullWidth
-			maxWidth="sm"
+			onOpenChange={(open) => !open && handleClose()}
+			title="Search"
+			description="Search movies, shows, music and people on your server."
 		>
-			<Box sx={{ position: "relative" }}>
-				<Stack
-					direction="row"
-					spacing={1.5}
-					sx={{
-						alignItems: "center",
-						p: "16px 24px",
-					}}
+			{/* Results come from the server, so cmdk must not filter them again. */}
+			<Command shouldFilter={false} loop>
+				<CommandInput
+					ref={inputRef}
+					autoFocus
+					placeholder={t("search.placeholderLong")}
+					value={searchTerm}
+					onValueChange={setSearchTerm}
+					aria-label="Search"
 				>
-					<span
-						className="material-symbols-rounded"
-						style={{
-							color: "var(--mui-palette-text-secondary)",
-							fontSize: "1.75rem",
-							opacity: 0.7,
-						}}
-					>
-						search
-					</span>
-					<InputBase
-						inputRef={inputRef}
-						placeholder={t("search.placeholderLong")}
-						onChange={handleSearchChange}
-						value={searchTerm}
-						fullWidth
-						autoFocus
-						sx={{
-							fontSize: "1.25rem",
-							fontWeight: 400,
-							color: "text.primary",
-							"& input::placeholder": {
-								color: "text.disabled",
-								opacity: 1,
-							},
-						}}
-					/>
-					{searchTerm && (
-						<IconButton
-							onClick={handleClearSearch}
-							size="small"
-							sx={{
-								color: "text.secondary",
-								bgcolor: "rgba(255,255,255,0.05)",
-								"&:hover": {
-									bgcolor: "rgba(255,255,255,0.15)",
-								},
-							}}
-						>
-							<span
-								className="material-symbols-rounded"
-								style={{ fontSize: "1.25rem" }}
+					{searchResults.isFetching && debouncedSearchTerm ? (
+						<Spinner className="size-5 text-muted-foreground" />
+					) : (
+						searchTerm && (
+							<InputGroupButton
+								size="icon-sm"
+								className="rounded-full text-muted-foreground"
+								onClick={handleClearSearch}
+								aria-label="Clear search"
 							>
-								close
-							</span>
-						</IconButton>
+								<span className="material-symbols-rounded text-xl">close</span>
+							</InputGroupButton>
+						)
 					)}
-				</Stack>
-				{searchResults.isLoading && (
-					<LinearProgress
-						sx={{
-							height: 2,
-							backgroundColor: "transparent",
-							"& .MuiLinearProgress-bar": {
-								backgroundImage: `linear-gradient(90deg, ${theme.palette.primary.main}, ${theme.palette.secondary.main})`,
-							},
-							position: "absolute",
-							bottom: 0,
-							left: 0,
-							right: 0,
-						}}
-					/>
-				)}
-				<Box
-					sx={{
-						height: "1px",
-						bgcolor: "divider",
-						opacity: 0.1,
-						mx: 2,
-					}}
-				/>
-			</Box>
+				</CommandInput>
 
-			<Stack
-				spacing={1}
-				sx={{
-					p: 1,
-					maxHeight: "55vh",
-					overflowY: "auto",
-					minHeight:
-						showSuggestions ||
-						(debouncedSearchTerm &&
-							searchResults.data?.SearchHints?.length !== 0)
-							? "auto"
-							: "150px",
-					"&::-webkit-scrollbar": {
-						width: "8px",
-					},
-					"&::-webkit-scrollbar-thumb": {
-						background: "rgba(255,255,255,0.1)",
-						borderRadius: "4px",
-					},
-				}}
-			>
-				{debouncedSearchTerm.length > 0 &&
-					searchResults.data?.SearchHints &&
-					searchResults.data.SearchHints.length > 0 && (
-						<Box>
-							<Typography
-								variant="caption"
-								sx={{
-									fontWeight: 600,
-									px: 2,
-									py: 1.5,
-									color: "text.secondary",
-									textTransform: "uppercase",
-									letterSpacing: "0.05em",
-									display: "block",
-								}}
-							>
-								{t("common.results")}
-							</Typography>
-							<Stack spacing={0.5} sx={{ px: 1 }}>
-								{searchResults.data.SearchHints.map((item) => (
-									<SearchItem
-										key={item.Id}
-										itemName={item.Name || "Untitled"}
-										imageUrl={
-											api &&
-											item.PrimaryImageTag &&
-											getImageUrlsApi(api).getItemImageUrl(item, "Primary", {
-												maxWidth: 90,
-												maxHeight: 140,
-												tag: item.PrimaryImageTag,
-											})
-										}
-										itemYear={
-											item.Type === "Series"
-												? `${item.ProductionYear?.toString()} - ${new Date(item.EndDate ?? "").getFullYear().toString()}`
-												: item.ProductionYear?.toString()
-										}
-										itemType={item.Type}
-										itemId={item.Id ?? ""}
-									/>
-								))}
-							</Stack>
-						</Box>
-					)}
-
-				{showSuggestions && (
-					<Box>
-						<Typography
-							variant="caption"
-							sx={{
-								fontWeight: 600,
-								px: 2,
-								py: 1.5,
-								color: "text.secondary",
-								textTransform: "uppercase",
-								letterSpacing: "0.05em",
-								display: "block",
-							}}
-						>
-							{t("common.suggestions")}
-						</Typography>
-						<Stack spacing={0.5} sx={{ px: 1 }}>
-							{suggestions.data?.Items?.map((item) => (
+				<CommandList
+					className={cn(!hasResults && !showSuggestions && "min-h-38")}
+				>
+					{hasResults && (
+						<CommandGroup heading={t("common.results")}>
+							{searchResults.data?.SearchHints?.map((item) => (
 								<SearchItem
 									key={item.Id}
 									itemName={item.Name || "Untitled"}
-									imageUrl={
-										api &&
-										item.ImageTags?.Primary &&
-										getImageUrlsApi(api).getItemImageUrl(item, "Primary", {
-											maxWidth: 90,
-											maxHeight: 140,
-										})
-									}
+									imageTag={item.PrimaryImageTag}
 									itemYear={
 										item.Type === "Series"
 											? `${item.ProductionYear?.toString()} - ${new Date(item.EndDate ?? "").getFullYear().toString()}`
@@ -351,72 +188,60 @@ const Search = () => {
 									itemId={item.Id ?? ""}
 								/>
 							))}
-						</Stack>
-					</Box>
-				)}
-
-				{searchResults.isSuccess &&
-					searchResults.data?.SearchHints?.length === 0 && (
-						<Stack
-							sx={{
-								alignItems: "center",
-								justifyContent: "center",
-								height: "100%",
-								minHeight: "200px",
-								color: "text.secondary",
-								gap: 2,
-							}}
-						>
-							<span
-								className="material-symbols-rounded"
-								style={{ fontSize: "48px", opacity: 0.2 }}
-							>
-								search_off
-							</span>
-							<Typography variant="body1">
-								No results found for "{debouncedSearchTerm}"
-							</Typography>
-						</Stack>
+						</CommandGroup>
 					)}
-			</Stack>
 
-			<Stack
-				direction="row"
-				sx={{
-					justifyContent: "flex-end",
-					p: 1.5,
-					mt: 1,
+					{showSuggestions && (
+						<CommandGroup heading={t("common.suggestions")}>
+							{suggestions.data?.Items?.map((item) => (
+								<SearchItem
+									key={item.Id}
+									itemName={item.Name || "Untitled"}
+									imageTag={item.ImageTags?.Primary}
+									itemYear={
+										item.Type === "Series"
+											? `${item.ProductionYear?.toString()} - ${new Date(item.EndDate ?? "").getFullYear().toString()}`
+											: item.ProductionYear?.toString()
+									}
+									itemType={item.Type}
+									seriesId={item.SeriesId}
+									itemId={item.Id ?? ""}
+								/>
+							))}
+						</CommandGroup>
+					)}
 
-					backgroundImage:
-						"linear-gradient(to top, rgba(0,0,0,0.2), transparent)",
-				}}
-			>
+					{noResults && (
+						<Empty className="min-h-50 border-0">
+							<EmptyHeader>
+								<EmptyMedia variant="icon">
+									<span className="material-symbols-rounded">search_off</span>
+								</EmptyMedia>
+								<EmptyTitle>
+									No results found for "{debouncedSearchTerm}"
+								</EmptyTitle>
+							</EmptyHeader>
+						</Empty>
+					)}
+				</CommandList>
+			</Command>
+
+			<div className="flex flex-row justify-end border-t border-white/8 p-2">
 				<Button
+					variant="ghost"
 					onClick={handleAdvancedSearch}
-					endIcon={
-						<span
-							className="material-symbols-rounded"
-							style={{ fontSize: "1.25rem" }}
-						>
-							arrow_forward
-						</span>
-					}
-					sx={{
-						color: "text.secondary",
-						textTransform: "none",
-						fontWeight: 500,
-						padding: "6px 16px",
-						borderRadius: "8px",
-						"&:hover": {
-							color: "primary.main",
-							backgroundColor: "rgba(255,255,255,0.05)",
-						},
-					}}
+					className="text-muted-foreground hover:text-primary"
 				>
 					{t("search.advanced")}
+					<span
+						className="material-symbols-rounded text-xl"
+						data-icon="inline-end"
+					>
+						arrow_forward
+					</span>
 				</Button>
-			</Stack>
-		</Dialog>
+			</div>
+		</CommandDialog>
 	);
 };
 

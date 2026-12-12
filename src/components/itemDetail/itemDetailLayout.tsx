@@ -2,37 +2,68 @@ import {
 	type BaseItemDto,
 	BaseItemKind,
 } from "@jellyfin/sdk/lib/generated-client";
-import Typography from "@mui/material/Typography";
 import { motion } from "motion/react";
 import React, { type ReactNode, useEffect, useRef } from "react";
 import LikeButton from "@/components/buttons/likeButton";
 import MarkPlayedButton from "@/components/buttons/markPlayedButton";
 import TrailerButton from "@/components/buttons/trailerButton";
-import IconLink from "@/components/iconLink";
+import IconLink, { getProviderIcon, TMDB_ICON } from "@/components/iconLink";
 import ItemHeader from "@/components/itemHeader";
 import ShowMoreText from "@/components/showMoreText";
+import { getBackdropSource } from "@/utils/methods/getItemHeroImages";
 import { useApiInContext } from "@/utils/store/api";
 import { useBackdropStore } from "@/utils/store/backdrop";
+import { useBackdropPreferences } from "@/utils/store/backdropPreferences";
 import { useCentralStore } from "@/utils/store/central";
 import type MediaQualityInfo from "@/utils/types/mediaQualityInfo";
+import { morphTarget, pageMountInitial } from "@/utils/viewTransition";
 
 import "./itemDetail.scss";
 
+/** TMDB page paths by item type; other types (seasons, episodes) need more than an id. */
+const tmdbPaths: Partial<Record<BaseItemKind, string>> = {
+	[BaseItemKind.Movie]: "movie",
+	[BaseItemKind.Series]: "tv",
+	[BaseItemKind.Person]: "person",
+	[BaseItemKind.BoxSet]: "collection",
+};
+
+/**
+ * The server's external links, plus a TMDB link built from the item's TMDB id
+ * when the server doesn't send one.
+ */
+const getExternalLinks = (item: BaseItemDto) => {
+	const links = (item.ExternalUrls ?? []).flatMap((link) =>
+		link.Url && link.Name ? [{ name: link.Name, url: link.Url }] : [],
+	);
+	const tmdbId = item.ProviderIds?.Tmdb;
+	const tmdbPath = item.Type ? tmdbPaths[item.Type] : undefined;
+	const hasTmdb = links.some(
+		(link) => getProviderIcon(link.name, link.url) === TMDB_ICON,
+	);
+	if (tmdbId && tmdbPath && !hasTmdb) {
+		links.push({
+			name: "TMDB",
+			url: `https://www.themoviedb.org/${tmdbPath}/${encodeURIComponent(tmdbId)}`,
+		});
+	}
+	return links;
+};
+
 export const ExternalLinks = ({ item }: { item: BaseItemDto }) => (
 	<div className="item-detail-external-links">
-		{item.ExternalUrls?.map(
-			(url) =>
-				url.Url &&
-				url.Name && <IconLink key={url.Url} url={url.Url} name={url.Name} />,
-		)}
+		{getExternalLinks(item).map((link) => (
+			<IconLink key={link.url} url={link.url} name={link.name} />
+		))}
 	</div>
 );
 
-const getDefaultBackdropHash = (item: BaseItemDto) => {
-	const tag =
-		item.Type === BaseItemKind.Episode
-			? item.ParentBackdropImageTags?.[0]
-			: item.BackdropImageTags?.[0];
+/** Blurhash of the backdrop the header shows (none when its tag is unknown). */
+const getDefaultBackdropHash = (
+	item: BaseItemDto,
+	seasonBackdrops: boolean,
+) => {
+	const tag = getBackdropSource(item, seasonBackdrops)?.tag;
 	return (tag && item.ImageBlurHashes?.Backdrop?.[tag]) || "";
 };
 
@@ -75,7 +106,8 @@ const ItemDetailLayout = ({
 	const queryKey = ["item", item.Id ?? ""];
 
 	const setBackdrop = useBackdropStore((s) => s.setBackdrop);
-	const hash = backdropHash ?? getDefaultBackdropHash(item);
+	const seasonBackdrops = useBackdropPreferences((s) => s.seasonBackdrops);
+	const hash = backdropHash ?? getDefaultBackdropHash(item, seasonBackdrops);
 	useEffect(() => {
 		setBackdrop(hash);
 	}, [hash, setBackdrop]);
@@ -83,7 +115,7 @@ const ItemDetailLayout = ({
 	return (
 		<motion.div
 			key={item.Id}
-			initial={{ opacity: 0 }}
+			initial={pageMountInitial}
 			animate={{ opacity: 1 }}
 			transition={{ duration: 0.3, ease: "easeInOut" }}
 			className={`scrollY padded-top flex flex-column item item-detail-page item-${variant}`}
@@ -96,7 +128,10 @@ const ItemDetailLayout = ({
 				scrollTargetRef={containerRef}
 				backdropSrc={backdropSrc}
 			>
-				<div className="item-hero-buttons-container">
+				<div
+					className="item-hero-buttons-container"
+					{...morphTarget("actions", item.Id)}
+				>
 					<div className="flex flex-row" style={{ width: "100%" }}>
 						{playButton}
 					</div>
@@ -129,9 +164,7 @@ const ItemDetailLayout = ({
 			<div className={aside ? "item-detail" : "item-detail single"}>
 				<div className="fullWidth">
 					{(item.Taglines?.length ?? 0) > 0 && (
-						<Typography variant="h5" sx={{ mb: 2, fontWeight: 300 }}>
-							{item.Taglines?.[0]}
-						</Typography>
+						<p className="mb-4 text-2xl font-light">{item.Taglines?.[0]}</p>
 					)}
 					<ShowMoreText content={item.Overview ?? ""} collapsedLines={4} />
 					{main}

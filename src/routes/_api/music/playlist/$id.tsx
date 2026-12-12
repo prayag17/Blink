@@ -1,28 +1,29 @@
 import { BaseItemKind } from "@jellyfin/sdk/lib/generated-client";
 import { getLibraryApi } from "@jellyfin/sdk/lib/utils/api/library-api";
 import { getPlaylistApi } from "@jellyfin/sdk/lib/utils/api/playlist-api";
-import Box from "@mui/material/Box";
-import CircularProgress from "@mui/material/CircularProgress";
 import { useQuery } from "@tanstack/react-query";
 import React, { useEffect } from "react";
+
 import { Card } from "@/components/card/card";
 import CardScroller from "@/components/cardScroller/cardScroller";
 import { ErrorNotice } from "@/components/notices/errorNotice/errorNotice";
-import { useTranslation } from "@/i18n";
 import { useBackdropStore } from "@/utils/store/backdrop";
 import "./playlist.scss";
-import { Typography } from "@mui/material";
 import { createFileRoute } from "@tanstack/react-router";
 import { createPortal } from "react-dom";
 import AlbumMusicTrack from "@/components/albumMusicTrack";
 import LikeButton from "@/components/buttons/likeButton";
 import PlayButton from "@/components/buttons/playButton";
+import Image from "@/components/image";
 import ShowMoreText from "@/components/showMoreText";
 import TagChip from "@/components/tagChip";
+import { Spinner } from "@/components/ui/spinner";
 import { getTypeIcon } from "@/components/utils/iconsCollection";
 import { getRuntimeCompact } from "@/utils/date/time";
-import getImageUrlsApi from "@/utils/methods/getImageUrlsApi";
+import getPosterUrl from "@/utils/methods/getPosterUrl";
 import { useCentralStore } from "@/utils/store/central";
+import { morphTarget } from "@/utils/viewTransition";
+import { useTranslation } from "@/i18n";
 
 export const Route = createFileRoute("/_api/music/playlist/$id")({
 	component: PlaylistTitlePage,
@@ -68,7 +69,7 @@ function PlaylistTitlePage() {
 	});
 
 	const musicTracks = useQuery({
-		queryKey: ["item", "musicTracks"],
+		queryKey: ["item", id, "musicTracks"],
 		queryFn: async () => {
 			if (!api) return null;
 			if (!item.data?.Id) return null;
@@ -82,45 +83,37 @@ function PlaylistTitlePage() {
 		networkMode: "always",
 	});
 
-	const [setAppBackdrop] = useBackdropStore((state) => [state.setBackdrop]);
+	// Select the function itself: an array selector returns a new reference on
+	// every render, which this (non-shallow) store treats as a change and loops.
+	const setAppBackdrop = useBackdropStore((state) => state.setBackdrop);
 
 	useEffect(() => {
 		if (item.isSuccess) {
-			setAppBackdrop("", "");
+			setAppBackdrop("");
 		}
 	}, []);
 
 	if (item.isPending || similarItems.isPending) {
 		return (
-			<Box
-				sx={{
-					width: "100%",
-					height: "100vh",
-					display: "flex",
-					alignItems: "center",
-					justifyContent: "center",
-				}}
-			>
-				<CircularProgress />
-			</Box>
+			<div className="flex h-screen w-full items-center justify-center">
+				<Spinner className="size-10 text-primary" />
+			</div>
 		);
 	}
 	if (item.isSuccess && item.data && similarItems.isSuccess) {
 		return (
 			<div key={id} className="scrollY padded-top item item-playlist">
 				<div className="item-info">
-					<Typography className="item-info-name" variant="h3">
-						{item.data?.Name}
-					</Typography>
+					<h1 className="item-info-name text-5xl">{item.data?.Name}</h1>
 					<div className="flex flex-align-center item-info-playlist-info">
-						<Typography className="opacity-07">
+						<p className="opacity-07">
 							{(musicTracks.data?.TotalRecordCount ?? 0) > 1
 								? `${musicTracks.data?.TotalRecordCount} songs`
 								: "Single"}
-						</Typography>
-						<Typography className="opacity-07">
+						</p>
+						<p className="opacity-07">
 							{getRuntimeCompact(item.data.CumulativeRunTimeTicks ?? 0)}
-						</Typography>
+						</p>
 					</div>
 					<div className="item-info-buttons">
 						<PlayButton
@@ -141,10 +134,8 @@ function PlaylistTitlePage() {
 						<div>
 							<div className="item-info-track header">
 								<span className="material-symbols-rounded index">tag</span>
-								<Typography variant="subtitle1">{t("common.title")}</Typography>
-								<Typography variant="subtitle1">
-									{t("common.duration")}
-								</Typography>
+								<span className="text-base">{t("common.title")}</span>
+								<span className="text-base">{t("common.duration")}</span>
 							</div>
 							{musicTracks.data?.Items?.map((track, index) => (
 								<AlbumMusicTrack
@@ -159,22 +150,25 @@ function PlaylistTitlePage() {
 				</div>
 				{createPortal(
 					<div className="item-info-sidebar">
-						<div className="item-info-sidebar-image-container">
+						<div
+							className="item-info-sidebar-image-container"
+							{...morphTarget("poster", item.data.Id)}
+						>
 							{item.data.ImageTags?.Primary ? (
-								<img
+								<Image
+									// Same URL a card preloads on click, so a morph finds it decoded.
+									layout="intrinsic"
 									className="item-info-sidebar-image"
 									alt={item.data.Name ?? "Playlist"}
 									src={
 										api &&
-										getImageUrlsApi(api).getItemImageUrlById(
+										getPosterUrl(
+											api,
 											item.data.Id ?? "",
-											"Primary",
-											{
-												tag: item.data.ImageTags.Primary,
-												quality: 90,
-											},
+											item.data.ImageTags.Primary,
 										)
 									}
+									priority
 								/>
 							) : (
 								<div className="item-info-sidebar-icon">

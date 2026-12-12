@@ -1,8 +1,8 @@
-import Skeleton from "@mui/material/Skeleton";
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import React from "react";
 import LoginShell from "@/components/loginShell";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
 	getPublicUsersQueryOptions,
 	isPasswordProtected,
@@ -30,8 +30,8 @@ function LoginPublicUsersList() {
 				{users.isPending &&
 					[0, 1, 2].map((key) => (
 						<div className="profile" key={key} aria-hidden>
-							<Skeleton variant="circular" width={112} height={112} />
-							<Skeleton variant="text" width={72} />
+							<Skeleton className="size-28 rounded-full" />
+							<Skeleton className="h-4 w-18" />
 						</div>
 					))}
 

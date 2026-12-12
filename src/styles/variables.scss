@@ -1,15 +1,17 @@
 
-$clr-accent-default: hsl(337, 96%, 56%);
-$clr-accent-light: hsl(337, 96%, 90%);
-$clr-accent-dark: hsl(337, 96%, 20%);
-$clr-secondary-default: hsl(273, 100%, 36%);
-$clr-secondary-dark: hsl(273, 100%, 12%);
-$clr-background-default: hsl(256, 100%, 6%);
-$clr-background-opacity-0_5: hsl(256, 100%, 6%, 50%);
+// Colors come from the selected app theme (see src/utils/theme/themes.ts),
+// written to :root as CSS custom properties. Fallbacks are the Blink theme.
+$clr-accent-default: var(--clr-accent-default, #fb2376);
+$clr-accent-light: var(--clr-accent-light, #fecde0);
+$clr-accent-dark: var(--clr-accent-dark, #640228);
+$clr-secondary-default: var(--clr-secondary-default, #6500b8);
+$clr-secondary-dark: var(--clr-secondary-dark, #22003d);
+$clr-background-default: var(--clr-background-default, #08001f);
+$clr-background-opacity-0_5: color-mix(in srgb, #{$clr-background-default} 50%, transparent);
 
-$clr-background-dark: hsl(256, 100%, 4%);
-$clr-background-dark-opacity-0_8: hsl(256, 100%, 4%, 94%);
-$clr-background-light: hsl(256, 100%, 16%);
+$clr-background-dark: var(--clr-background-dark, #050014);
+$clr-background-dark-opacity-0_8: color-mix(in srgb, #{$clr-background-dark} 94%, transparent);
+$clr-background-light: var(--clr-background-light, #160052);
 
 $clr-gradient-default: linear-gradient(
 	135deg,
@@ -41,4 +43,28 @@ $page-margin: 4em;
     background-image: linear-gradient(rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0));
     border: 1px solid rgba(255, 255, 255, 0.08);
     box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+}
+
+// Floating bar that turns to glass on scroll. The blur sits on the element
+// itself (not on a z-index:-1 pseudo-element faded with opacity), because
+// Chromium/WebView2 drop backdrop-filter in that setup. Toggle with
+// `@include glass-bar-active` in the scrolled state.
+@mixin glass-bar($duration: 150ms) {
+    border: 1px solid transparent;
+    background-color: transparent;
+    -webkit-backdrop-filter: blur(0) saturate(100%);
+    backdrop-filter: blur(0) saturate(100%);
+    transition:
+        background-color $duration ease,
+        border-color $duration ease,
+        box-shadow $duration ease,
+        -webkit-backdrop-filter $duration ease,
+        backdrop-filter $duration ease;
+}
+@mixin glass-bar-active {
+    background-color: rgba(20, 20, 30, 0.7);
+    border-color: rgba(255, 255, 255, 0.08);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+    -webkit-backdrop-filter: blur(24px) saturate(180%);
+    backdrop-filter: blur(24px) saturate(180%);
 }

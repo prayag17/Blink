@@ -1,10 +1,5 @@
-import Button from "@mui/material/Button";
-import Checkbox from "@mui/material/Checkbox";
-import FormControlLabel from "@mui/material/FormControlLabel";
-import IconButton from "@mui/material/IconButton";
-import InputAdornment from "@mui/material/InputAdornment";
-import TextField from "@mui/material/TextField";
 import { useMutation } from "@tanstack/react-query";
+import { useTranslation } from "@/i18n";
 import {
 	createFileRoute,
 	Link,
@@ -13,7 +8,23 @@ import {
 } from "@tanstack/react-router";
 import React, { type FormEvent, useState } from "react";
 import LoginShell from "@/components/loginShell";
-import { useTranslation } from "@/i18n";
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import {
+	Field,
+	FieldDescription,
+	FieldError,
+	FieldGroup,
+	FieldLabel,
+} from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+import {
+	InputGroup,
+	InputGroupAddon,
+	InputGroupButton,
+	InputGroupInput,
+} from "@/components/ui/input-group";
+import { Spinner } from "@/components/ui/spinner";
 import { saveUser } from "@/utils/storage/user";
 import { useApiInContext } from "@/utils/store/api";
 
@@ -92,77 +103,82 @@ function UserLoginManual() {
 			}
 		>
 			<form className="login-form" onSubmit={handleSubmit} noValidate>
-				<TextField
-					fullWidth
-					autoFocus
-					label={t("login.username")}
-					variant="outlined"
-					autoComplete="username"
-					value={username}
-					onChange={(e) => {
-						setUsername(e.target.value);
-						setError(null);
-					}}
-					error={Boolean(error) && !username.trim()}
-				/>
-				<TextField
-					fullWidth
-					label={t("login.password")}
-					variant="outlined"
-					type={showPassword ? "text" : "password"}
-					autoComplete="current-password"
-					value={password}
-					onChange={(e) => {
-						setPassword(e.target.value);
-						setError(null);
-					}}
-					error={Boolean(error) && Boolean(username.trim())}
-					helperText={error ?? t("login.leaveBlankNoPassword")}
-					slotProps={{
-						input: {
-							endAdornment: (
-								<InputAdornment position="end">
-									<IconButton
-										onClick={() => setShowPassword((show) => !show)}
-										edge="end"
-										aria-label={
-											showPassword
-												? t("login.hidePassword")
-												: t("login.showPassword")
-										}
-									>
-										<span className="material-symbols-rounded">
-											{showPassword ? "visibility_off" : "visibility"}
-										</span>
-									</IconButton>
-								</InputAdornment>
-							),
-						},
-					}}
-				/>
-
-				<div className="login-form-options">
-					<FormControlLabel
-						control={
-							<Checkbox
-								checked={rememberMe}
-								onChange={(_, checked) => setRememberMe(checked)}
+				<FieldGroup className="gap-4">
+					<Field data-invalid={(Boolean(error) && !username.trim()) || undefined}>
+						<FieldLabel htmlFor="login-username">{t("login.username")}</FieldLabel>
+						<Input
+							id="login-username"
+							className="h-12"
+							autoFocus
+							autoComplete="username"
+							value={username}
+							onChange={(e) => {
+								setUsername(e.target.value);
+								setError(null);
+							}}
+							aria-invalid={Boolean(error) && !username.trim()}
+						/>
+						{Boolean(error) && !username.trim() && <FieldError>{error}</FieldError>}
+					</Field>
+					<Field
+						data-invalid={(Boolean(error) && Boolean(username.trim())) || undefined}
+					>
+						<FieldLabel htmlFor="login-password">{t("login.password")}</FieldLabel>
+						<InputGroup className="h-12">
+							<InputGroupInput
+								id="login-password"
+								type={showPassword ? "text" : "password"}
+								autoComplete="current-password"
+								value={password}
+								onChange={(e) => {
+									setPassword(e.target.value);
+									setError(null);
+								}}
+								aria-invalid={Boolean(error) && Boolean(username.trim())}
+								aria-describedby="login-password-help"
 							/>
-						}
-						label={t("login.keepSignedIn")}
-					/>
-				</div>
+							<InputGroupAddon align="inline-end">
+								<InputGroupButton
+									size="icon-sm"
+									onClick={() => setShowPassword((show) => !show)}
+									aria-label={showPassword ? t("login.hidePassword") : t("login.showPassword")}
+								>
+									<span className="material-symbols-rounded text-xl">
+										{showPassword ? "visibility_off" : "visibility"}
+									</span>
+								</InputGroupButton>
+							</InputGroupAddon>
+						</InputGroup>
+						{Boolean(username.trim()) && error ? (
+							<FieldError>{error}</FieldError>
+						) : (
+							<FieldDescription id="login-password-help">
+								{t("login.leaveBlankNoPassword")}
+							</FieldDescription>
+						)}
+					</Field>
 
-				<Button
-					className="login-form-submit"
-					variant="contained"
-					type="submit"
-					size="large"
-					fullWidth
-					loading={handleLogin.isPending || handleLogin.isSuccess}
-				>
-					{t("login.signIn")}
-				</Button>
+					<Field orientation="horizontal" className="login-form-options">
+						<Checkbox
+							id="login-remember"
+							checked={rememberMe}
+							onCheckedChange={(checked) => setRememberMe(checked === true)}
+						/>
+						<FieldLabel htmlFor="login-remember">{t("login.keepSignedIn")}</FieldLabel>
+					</Field>
+
+					<Button
+						className="login-form-submit w-full"
+						type="submit"
+						size="xl"
+						disabled={handleLogin.isPending || handleLogin.isSuccess}
+					>
+						{(handleLogin.isPending || handleLogin.isSuccess) && (
+							<Spinner data-icon="inline-start" />
+						)}
+						Sign in
+					</Button>
+				</FieldGroup>
 			</form>
 		</LoginShell>
 	);

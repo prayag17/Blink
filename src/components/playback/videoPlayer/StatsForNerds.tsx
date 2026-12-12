@@ -1,7 +1,14 @@
-import { IconButton, Paper, Typography } from "@mui/material";
 import React, { type RefObject, useEffect, useState } from "react";
 import { useShallow } from "zustand/shallow";
+import { Button } from "@/components/ui/button";
 import { useTranslation } from "@/i18n";
+import {
+	Card,
+	CardAction,
+	CardContent,
+	CardHeader,
+	CardTitle,
+} from "@/components/ui/card";
 import { usePlaybackStore } from "@/utils/store/playback";
 
 interface StatsForNerdsProps {
@@ -89,70 +96,31 @@ const StatsForNerds = ({ playerRef }: StatsForNerdsProps) => {
 	if (!showStatsForNerds) return null;
 
 	return (
-		<Paper
-			className="glass"
-			sx={{
-				position: "absolute",
-				top: "2em",
-				left: "2em",
-				padding: "1em",
-				color: "white",
-				zIndex: 100,
-				maxWidth: "400px",
-				fontSize: "0.8rem",
-				fontFamily: "monospace",
-			}}
+		<Card
+			size="sm"
+			className="glass absolute top-8 left-8 z-100 max-w-[400px] font-mono text-xs text-white"
 		>
-			<div
-				style={{
-					display: "flex",
-					justifyContent: "space-between",
-					alignItems: "center",
-					marginBottom: "0.5em",
-				}}
-			>
-				<Typography
-					variant="subtitle2"
-					sx={{
-						fontWeight: "bold",
-					}}
-				>
-					{t("player.stats.title")}
-				</Typography>
-				<IconButton
-					size="small"
-					onClick={toggleShowStatsForNerds}
-					sx={{ color: "white" }}
-				>
-					<span
-						className="material-symbols-rounded"
-						style={{ fontSize: "1.2rem" }}
+			<CardHeader>
+				<CardTitle className="font-bold">{t("player.stats.title")}</CardTitle>
+				<CardAction>
+					<Button
+						variant="ghost"
+						size="icon-round-sm"
+						onClick={toggleShowStatsForNerds}
+						aria-label="Close stats for nerds"
 					>
-						close
-					</span>
-				</IconButton>
-			</div>
-
-			<div
-				style={{
-					display: "grid",
-					gridTemplateColumns: "auto 1fr",
-					gap: "0.5em 1em",
-				}}
-			>
+						<span className="material-symbols-rounded">close</span>
+					</Button>
+				</CardAction>
+			</CardHeader>
+			<CardContent className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2">
 				<span>{t("player.stats.videoId")}</span> <span>{itemId}</span>
-				<span>{t("player.stats.mediaSourceId")}</span>{" "}
-				<span>{mediaSourceId}</span>
-				<span>{t("player.stats.playSessionId")}</span>{" "}
-				<span>{playsessionId}</span>
-				<span>{t("player.stats.playbackMethod")}</span>{" "}
-				<span>{mediaSource.playMethod}</span>
-				<span>{t("player.stats.containerColon")}</span>{" "}
-				<span>{mediaSource.container}</span>
-				<span>{t("player.stats.videoCodec")}</span>{" "}
-				<span>{mediaSource.videoCodec}</span>
-				<span>{t("player.stats.audioCodec")}</span>{" "}
-				<span>{mediaSource.audioCodec}</span>
+				<span>{t("player.stats.mediaSourceId")}</span> <span>{mediaSourceId}</span>
+				<span>{t("player.stats.playSessionId")}</span> <span>{playsessionId}</span>
+				<span>{t("player.stats.playbackMethod")}</span> <span>{mediaSource.playMethod}</span>
+				<span>{t("player.stats.containerColon")}</span> <span>{mediaSource.container}</span>
+				<span>{t("player.stats.videoCodec")}</span> <span>{mediaSource.videoCodec}</span>
+				<span>{t("player.stats.audioCodec")}</span> <span>{mediaSource.audioCodec}</span>
 				<span>{t("player.stats.bitrateColon")}</span>{" "}
 				<span>
 					{mediaSource.bitrate
@@ -160,21 +128,17 @@ const StatsForNerds = ({ playerRef }: StatsForNerdsProps) => {
 						: "-"}
 				</span>
 				<span>{t("player.stats.streamUrl")}</span>{" "}
-				<span style={{ wordBreak: "break-all" }}>{playbackStream}</span>
-				<span>{t("player.stats.resolution")}</span>{" "}
-				<span>{videoStats.resolution}</span>
-				<span>{t("player.stats.volumeColon")}</span>{" "}
-				<span>{Math.round(volume * 100)}%</span>
-				<span>{t("player.stats.bufferHealth")}</span>{" "}
-				<span>{videoStats.buffered}</span>
+				<span className="break-all">{playbackStream}</span>
+				<span>{t("player.stats.resolution")}</span> <span>{videoStats.resolution}</span>
+				<span>{t("player.stats.volumeColon")}</span> <span>{Math.round(volume * 100)}%</span>
+				<span>{t("player.stats.bufferHealth")}</span> <span>{videoStats.buffered}</span>
 				<span>{t("player.stats.droppedFrames")}</span>{" "}
 				<span>
 					{videoStats.droppedFrames} / {videoStats.totalFrames}
 				</span>
-				<span>{t("player.stats.isBuffering")}</span>{" "}
-				<span>{isBuffering ? t("common.yes") : t("common.no")}</span>
-			</div>
-		</Paper>
+				<span>{t("player.stats.isBuffering")}</span> <span>{isBuffering ? t("common.yes") : t("common.no")}</span>
+			</CardContent>
+		</Card>
 	);
 };
 

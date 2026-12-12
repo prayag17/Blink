@@ -1,8 +1,8 @@
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import type { BaseItemDto } from "@jellyfin/sdk/lib/generated-client";
-import { IconButton, Typography } from "@mui/material";
 import React from "react";
+import { Button } from "@/components/ui/button";
 import { getRuntimeMusic } from "@/utils/date/time";
 import useQueue from "@/utils/store/queue";
 
@@ -40,32 +40,22 @@ const QueueTrack = (props: Props) => {
 				drag_handle
 			</span>
 			<div className="audio-queue-track-info">
-				<Typography className="audio-queue-track-info-name">
-					{track.Name}
-				</Typography>
-				<Typography
-					className="opacity-07"
-					variant="subtitle2"
-					sx={{
-						fontWeight: 300,
-					}}
-				>
+				<p className="audio-queue-track-info-name">{track.Name}</p>
+				<p className="opacity-07 text-sm font-light">
 					{track.Artists?.join(", ")}
-				</Typography>
+				</p>
 			</div>
-			<div style={{ display: "flex", alignItems: "center", gap: "0.5em" }}>
-				<Typography className="opacity-07">
-					{getRuntimeMusic(track.RunTimeTicks ?? 0)}
-				</Typography>
+			<div className="flex items-center gap-2">
+				<p className="opacity-07">{getRuntimeMusic(track.RunTimeTicks ?? 0)}</p>
 				{onRemove && (
-					<IconButton size="small" onClick={onRemove}>
-						<span
-							className="material-symbols-rounded"
-							style={{ fontSize: "1.2em" }}
-						>
-							close
-						</span>
-					</IconButton>
+					<Button
+						variant="ghost"
+						size="icon-round-sm"
+						onClick={onRemove}
+						aria-label={`Remove ${track.Name ?? "track"}`}
+					>
+						<span className="material-symbols-rounded text-[1.2em]">close</span>
+					</Button>
 				)}
 			</div>
 		</div>

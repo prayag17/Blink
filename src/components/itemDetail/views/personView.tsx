@@ -2,14 +2,12 @@ import {
 	type BaseItemDto,
 	BaseItemKind,
 } from "@jellyfin/sdk/lib/generated-client";
-import Divider from "@mui/material/Divider";
-import Tab from "@mui/material/Tab";
-import Tabs from "@mui/material/Tabs";
-import Typography from "@mui/material/Typography";
 import { useQueries } from "@tanstack/react-query";
 import { AnimatePresence, motion } from "motion/react";
 import React, { useState } from "react";
 import { Card } from "@/components/card/card";
+import { Separator } from "@/components/ui/separator";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useTranslation } from "@/i18n";
 import {
 	getPersonItemsQueryOptions,
@@ -55,20 +53,18 @@ const PersonView = ({ item }: { item: BaseItemDto }) => {
 				<>
 					{item.PremiereDate && (
 						<div>
-							<Typography variant="h6">{t("common.birth")}</Typography>
-							<Typography variant="subtitle1" sx={{ opacity: 0.8 }}>
+							<h3 className="text-xl font-medium">{t("common.birth")}</h3>
+							<p className="text-base opacity-80">
 								{new Date(item.PremiereDate).toDateString()}
-							</Typography>
+							</p>
 						</div>
 					)}
 					{item.EndDate && (
 						<div>
-							<Typography variant="h6" sx={{ mt: 2 }}>
-								{t("common.death")}
-							</Typography>
-							<Typography variant="subtitle2" sx={{ opacity: 0.8 }}>
+							<h3 className="mt-4 text-xl font-medium">{t("common.death")}</h3>
+							<p className="text-sm font-medium opacity-80">
 								{new Date(item.EndDate).toDateString()}
-							</Typography>
+							</p>
 						</div>
 					)}
 				</>
@@ -77,24 +73,36 @@ const PersonView = ({ item }: { item: BaseItemDto }) => {
 			<div className="item-detail-person-container">
 				<div className="item-detail-person-header">
 					<Tabs
-						variant="scrollable"
-						value={activeTab}
-						onChange={(_, newTab: number) => {
+						value={String(activeTab)}
+						onValueChange={(value) => {
+							const newTab = Number(value);
 							setAnimationDirection(
 								newTab > activeTab ? "forward" : "backwards",
 							);
 							setPickedTab(newTab);
 						}}
 					>
-						{personTabs.map((tab, index) => (
-							<Tab
-								key={tab.key}
-								label={t(tab.titleKey)}
-								disabled={tabQueries[index].data?.TotalRecordCount === 0}
-							/>
-						))}
+						{/* Scrolls sideways only. overflow-x alone makes the y axis
+						    scroll too, and the active underline (5px below each
+						    tab) overflowed it; the extra height and padding keep
+						    the underline inside the bar. */}
+						<TabsList
+							variant="line"
+							className="max-w-full justify-start overflow-x-auto overflow-y-hidden pb-1.5 group-data-horizontal/tabs:h-[35px]"
+						>
+							{personTabs.map((tab, index) => (
+								<TabsTrigger
+									key={tab.key}
+									value={String(index)}
+									className="flex-none px-3"
+									disabled={tabQueries[index].data?.TotalRecordCount === 0}
+								>
+									{t(tab.titleKey)}
+								</TabsTrigger>
+							))}
+						</TabsList>
 					</Tabs>
-					<Divider />
+					<Separator />
 				</div>
 				<AnimatePresence>
 					{personTabs.map((tab, index) => {
@@ -107,7 +115,7 @@ const PersonView = ({ item }: { item: BaseItemDto }) => {
 							<motion.div
 								role="tabpanel"
 								style={{ marginTop: "1em" }}
-								className={`item-detail-person-cards ${isWide ? "col-4" : "col-7"}`}
+								className={`item-detail-person-cards ${isWide ? "cards-cols-4" : "cards-cols-7"}`}
 								key={tab.key}
 								initial={{
 									opacity: 0,
