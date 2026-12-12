@@ -11,6 +11,7 @@ import type PlayResult from "@//utils/types/playResult";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Spinner } from "@/components/ui/spinner";
+import { useTranslation } from "@/i18n";
 import { cn } from "@/lib/utils";
 import { getRuntimeCompact } from "@/utils/date/time";
 import { getNextEpisode, getPlaybackInfo } from "@/utils/methods/playback";
@@ -19,7 +20,6 @@ import { generateAudioStreamUrl, playAudio } from "@/utils/store/audioPlayback";
 import { usePhotosPlayback } from "@/utils/store/photosPlayback";
 import { initializePlayback } from "@/utils/store/playback";
 import { setQueue } from "@/utils/store/queue";
-import { useTranslation } from "@/i18n";
 import {
 	morphIntoPlayer,
 	morphSource,

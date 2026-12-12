@@ -8,7 +8,7 @@ import { useTranslation } from "@/i18n";
 
 export const Route = createFileRoute("/setup/server/error")({
 	component: () => {
-	const { t } = useTranslation();
+		const { t } = useTranslation();
 		const navigate = useNavigate();
 		return (
 			<div className="scrollY server-error-container">

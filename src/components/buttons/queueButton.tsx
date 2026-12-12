@@ -1,7 +1,6 @@
 import React, { useState } from "react";
 import QueueView from "@/components/queue/queueView";
 import { Button } from "@/components/ui/button";
-import { useTranslation } from "@/i18n";
 import {
 	Sheet,
 	SheetContent,
@@ -14,6 +13,7 @@ import {
 	TooltipContent,
 	TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { useTranslation } from "@/i18n";
 
 /** Opens the play queue in a side sheet. */
 const QueueButton = () => {
@@ -25,7 +25,11 @@ const QueueButton = () => {
 			<Tooltip>
 				<TooltipTrigger asChild>
 					<SheetTrigger asChild>
-						<Button variant="ghost" size="icon-round" aria-label={t("queue.open")}>
+						<Button
+							variant="ghost"
+							size="icon-round"
+							aria-label={t("queue.open")}
+						>
 							<span className="material-symbols-rounded">queue_music</span>
 						</Button>
 					</SheetTrigger>

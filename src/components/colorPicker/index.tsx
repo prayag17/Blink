@@ -6,7 +6,6 @@ import React, {
 	useState,
 } from "react";
 import { Button } from "@/components/ui/button";
-import { useTranslation } from "@/i18n";
 import {
 	InputGroup,
 	InputGroupAddon,
@@ -23,6 +22,7 @@ import {
 	TooltipContent,
 	TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { useTranslation } from "@/i18n";
 
 type Hsv = { h: number; s: number; v: number };
 

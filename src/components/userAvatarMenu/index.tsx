@@ -2,7 +2,6 @@ import { useNavigate } from "@tanstack/react-router";
 import React, { useCallback } from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
-import { useTranslation } from "@/i18n";
 import {
 	DropdownMenu,
 	DropdownMenuContent,
@@ -11,6 +10,7 @@ import {
 	DropdownMenuSeparator,
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { useTranslation } from "@/i18n";
 import useSignOut from "@/utils/hooks/useSignOut";
 import { useApiInContext } from "@/utils/store/api";
 import { useCentralStore } from "@/utils/store/central";
@@ -51,7 +51,11 @@ export const UserAvatarMenu = () => {
 					)}
 				</Button>
 			</DropdownMenuTrigger>
-			<DropdownMenuContent align="end" sideOffset={12} className="w-auto min-w-44">
+			<DropdownMenuContent
+				align="end"
+				sideOffset={12}
+				className="w-auto min-w-44"
+			>
 				<DropdownMenuGroup>
 					<DropdownMenuItem onSelect={handleLogout}>
 						<span className="material-symbols-rounded">logout</span>
@@ -66,7 +70,9 @@ export const UserAvatarMenu = () => {
 						<span className="material-symbols-rounded">tune</span>
 						{t("settings.preferences")}
 					</DropdownMenuItem>
-					<DropdownMenuItem onSelect={() => navigate({ to: "/settings/about" })}>
+					<DropdownMenuItem
+						onSelect={() => navigate({ to: "/settings/about" })}
+					>
 						<span className="material-symbols-rounded">info</span>
 						{t("nav.about")}
 					</DropdownMenuItem>

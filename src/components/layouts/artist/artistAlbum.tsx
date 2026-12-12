@@ -14,8 +14,8 @@ import "./albumArtist.scss";
 import { Link } from "@tanstack/react-router";
 import AlbumMusicTrack from "@/components/albumMusicTrack";
 import { ItemImage } from "@/components/image/itemImage";
-import { useApiInContext } from "@/utils/store/api";
 import { useTranslation } from "@/i18n";
+import { useApiInContext } from "@/utils/store/api";
 
 type ArtistAlbumProps = {
 	user: UserDto;

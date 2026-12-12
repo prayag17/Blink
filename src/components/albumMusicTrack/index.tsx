@@ -1,19 +1,19 @@
-import {
-	generateAudioStreamUrl,
-	playAudio,
-	useAudioPlayback,
-} from "@/utils/store/audioPlayback";
 import type {
 	BaseItemDto,
 	BaseItemDtoQueryResult,
 } from "@jellyfin/sdk/lib/generated-client";
 import React from "react";
+import { toast } from "sonner";
 
 import { getRuntimeMusic } from "@/utils/date/time";
 import { useApiInContext } from "@/utils/store/api";
+import {
+	generateAudioStreamUrl,
+	playAudio,
+	useAudioPlayback,
+} from "@/utils/store/audioPlayback";
 import { useCentralStore } from "@/utils/store/central";
 import { setQueue } from "@/utils/store/queue";
-import { toast } from "sonner";
 import lyricsIcon from "../../assets/icons/lyrics.svg";
 import LikeButton from "../buttons/likeButton";
 

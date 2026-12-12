@@ -1,4 +1,4 @@
-import { Link, createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { relaunch } from "@tauri-apps/plugin-process";
 import React from "react";
 import { Button } from "@/components/ui/button";
@@ -24,7 +24,9 @@ function ErrorRoute() {
 					>
 						report
 					</span>
-					<h1 className="text-2xl font-medium">{t("server.errorConnecting")}</h1>
+					<h1 className="text-2xl font-medium">
+						{t("server.errorConnecting")}
+					</h1>
 					<p className="text-sm font-medium text-muted-foreground">
 						{t("server.checkConnection")}
 					</p>

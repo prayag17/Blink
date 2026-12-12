@@ -7,9 +7,9 @@ import { getTypeIcon } from "../utils/iconsCollection";
 
 import "./outroCard.scss";
 import { useMutation } from "@tanstack/react-query";
+import { useTranslation } from "@/i18n";
 import { useCentralStore } from "@/utils/store/central";
 import { ItemImage } from "../image/itemImage";
-import { useTranslation } from "@/i18n";
 
 const OutroCard = (props: { handleShowCredits: () => void }) => {
 	const { t } = useTranslation();

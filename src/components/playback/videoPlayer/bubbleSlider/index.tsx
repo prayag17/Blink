@@ -1,5 +1,4 @@
 import type { TrickplayInfoDto } from "@jellyfin/sdk/lib/generated-client";
-import { useTranslation } from "@/i18n";
 import React, {
 	type MouseEvent,
 	useCallback,
@@ -15,6 +14,7 @@ import {
 	PopoverContent,
 } from "@/components/ui/popover";
 import { Slider } from "@/components/ui/slider";
+import { useTranslation } from "@/i18n";
 import { ticksToMs } from "@/utils/date/time";
 import { useApiInContext } from "@/utils/store/api";
 import { usePlaybackStore } from "@/utils/store/playback";

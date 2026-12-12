@@ -1,7 +1,6 @@
 import React, { type RefObject, useEffect, useState } from "react";
 import { useShallow } from "zustand/shallow";
 import { Button } from "@/components/ui/button";
-import { useTranslation } from "@/i18n";
 import {
 	Card,
 	CardAction,
@@ -9,6 +8,7 @@ import {
 	CardHeader,
 	CardTitle,
 } from "@/components/ui/card";
+import { useTranslation } from "@/i18n";
 import { usePlaybackStore } from "@/utils/store/playback";
 
 interface StatsForNerdsProps {
@@ -115,12 +115,18 @@ const StatsForNerds = ({ playerRef }: StatsForNerdsProps) => {
 			</CardHeader>
 			<CardContent className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2">
 				<span>{t("player.stats.videoId")}</span> <span>{itemId}</span>
-				<span>{t("player.stats.mediaSourceId")}</span> <span>{mediaSourceId}</span>
-				<span>{t("player.stats.playSessionId")}</span> <span>{playsessionId}</span>
-				<span>{t("player.stats.playbackMethod")}</span> <span>{mediaSource.playMethod}</span>
-				<span>{t("player.stats.containerColon")}</span> <span>{mediaSource.container}</span>
-				<span>{t("player.stats.videoCodec")}</span> <span>{mediaSource.videoCodec}</span>
-				<span>{t("player.stats.audioCodec")}</span> <span>{mediaSource.audioCodec}</span>
+				<span>{t("player.stats.mediaSourceId")}</span>{" "}
+				<span>{mediaSourceId}</span>
+				<span>{t("player.stats.playSessionId")}</span>{" "}
+				<span>{playsessionId}</span>
+				<span>{t("player.stats.playbackMethod")}</span>{" "}
+				<span>{mediaSource.playMethod}</span>
+				<span>{t("player.stats.containerColon")}</span>{" "}
+				<span>{mediaSource.container}</span>
+				<span>{t("player.stats.videoCodec")}</span>{" "}
+				<span>{mediaSource.videoCodec}</span>
+				<span>{t("player.stats.audioCodec")}</span>{" "}
+				<span>{mediaSource.audioCodec}</span>
 				<span>{t("player.stats.bitrateColon")}</span>{" "}
 				<span>
 					{mediaSource.bitrate
@@ -129,14 +135,18 @@ const StatsForNerds = ({ playerRef }: StatsForNerdsProps) => {
 				</span>
 				<span>{t("player.stats.streamUrl")}</span>{" "}
 				<span className="break-all">{playbackStream}</span>
-				<span>{t("player.stats.resolution")}</span> <span>{videoStats.resolution}</span>
-				<span>{t("player.stats.volumeColon")}</span> <span>{Math.round(volume * 100)}%</span>
-				<span>{t("player.stats.bufferHealth")}</span> <span>{videoStats.buffered}</span>
+				<span>{t("player.stats.resolution")}</span>{" "}
+				<span>{videoStats.resolution}</span>
+				<span>{t("player.stats.volumeColon")}</span>{" "}
+				<span>{Math.round(volume * 100)}%</span>
+				<span>{t("player.stats.bufferHealth")}</span>{" "}
+				<span>{videoStats.buffered}</span>
 				<span>{t("player.stats.droppedFrames")}</span>{" "}
 				<span>
 					{videoStats.droppedFrames} / {videoStats.totalFrames}
 				</span>
-				<span>{t("player.stats.isBuffering")}</span> <span>{isBuffering ? t("common.yes") : t("common.no")}</span>
+				<span>{t("player.stats.isBuffering")}</span>{" "}
+				<span>{isBuffering ? t("common.yes") : t("common.no")}</span>
 			</CardContent>
 		</Card>
 	);

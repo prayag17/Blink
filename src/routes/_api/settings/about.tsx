@@ -2,11 +2,9 @@ import { useMutation, useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { relaunch } from "@tauri-apps/plugin-process";
 import { open } from "@tauri-apps/plugin-shell";
-import { toast } from "sonner";
 import React, { type ReactNode } from "react";
+import { toast } from "sonner";
 import blinkIcon from "@/assets/icon.svg";
-import type { TranslationKey } from "@/i18n";
-import { useTranslation } from "@/i18n";
 import {
 	SettingsGroup,
 	SettingsPage,
@@ -15,6 +13,8 @@ import {
 } from "@/components/settings";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
+import type { TranslationKey } from "@/i18n";
+import { useTranslation } from "@/i18n";
 import {
 	getSystemInfoQueryOptions,
 	getUpdateQueryOptions,
@@ -119,10 +119,7 @@ function UpdateRow() {
 				})}
 				description={t("about.update.restartNote")}
 				control={
-					<Button
-						disabled={install.isPending}
-						onClick={() => install.mutate()}
-					>
+					<Button disabled={install.isPending} onClick={() => install.mutate()}>
 						{install.isPending && <Spinner data-icon="inline-start" />}
 						{t("about.update.installAndRestart")}
 					</Button>
@@ -153,9 +150,7 @@ function RouteComponent() {
 		<SettingsPage
 			title="Blink"
 			description={`Version ${version}`}
-			media={
-				<img src={blinkIcon} alt="" className="size-14 shrink-0" />
-			}
+			media={<img src={blinkIcon} alt="" className="size-14 shrink-0" />}
 		>
 			<SettingsSection title="Updates">
 				<SettingsGroup>

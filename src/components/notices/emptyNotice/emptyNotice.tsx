@@ -1,5 +1,4 @@
 import React from "react";
-import { useTranslation } from "@/i18n";
 import {
 	Empty,
 	EmptyDescription,
@@ -7,6 +6,7 @@ import {
 	EmptyMedia,
 	EmptyTitle,
 } from "@/components/ui/empty";
+import { useTranslation } from "@/i18n";
 
 export const EmptyNotice = ({ extraMsg }: { extraMsg?: string }) => {
 	const { t } = useTranslation();
@@ -24,7 +24,9 @@ export const EmptyNotice = ({ extraMsg }: { extraMsg?: string }) => {
 						sentiment_dissatisfied
 					</span>
 				</EmptyMedia>
-				<EmptyTitle className="text-4xl font-light">{t("search.noResults")}</EmptyTitle>
+				<EmptyTitle className="text-4xl font-light">
+					{t("search.noResults")}
+				</EmptyTitle>
 				{extraMsg && (
 					<EmptyDescription className="text-base font-light">
 						{extraMsg}

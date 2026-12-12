@@ -6,7 +6,6 @@ import React, { useCallback, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
-import { useTranslation } from "@/i18n";
 import {
 	Dialog,
 	DialogContent,
@@ -22,6 +21,7 @@ import {
 	TooltipContent,
 	TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { useTranslation } from "@/i18n";
 import { cn } from "@/lib/utils";
 import useInterval from "@/utils/hooks/useInterval";
 import { saveUser } from "@/utils/storage/user";
@@ -188,7 +188,9 @@ const QuickConnectButton = ({
 			>
 				<DialogContent className="sm:max-w-md">
 					<DialogHeader>
-						<DialogTitle className="text-2xl">{t("quickConnect.code")}</DialogTitle>
+						<DialogTitle className="text-2xl">
+							{t("quickConnect.code")}
+						</DialogTitle>
 						<DialogDescription>
 							{t("quickConnect.instructions")}
 						</DialogDescription>
@@ -204,7 +206,9 @@ const QuickConnectButton = ({
 									{quickConnectCode}
 								</button>
 							</TooltipTrigger>
-							<TooltipContent side="top">{t("quickConnect.clickToCopy")}</TooltipContent>
+							<TooltipContent side="top">
+								{t("quickConnect.clickToCopy")}
+							</TooltipContent>
 						</Tooltip>
 					</div>
 					<DialogFooter className="items-center sm:justify-between">
@@ -218,7 +222,9 @@ const QuickConnectButton = ({
 								{t("quickConnect.rememberDevice")}
 							</FieldLabel>
 						</Field>
-						<Button onClick={handleQuickConnectClose}>{t("common.close")}</Button>
+						<Button onClick={handleQuickConnectClose}>
+							{t("common.close")}
+						</Button>
 					</DialogFooter>
 				</DialogContent>
 			</Dialog>

@@ -8,6 +8,7 @@ import PlayButton from "@/components/buttons/playButton";
 import { Card } from "@/components/card/card";
 import CardScroller from "@/components/cardScroller/cardScroller";
 import SubtitleManager from "@/components/subtitleManager";
+import { useTranslation } from "@/i18n";
 import { getUpcomingEpisodesQueryOptions } from "@/utils/queries/itemDetail";
 import { useApiInContext } from "@/utils/store/api";
 import { useCentralStore } from "@/utils/store/central";
@@ -15,7 +16,6 @@ import CastAndCrew from "../castAndCrew";
 import ItemDetailLayout, { ExternalLinks } from "../itemDetailLayout";
 import { TrackSelectors, useMediaTracks } from "../mediaTracks";
 import SimilarItems from "../similarItems";
-import { useTranslation } from "@/i18n";
 
 const UpcomingEpisodes = ({ episode }: { episode: BaseItemDto }) => {
 	const { t } = useTranslation();
@@ -27,7 +27,11 @@ const UpcomingEpisodes = ({ episode }: { episode: BaseItemDto }) => {
 	if (!upcomingEpisodes.data?.Items?.length) return null;
 
 	return (
-		<CardScroller title={t("item.upcomingEpisodes")} displayCards={4} disableDecoration>
+		<CardScroller
+			title={t("item.upcomingEpisodes")}
+			displayCards={4}
+			disableDecoration
+		>
 			{upcomingEpisodes.data.Items.map((upcoming) => (
 				<Card
 					key={upcoming.Id}

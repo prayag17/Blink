@@ -8,7 +8,6 @@ import {
 	useSensors,
 } from "@dnd-kit/core";
 import { restrictToVerticalAxis } from "@dnd-kit/modifiers";
-import { useTranslation } from "@/i18n";
 import {
 	arrayMove,
 	SortableContext,
@@ -29,6 +28,7 @@ import {
 	TooltipContent,
 	TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { useTranslation } from "@/i18n";
 import { getRuntimeCompact } from "@/utils/date/time";
 import { useApiInContext } from "@/utils/store/api";
 import { useCentralStore } from "@/utils/store/central";
@@ -227,29 +227,23 @@ const QueueView = ({ variant, onClose }: QueueViewProps) => {
 									</div>
 								</SortableContext>
 							</DndContext>
-							<p className="queue-hint">
-								{t("queue.hint")}
-							</p>
+							<p className="queue-hint">{t("queue.hint")}</p>
 						</>
 					) : (
 						<div className="queue-empty">
 							<span className="material-symbols-rounded queue-empty-icon">
 								queue_music
 							</span>
-							<span className="queue-empty-title">{t("queue.nothingUpNext")}</span>
-							<span className="queue-empty-text">
-								{t("queue.emptyHint")}
+							<span className="queue-empty-title">
+								{t("queue.nothingUpNext")}
 							</span>
+							<span className="queue-empty-text">{t("queue.emptyHint")}</span>
 						</div>
 					)}
 				</section>
 
 				{history.length > 0 && (
-					<Collapsible
-						asChild
-						open={showHistory}
-						onOpenChange={setShowHistory}
-					>
+					<Collapsible asChild open={showHistory} onOpenChange={setShowHistory}>
 						<section className="queue-section">
 							<CollapsibleTrigger asChild>
 								<button type="button" className="queue-section-toggle">
@@ -262,16 +256,16 @@ const QueueView = ({ variant, onClose }: QueueViewProps) => {
 								</button>
 							</CollapsibleTrigger>
 							<CollapsibleContent>
-							<div className="queue-list">
-								{history.map((item, index) => (
-									<QueueRow
-										key={item.Id ?? index}
-										item={item}
-										variant="history"
-										onPlay={() => play(index)}
-										onRemove={() => remove(item, index)}
-									/>
-								))}
+								<div className="queue-list">
+									{history.map((item, index) => (
+										<QueueRow
+											key={item.Id ?? index}
+											item={item}
+											variant="history"
+											onPlay={() => play(index)}
+											onRemove={() => remove(item, index)}
+										/>
+									))}
 								</div>
 							</CollapsibleContent>
 						</section>

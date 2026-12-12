@@ -1,9 +1,12 @@
 import React, { Fragment, type ReactNode, useId, useState } from "react";
 import { useShallow } from "zustand/shallow";
 import ColorPickerPopover from "@/components/colorPicker";
+import {
+	SettingsGroup,
+	SettingsGroupLabel,
+	SettingsRow,
+} from "@/components/settings";
 import { Button } from "@/components/ui/button";
-import type { TranslationKey } from "@/i18n";
-import { useTranslation } from "@/i18n";
 import {
 	Select,
 	SelectContent,
@@ -15,12 +18,9 @@ import {
 import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import type { TranslationKey } from "@/i18n";
+import { useTranslation } from "@/i18n";
 import { cn } from "@/lib/utils";
-import {
-	SettingsGroup,
-	SettingsGroupLabel,
-	SettingsRow,
-} from "@/components/settings";
 import {
 	getSubtitleLineCss,
 	SUBTITLE_FONTS,
@@ -222,7 +222,6 @@ type Field = {
 
 type Group = { title: string; fields: Field[] };
 
-
 function useSubtitleStyleGroups() {
 	const { t } = useTranslation();
 	const { style, setStyle, resetStyle } = useSubtitleStyleStore(
@@ -303,9 +302,15 @@ function useSubtitleStyleGroups() {
 							}
 							className="w-full sm:min-w-60 *:flex-1"
 						>
-							<ToggleGroupItem value="400">{t("subtitleStyle.weight.regular")}</ToggleGroupItem>
-							<ToggleGroupItem value="500">{t("subtitleStyle.weight.medium")}</ToggleGroupItem>
-							<ToggleGroupItem value="700">{t("subtitleStyle.weight.bold")}</ToggleGroupItem>
+							<ToggleGroupItem value="400">
+								{t("subtitleStyle.weight.regular")}
+							</ToggleGroupItem>
+							<ToggleGroupItem value="500">
+								{t("subtitleStyle.weight.medium")}
+							</ToggleGroupItem>
+							<ToggleGroupItem value="700">
+								{t("subtitleStyle.weight.bold")}
+							</ToggleGroupItem>
 						</ToggleGroup>
 					),
 				},
@@ -423,8 +428,7 @@ function useSubtitleStyleGroups() {
 				{
 					key: "placement",
 					title: t("subtitleStyle.field.placement"),
-					description:
-						t("subtitleStyle.field.placementDescription"),
+					description: t("subtitleStyle.field.placementDescription"),
 					control: (ids) => (
 						<ToggleGroup
 							type="single"
@@ -437,16 +441,19 @@ function useSubtitleStyleGroups() {
 							}
 							className="w-full sm:min-w-60 *:flex-1"
 						>
-							<ToggleGroupItem value="screen">{t("subtitleStyle.placement.screen")}</ToggleGroupItem>
-							<ToggleGroupItem value="picture">{t("subtitleStyle.placement.picture")}</ToggleGroupItem>
+							<ToggleGroupItem value="screen">
+								{t("subtitleStyle.placement.screen")}
+							</ToggleGroupItem>
+							<ToggleGroupItem value="picture">
+								{t("subtitleStyle.placement.picture")}
+							</ToggleGroupItem>
 						</ToggleGroup>
 					),
 				},
 				{
 					key: "offset",
 					title: t("subtitleStyle.field.distanceFromBottom"),
-					description:
-						t("subtitleStyle.field.distanceFromBottomDescription"),
+					description: t("subtitleStyle.field.distanceFromBottomDescription"),
 					control: (ids) => (
 						<ValueSlider
 							ids={ids}

@@ -5,13 +5,13 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Field, FieldLabel } from "@/components/ui/field";
-import { useTranslation } from "@/i18n";
 import {
 	InputGroup,
 	InputGroupAddon,
 	InputGroupInput,
 } from "@/components/ui/input-group";
 import { Spinner } from "@/components/ui/spinner";
+import { useTranslation } from "@/i18n";
 import { setDefaultServer, setServer } from "@/utils/storage/servers";
 import { jellyfin, useApiInContext } from "@/utils/store/api";
 // SCSS
@@ -66,7 +66,11 @@ function ServerSetup() {
 		<div className="centered serverContainer flex flex-column flex-center">
 			<Card className="glass w-full max-w-[40em] rounded-2xl p-8">
 				<CardContent className="flex w-[30em] max-w-full flex-col items-center gap-4 self-center px-0">
-					<img src={logo} alt="Blink" className="h-auto w-[200px] object-contain" />
+					<img
+						src={logo}
+						alt="Blink"
+						className="h-auto w-[200px] object-contain"
+					/>
 
 					<p className="max-w-[80%] text-center text-base leading-normal text-muted-foreground">
 						{t("server.enterAddressToStart")}

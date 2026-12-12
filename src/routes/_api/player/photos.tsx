@@ -12,7 +12,6 @@ import { toast } from "sonner";
 import Image from "@/components/image";
 import { ItemImage } from "@/components/image/itemImage";
 import { Button } from "@/components/ui/button";
-import { useTranslation } from "@/i18n";
 import {
 	ContextMenu,
 	ContextMenuContent,
@@ -20,6 +19,7 @@ import {
 	ContextMenuItem,
 	ContextMenuTrigger,
 } from "@/components/ui/context-menu";
+import { useTranslation } from "@/i18n";
 import getImageUrlsApi from "@/utils/methods/getImageUrlsApi";
 
 export const Route = createFileRoute("/_api/player/photos")({

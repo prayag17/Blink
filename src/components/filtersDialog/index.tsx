@@ -3,8 +3,6 @@ import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { getRouteApi } from "@tanstack/react-router";
 import React, { useMemo, useRef, useState } from "react";
 import { useShallow } from "zustand/shallow";
-import type { TranslationKey } from "@/i18n";
-import { useTranslation } from "@/i18n";
 import {
 	Accordion,
 	AccordionContent,
@@ -26,6 +24,8 @@ import {
 	TooltipContent,
 	TooltipTrigger,
 } from "@/components/ui/tooltip";
+import type { TranslationKey } from "@/i18n";
+import { useTranslation } from "@/i18n";
 import type { FILTERS } from "@/utils/constants/library";
 import { getLibraryQueryOptions } from "@/utils/queries/library";
 import { useLibraryStateStore } from "@/utils/store/libraryState";
@@ -85,7 +85,10 @@ const FILTER_LABELS: Record<FILTERS, TranslationKey> = {
 	is3D: "library.filters.3d",
 };
 
-const MEDIA_TYPE_LABELS: Record<"BluRay" | "Dvd" | "Iso" | "VideoFile", TranslationKey> = {
+const MEDIA_TYPE_LABELS: Record<
+	"BluRay" | "Dvd" | "Iso" | "VideoFile",
+	TranslationKey
+> = {
 	BluRay: "library.filters.mediaType.bluRay",
 	Dvd: "library.filters.mediaType.dvd",
 	Iso: "library.filters.mediaType.iso",
@@ -99,7 +102,7 @@ interface FiltersDialogProps {
 
 export const FiltersDialog: React.FC<FiltersDialogProps> = React.memo(
 	({ open, onClose }) => {
-	const { t } = useTranslation();
+		const { t } = useTranslation();
 		const { id: currentLibraryId } = route.useParams();
 		const { api, user } = route.useRouteContext();
 		const { routeFilters, routeVideoTypes, routeGenreIds } =
@@ -244,7 +247,10 @@ export const FiltersDialog: React.FC<FiltersDialogProps> = React.memo(
 							</FilterSection>
 
 							{isVideoCollection && (
-								<FilterSection value="video" title={t("library.filters.videoFeatures")}>
+								<FilterSection
+									value="video"
+									title={t("library.filters.videoFeatures")}
+								>
 									{(
 										[
 											"hasSubtitles",
@@ -266,7 +272,10 @@ export const FiltersDialog: React.FC<FiltersDialogProps> = React.memo(
 							)}
 
 							{isVideoCollection && (
-								<FilterSection value="resolution" title={t("library.filters.resolution")}>
+								<FilterSection
+									value="resolution"
+									title={t("library.filters.resolution")}
+								>
 									{(["isSD", "isHD", "is4K", "is3D"] as FILTERS[]).map((k) => (
 										<FilterCheckbox
 											key={k}
@@ -280,7 +289,10 @@ export const FiltersDialog: React.FC<FiltersDialogProps> = React.memo(
 							)}
 
 							{isVideoCollection && (
-								<FilterSection value="mediaType" title={t("library.filters.mediaType")}>
+								<FilterSection
+									value="mediaType"
+									title={t("library.filters.mediaType")}
+								>
 									{(["BluRay", "Dvd", "Iso", "VideoFile"] as const).map((k) => (
 										<FilterCheckbox
 											key={k}

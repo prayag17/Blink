@@ -62,7 +62,10 @@ const StatsPanel: React.FC<StatsPanelProps> = ({ item, audioRef }) => {
 				<CardContent className="flex flex-col gap-6">
 					<section>
 						<SectionHeading>{t("player.stats.mediaSource")}</SectionHeading>
-						<StatRow label={t("player.stats.container")} value={mediaSource?.Container} />
+						<StatRow
+							label={t("player.stats.container")}
+							value={mediaSource?.Container}
+						/>
 						<StatRow
 							label={t("player.stats.bitrate")}
 							value={
@@ -84,8 +87,14 @@ const StatsPanel: React.FC<StatsPanelProps> = ({ item, audioRef }) => {
 
 					<section>
 						<SectionHeading>{t("player.stats.audioStream")}</SectionHeading>
-						<StatRow label={t("player.stats.codec")} value={mediaStream?.Codec} />
-						<StatRow label={t("player.stats.channels")} value={mediaStream?.Channels} />
+						<StatRow
+							label={t("player.stats.codec")}
+							value={mediaStream?.Codec}
+						/>
+						<StatRow
+							label={t("player.stats.channels")}
+							value={mediaStream?.Channels}
+						/>
 						<StatRow
 							label={t("player.stats.sampleRate")}
 							value={
@@ -94,8 +103,14 @@ const StatsPanel: React.FC<StatsPanelProps> = ({ item, audioRef }) => {
 									: undefined
 							}
 						/>
-						<StatRow label={t("player.stats.bitDepth")} value={mediaStream?.BitDepth} />
-						<StatRow label={t("player.stats.language")} value={mediaStream?.Language} />
+						<StatRow
+							label={t("player.stats.bitDepth")}
+							value={mediaStream?.BitDepth}
+						/>
+						<StatRow
+							label={t("player.stats.language")}
+							value={mediaStream?.Language}
+						/>
 					</section>
 
 					<section>

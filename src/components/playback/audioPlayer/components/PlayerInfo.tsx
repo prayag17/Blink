@@ -5,9 +5,9 @@ import { Link } from "@tanstack/react-router";
 import React from "react";
 import LikeButton from "@/components/buttons/likeButton";
 import { ItemImage } from "@/components/image/itemImage";
+import { useTranslation } from "@/i18n";
 import { getItemQueryOptions } from "@/utils/queries/items";
 import { useCentralStore } from "@/utils/store/central";
-import { useTranslation } from "@/i18n";
 
 interface PlayerInfoProps {
 	item: BaseItemDto | undefined | null;

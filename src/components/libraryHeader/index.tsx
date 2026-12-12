@@ -7,7 +7,6 @@ import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { useShallow } from "zustand/shallow";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { useTranslation } from "@/i18n";
 import {
 	Select,
 	SelectContent,
@@ -17,9 +16,10 @@ import {
 	SelectTrigger,
 	SelectValue,
 } from "@/components/ui/select";
+import { useTranslation } from "@/i18n";
 import { cn } from "@/lib/utils";
-import useScrollTrigger from "@/utils/hooks/useScrollTrigger";
 import { AVAILABLE_VIEWS, SORT_BY_OPTIONS } from "@/utils/constants/library";
+import useScrollTrigger from "@/utils/hooks/useScrollTrigger";
 import { getLibraryQueryOptions } from "@/utils/queries/library";
 // import removed: header reads name/count from Zustand slice
 import { useLibraryStateStore } from "@/utils/store/libraryState";

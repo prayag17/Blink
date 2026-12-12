@@ -9,8 +9,6 @@ import { createFileRoute } from "@tanstack/react-router";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import CircularPageLoadingAnimation from "@/components/circularPageLoadingAnimation";
-import type { LanguageCode } from "@/i18n";
-import { setLanguage, supportedLanguages, useTranslation } from "@/i18n";
 import {
 	SettingsGroup,
 	SettingsPage,
@@ -29,6 +27,8 @@ import {
 } from "@/components/ui/select";
 import { Spinner } from "@/components/ui/spinner";
 import { Switch } from "@/components/ui/switch";
+import type { LanguageCode } from "@/i18n";
+import { setLanguage, supportedLanguages, useTranslation } from "@/i18n";
 import { cn } from "@/lib/utils";
 import { useApiInContext } from "@/utils/store/api";
 import { useAppThemeStore } from "@/utils/store/appTheme";
@@ -165,7 +165,9 @@ function LanguageSelect({
 			</SelectTrigger>
 			<SelectContent position="popper" className="max-h-88">
 				<SelectGroup>
-					<SelectItem value={ANY_LANGUAGE}>{t("settings.anyLanguage")}</SelectItem>
+					<SelectItem value={ANY_LANGUAGE}>
+						{t("settings.anyLanguage")}
+					</SelectItem>
 					{cultures
 						.filter((culture) => culture.ThreeLetterISOLanguageName)
 						.map((culture) => (

@@ -83,11 +83,21 @@ export const AppBar = () => {
 					)}
 				>
 					<div className="appBar-group flex flex-row gap-[0.6em]">
-						<Button variant="ghost" size="icon-round" onClick={handleDrawerOpen} aria-label={t("nav.openNavigation")}>
+						<Button
+							variant="ghost"
+							size="icon-round"
+							onClick={handleDrawerOpen}
+							aria-label={t("nav.openNavigation")}
+						>
 							<span className="material-symbols-rounded">menu</span>
 						</Button>
 						<MemoizeBackButton />
-						<Button variant="ghost" size="icon-round" onClick={handleNavigateToHome} aria-label={t("nav.home")}>
+						<Button
+							variant="ghost"
+							size="icon-round"
+							onClick={handleNavigateToHome}
+							aria-label={t("nav.home")}
+						>
 							<span
 								className={cn(
 									"material-symbols-rounded",
@@ -100,10 +110,20 @@ export const AppBar = () => {
 					</div>
 
 					<div className="appBar-group flex flex-row gap-[0.6em]">
-						<Button variant="ghost" size="icon-round" onClick={toggleSearchDialog} aria-label={t("nav.search")}>
+						<Button
+							variant="ghost"
+							size="icon-round"
+							onClick={toggleSearchDialog}
+							aria-label={t("nav.search")}
+						>
 							<span className="material-symbols-rounded">search</span>
 						</Button>
-						<Button variant="ghost" size="icon-round" onClick={handleNavigateToFavorite} aria-label={t("nav.favorites")}>
+						<Button
+							variant="ghost"
+							size="icon-round"
+							onClick={handleNavigateToFavorite}
+							aria-label={t("nav.favorites")}
+						>
 							<span className="material-symbols-rounded">favorite</span>
 						</Button>
 						<UserAvatarMenu />

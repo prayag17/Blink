@@ -7,8 +7,8 @@ import "./musicTrack.scss";
 import type { BaseItemDto } from "@jellyfin/sdk/lib/generated-client";
 import { Link } from "@tanstack/react-router";
 import { ItemImage } from "@/components/image/itemImage";
-import lyrics_icon from "../../assets/icons/lyrics.svg";
 import { useTranslation } from "@/i18n";
+import lyrics_icon from "../../assets/icons/lyrics.svg";
 
 /**
  * @description Music Track element displayed in ArtistTitlePage and Songs library

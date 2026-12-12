@@ -3,8 +3,8 @@ import type { BaseItemDto } from "@jellyfin/sdk/lib/generated-client";
 import { getLyricApi } from "@jellyfin/sdk/lib/utils/api/lyric-api";
 import { queryOptions, useQuery } from "@tanstack/react-query";
 import React, { useEffect, useRef } from "react";
-import { secToTicks } from "@/utils/date/time";
 import { useTranslation } from "@/i18n";
+import { secToTicks } from "@/utils/date/time";
 
 export const getLyricsQueryOptions = (
 	item: BaseItemDto | undefined | null,

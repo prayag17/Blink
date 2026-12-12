@@ -20,11 +20,11 @@ import ShowMoreText from "@/components/showMoreText";
 import TagChip from "@/components/tagChip";
 import { Badge } from "@/components/ui/badge";
 import { Spinner } from "@/components/ui/spinner";
+import { useTranslation } from "@/i18n";
 import getPosterUrl from "@/utils/methods/getPosterUrl";
 import { useApiInContext } from "@/utils/store/api";
 import { useCentralStore } from "@/utils/store/central";
 import { morphTarget } from "@/utils/viewTransition";
-import { useTranslation } from "@/i18n";
 
 export const Route = createFileRoute("/_api/music/album/$id")({
 	component: MusicAlbumTitlePage,

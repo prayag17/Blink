@@ -7,8 +7,8 @@ import { motion, type Variants } from "motion/react";
 import React, { useRef } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { endsAt, getRuntime } from "@/utils/date/time";
 import { useTranslation } from "@/i18n";
+import { endsAt, getRuntime } from "@/utils/date/time";
 import {
 	getItemBackdropUrl,
 	getItemLogoUrl,

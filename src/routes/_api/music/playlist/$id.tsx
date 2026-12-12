@@ -19,11 +19,11 @@ import ShowMoreText from "@/components/showMoreText";
 import TagChip from "@/components/tagChip";
 import { Spinner } from "@/components/ui/spinner";
 import { getTypeIcon } from "@/components/utils/iconsCollection";
+import { useTranslation } from "@/i18n";
 import { getRuntimeCompact } from "@/utils/date/time";
 import getPosterUrl from "@/utils/methods/getPosterUrl";
 import { useCentralStore } from "@/utils/store/central";
 import { morphTarget } from "@/utils/viewTransition";
-import { useTranslation } from "@/i18n";
 
 export const Route = createFileRoute("/_api/music/playlist/$id")({
 	component: PlaylistTitlePage,

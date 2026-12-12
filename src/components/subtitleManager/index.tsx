@@ -7,12 +7,11 @@ import type {
 import { MediaStreamType } from "@jellyfin/sdk/lib/generated-client";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { isAxiosError } from "axios";
-import { toast } from "sonner";
 import React, { type ReactNode, useId, useRef, useState } from "react";
+import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
-import { t, useTranslation } from "@/i18n";
 import {
 	Dialog,
 	DialogContent,
@@ -46,6 +45,7 @@ import {
 	TooltipContent,
 	TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { t, useTranslation } from "@/i18n";
 import { cn } from "@/lib/utils";
 import {
 	canDeleteSubtitle,
@@ -170,9 +170,13 @@ const FlagFields = ({
 				<Checkbox
 					id={`${id}-forced`}
 					checked={meta.isForced}
-					onCheckedChange={(checked) => onChange({ isForced: checked === true })}
+					onCheckedChange={(checked) =>
+						onChange({ isForced: checked === true })
+					}
 				/>
-				<FieldLabel htmlFor={`${id}-forced`}>{t("subtitleManager.forced")}</FieldLabel>
+				<FieldLabel htmlFor={`${id}-forced`}>
+					{t("subtitleManager.forced")}
+				</FieldLabel>
 			</Field>
 			<Field orientation="horizontal" className="w-auto">
 				<Checkbox
@@ -182,7 +186,9 @@ const FlagFields = ({
 						onChange({ isHearingImpaired: checked === true })
 					}
 				/>
-				<FieldLabel htmlFor={`${id}-sdh`}>{t("subtitleManager.sdh")}</FieldLabel>
+				<FieldLabel htmlFor={`${id}-sdh`}>
+					{t("subtitleManager.sdh")}
+				</FieldLabel>
 			</Field>
 		</div>
 	);
@@ -361,7 +367,10 @@ const TracksTab = ({
 
 	if (tracks.length === 0) {
 		return (
-			<EmptyState icon="subtitles_off" title={t("subtitleManager.noSubtitlesYet")}>
+			<EmptyState
+				icon="subtitles_off"
+				title={t("subtitleManager.noSubtitlesYet")}
+			>
 				{canManage && (
 					<div className="flex gap-2">
 						<Button variant="outline" onClick={() => onGoTo("upload")}>
@@ -477,14 +486,28 @@ const TracksTab = ({
 					<Row
 						key={index}
 						badge={<FormatBadge label={getSubtitleFormat(stream)} />}
-						title={stream.DisplayTitle ?? stream.Title ?? t("subtitleManager.track", { index })}
+						title={
+							stream.DisplayTitle ??
+							stream.Title ??
+							t("subtitleManager.track", { index })
+						}
 						meta={
 							<>
 								{language && <Tag label={language} />}
-								<Tag label={stream.IsExternal ? t("subtitleManager.external") : t("subtitleManager.embedded")} />
-								{stream.IsDefault && <Tag label={t("subtitleManager.default")} color="primary" />}
+								<Tag
+									label={
+										stream.IsExternal
+											? t("subtitleManager.external")
+											: t("subtitleManager.embedded")
+									}
+								/>
+								{stream.IsDefault && (
+									<Tag label={t("subtitleManager.default")} color="primary" />
+								)}
 								{stream.IsForced && <Tag label={t("subtitleManager.forced")} />}
-								{stream.IsHearingImpaired && <Tag label={t("subtitleManager.sdhTag")} />}
+								{stream.IsHearingImpaired && (
+									<Tag label={t("subtitleManager.sdhTag")} />
+								)}
 							</>
 						}
 						actions={actions}
@@ -561,7 +584,9 @@ const UploadTab = ({
 	const pickFile = (picked: File | undefined) => {
 		if (!picked) return;
 		if (!UPLOAD_EXTENSIONS.includes(getFileExtension(picked.name))) {
-			toast.error(`Unsupported file type. Use one of: ${UPLOAD_EXTENSIONS.join(", ")}.`);
+			toast.error(
+				`Unsupported file type. Use one of: ${UPLOAD_EXTENSIONS.join(", ")}.`,
+			);
 			return;
 		}
 		const guess = guessSubtitleMeta(picked.name, cultures);
@@ -753,7 +778,11 @@ const SearchTab = ({
 						Only show subtitles that match this exact release
 					</TooltipContent>
 				</Tooltip>
-				<Button type="submit" disabled={results.isFetching} className="shrink-0">
+				<Button
+					type="submit"
+					disabled={results.isFetching}
+					className="shrink-0"
+				>
 					<ButtonIcon name="search" busy={results.isFetching} />
 					Search
 				</Button>
@@ -792,10 +821,17 @@ const SearchTab = ({
 											{remoteMeta(result)}
 										</span>
 										{result.IsHashMatch && (
-											<Tag label={t("subtitleManager.exactMatch")} color="primary" />
+											<Tag
+												label={t("subtitleManager.exactMatch")}
+												color="primary"
+											/>
 										)}
-										{result.Forced && <Tag label={t("subtitleManager.forced")} />}
-										{result.HearingImpaired && <Tag label={t("subtitleManager.sdhTag")} />}
+										{result.Forced && (
+											<Tag label={t("subtitleManager.forced")} />
+										)}
+										{result.HearingImpaired && (
+											<Tag label={t("subtitleManager.sdhTag")} />
+										)}
 										{(result.AiTranslated || result.MachineTranslated) && (
 											<Tag label={t("subtitleManager.machineTranslated")} />
 										)}
@@ -822,7 +858,9 @@ const SearchTab = ({
 			) : (
 				<EmptyState
 					icon="search_off"
-					title={t("subtitleManager.noneFound", { language: languageName ?? "" })}
+					title={t("subtitleManager.noneFound", {
+						language: languageName ?? "",
+					})}
 					description={t("subtitleManager.searchNeedsPlugin")}
 				/>
 			)}

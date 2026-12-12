@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from "react";
 import { Slider } from "@/components/ui/slider";
+import { useTranslation } from "@/i18n";
 import { cn } from "@/lib/utils";
 import { getRuntimeMusic } from "@/utils/date/time";
-import { useTranslation } from "@/i18n";
 
 interface PlayerProgressProps {
 	progress: number;

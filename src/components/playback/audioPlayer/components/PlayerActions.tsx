@@ -1,12 +1,12 @@
 import React, { type ReactNode } from "react";
 import QueueButton from "@/components/buttons/queueButton";
 import { Button } from "@/components/ui/button";
-import { useTranslation } from "@/i18n";
 import {
 	Tooltip,
 	TooltipContent,
 	TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { useTranslation } from "@/i18n";
 
 interface PlayerActionsProps {
 	/** Opens the full-screen player. */

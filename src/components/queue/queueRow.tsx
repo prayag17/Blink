@@ -4,12 +4,12 @@ import type { BaseItemDto } from "@jellyfin/sdk/lib/generated-client";
 import React from "react";
 import { ItemImage } from "@/components/image/itemImage";
 import { Button } from "@/components/ui/button";
-import { t, useTranslation } from "@/i18n";
 import {
 	Tooltip,
 	TooltipContent,
 	TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { t, useTranslation } from "@/i18n";
 import { getRuntimeMusic } from "@/utils/date/time";
 
 export const getQueueItemText = (item: BaseItemDto) => {

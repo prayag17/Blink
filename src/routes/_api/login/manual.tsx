@@ -1,5 +1,4 @@
 import { useMutation } from "@tanstack/react-query";
-import { useTranslation } from "@/i18n";
 import {
 	createFileRoute,
 	Link,
@@ -25,6 +24,7 @@ import {
 	InputGroupInput,
 } from "@/components/ui/input-group";
 import { Spinner } from "@/components/ui/spinner";
+import { useTranslation } from "@/i18n";
 import { saveUser } from "@/utils/storage/user";
 import { useApiInContext } from "@/utils/store/api";
 
@@ -104,8 +104,12 @@ function UserLoginManual() {
 		>
 			<form className="login-form" onSubmit={handleSubmit} noValidate>
 				<FieldGroup className="gap-4">
-					<Field data-invalid={(Boolean(error) && !username.trim()) || undefined}>
-						<FieldLabel htmlFor="login-username">{t("login.username")}</FieldLabel>
+					<Field
+						data-invalid={(Boolean(error) && !username.trim()) || undefined}
+					>
+						<FieldLabel htmlFor="login-username">
+							{t("login.username")}
+						</FieldLabel>
 						<Input
 							id="login-username"
 							className="h-12"
@@ -118,12 +122,18 @@ function UserLoginManual() {
 							}}
 							aria-invalid={Boolean(error) && !username.trim()}
 						/>
-						{Boolean(error) && !username.trim() && <FieldError>{error}</FieldError>}
+						{Boolean(error) && !username.trim() && (
+							<FieldError>{error}</FieldError>
+						)}
 					</Field>
 					<Field
-						data-invalid={(Boolean(error) && Boolean(username.trim())) || undefined}
+						data-invalid={
+							(Boolean(error) && Boolean(username.trim())) || undefined
+						}
 					>
-						<FieldLabel htmlFor="login-password">{t("login.password")}</FieldLabel>
+						<FieldLabel htmlFor="login-password">
+							{t("login.password")}
+						</FieldLabel>
 						<InputGroup className="h-12">
 							<InputGroupInput
 								id="login-password"
@@ -141,7 +151,11 @@ function UserLoginManual() {
 								<InputGroupButton
 									size="icon-sm"
 									onClick={() => setShowPassword((show) => !show)}
-									aria-label={showPassword ? t("login.hidePassword") : t("login.showPassword")}
+									aria-label={
+										showPassword
+											? t("login.hidePassword")
+											: t("login.showPassword")
+									}
 								>
 									<span className="material-symbols-rounded text-xl">
 										{showPassword ? "visibility_off" : "visibility"}
@@ -149,7 +163,7 @@ function UserLoginManual() {
 								</InputGroupButton>
 							</InputGroupAddon>
 						</InputGroup>
-						{Boolean(username.trim()) && error ? (
+						{username.trim() && error ? (
 							<FieldError>{error}</FieldError>
 						) : (
 							<FieldDescription id="login-password-help">
@@ -164,7 +178,9 @@ function UserLoginManual() {
 							checked={rememberMe}
 							onCheckedChange={(checked) => setRememberMe(checked === true)}
 						/>
-						<FieldLabel htmlFor="login-remember">{t("login.keepSignedIn")}</FieldLabel>
+						<FieldLabel htmlFor="login-remember">
+							{t("login.keepSignedIn")}
+						</FieldLabel>
 					</Field>
 
 					<Button

@@ -277,7 +277,9 @@ const VideoPlayerControls = ({
 								onClick={toggleIsPlayerMuted}
 								onMouseEnter={() => setShowVolumeControl(true)}
 								onFocus={() => setShowVolumeControl(true)}
-								aria-label={isPlayerMuted ? t("player.unmute") : t("player.mute")}
+								aria-label={
+									isPlayerMuted ? t("player.unmute") : t("player.mute")
+								}
 							>
 								<span className="material-symbols-rounded">
 									{isPlayerMuted

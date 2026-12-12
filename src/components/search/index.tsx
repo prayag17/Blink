@@ -4,7 +4,6 @@ import { getSearchApi } from "@jellyfin/sdk/lib/utils/api/search-api";
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { register } from "@tauri-apps/plugin-global-shortcut";
-import { useTranslation } from "@/i18n";
 import React, {
 	useCallback,
 	useEffect,
@@ -29,6 +28,7 @@ import {
 } from "@/components/ui/empty";
 import { InputGroupButton } from "@/components/ui/input-group";
 import { Spinner } from "@/components/ui/spinner";
+import { useTranslation } from "@/i18n";
 import { cn } from "@/lib/utils";
 import useDebounce from "@/utils/hooks/useDebounce";
 import { useApiInContext } from "@/utils/store/api";

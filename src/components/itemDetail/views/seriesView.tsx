@@ -18,7 +18,6 @@ import { ItemImage } from "@/components/image/itemImage";
 import EpisodeSkeleton from "@/components/skeleton/episode";
 import { SeasonSelectorSkeleton } from "@/components/skeleton/seasonSelector";
 import { Badge } from "@/components/ui/badge";
-import { useTranslation } from "@/i18n";
 import {
 	Select,
 	SelectContent,
@@ -29,6 +28,7 @@ import {
 } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
 import { Spinner } from "@/components/ui/spinner";
+import { useTranslation } from "@/i18n";
 import { getRuntimeCompact, getRuntimeMusic } from "@/utils/date/time";
 import useDefaultSeason from "@/utils/hooks/useDefaultSeason";
 import getImageUrlsApi from "@/utils/methods/getImageUrlsApi";

@@ -4,8 +4,6 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import React, { useEffect, useState } from "react";
 import LikeButton from "@/components/buttons/likeButton";
 import { ItemImage } from "@/components/image/itemImage";
-import type { TranslationKey } from "@/i18n";
-import { useTranslation } from "@/i18n";
 import LyricsPanel, {
 	getLyricsQueryOptions,
 } from "@/components/playback/audioPlayer/components/LyricsPanel";
@@ -33,6 +31,8 @@ import {
 	TooltipContent,
 	TooltipTrigger,
 } from "@/components/ui/tooltip";
+import type { TranslationKey } from "@/i18n";
+import { useTranslation } from "@/i18n";
 import { secToTicks, ticksToSec } from "@/utils/date/time";
 import { getItemQueryOptions } from "@/utils/queries/items";
 import { useApiInContext } from "@/utils/store/api";

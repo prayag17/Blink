@@ -2,13 +2,16 @@ import { useQuery } from "@tanstack/react-query";
 import React, { useEffect, useState } from "react";
 import { useBackdropStore } from "@/utils/store/backdrop";
 import "./favorite.scss";
-import { useTranslation } from "@/i18n";
 
 import {
 	type BaseItemDto,
 	BaseItemKind,
 } from "@jellyfin/sdk/lib/generated-client";
 import { getLibraryApi } from "@jellyfin/sdk/lib/utils/api/library-api";
+import { createFileRoute } from "@tanstack/react-router";
+import { useShallow } from "zustand/react/shallow";
+import { Card } from "@/components/card/card";
+import CardScroller from "@/components/cardScroller/cardScroller";
 import {
 	Empty,
 	EmptyDescription,
@@ -17,10 +20,7 @@ import {
 	EmptyTitle,
 } from "@/components/ui/empty";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { createFileRoute } from "@tanstack/react-router";
-import { useShallow } from "zustand/react/shallow";
-import { Card } from "@/components/card/card";
-import CardScroller from "@/components/cardScroller/cardScroller";
+import { useTranslation } from "@/i18n";
 import { useCentralStore } from "@/utils/store/central";
 
 export const Route = createFileRoute("/_api/favorite/")({
@@ -306,42 +306,42 @@ function FavoritePage() {
 
 			<div className="favorite-content">
 				{tabValue === "overview" && (
-						<div className="overview-section animate-in duration-300 fade-in-0">
-							{availableSections.map((section) => (
-								<CardScroller
-									key={section.id}
-									title={section.title}
-									displayCards={7}
-									disableDecoration
-								>
-									{section.query.data?.Items?.map(section.renderCard)}
-								</CardScroller>
-							))}
-							{availableSections.length === 0 && (
-								<Empty className="h-75">
-									<EmptyHeader>
-										<EmptyMedia variant="icon">
-											<span className="material-symbols-rounded">favorite</span>
-										</EmptyMedia>
-										<EmptyTitle>{t("favorite.noFavorites")}</EmptyTitle>
-										<EmptyDescription>
-											{t("favorite.noFavoritesHint")}
-										</EmptyDescription>
-									</EmptyHeader>
-								</Empty>
-							)}
-						</div>
+					<div className="overview-section animate-in duration-300 fade-in-0">
+						{availableSections.map((section) => (
+							<CardScroller
+								key={section.id}
+								title={section.title}
+								displayCards={7}
+								disableDecoration
+							>
+								{section.query.data?.Items?.map(section.renderCard)}
+							</CardScroller>
+						))}
+						{availableSections.length === 0 && (
+							<Empty className="h-75">
+								<EmptyHeader>
+									<EmptyMedia variant="icon">
+										<span className="material-symbols-rounded">favorite</span>
+									</EmptyMedia>
+									<EmptyTitle>{t("favorite.noFavorites")}</EmptyTitle>
+									<EmptyDescription>
+										{t("favorite.noFavoritesHint")}
+									</EmptyDescription>
+								</EmptyHeader>
+							</Empty>
+						)}
+					</div>
 				)}
 
 				{availableSections.map(
 					(section) =>
 						tabValue === section.id && (
-								<div
-									key={section.id}
-									className={`grid-section animate-in duration-300 fade-in-0 ${["movies", "series", "books"].includes(section.id) ? "grid-landscape" : ""}`}
-								>
-									{section.query.data?.Items?.map(section.renderCard)}
-								</div>
+							<div
+								key={section.id}
+								className={`grid-section animate-in duration-300 fade-in-0 ${["movies", "series", "books"].includes(section.id) ? "grid-landscape" : ""}`}
+							>
+								{section.query.data?.Items?.map(section.renderCard)}
+							</div>
 						),
 				)}
 			</div>

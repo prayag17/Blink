@@ -1,8 +1,8 @@
 import { useLocation, useRouter } from "@tanstack/react-router";
 import React from "react";
 import { Button } from "@/components/ui/button";
-import QuickConnectButton from "../buttons/quickConnectButton";
 import { useTranslation } from "@/i18n";
+import QuickConnectButton from "../buttons/quickConnectButton";
 
 export default function AppBarBackOnly() {
 	const { t } = useTranslation();

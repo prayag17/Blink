@@ -3,13 +3,13 @@ import { useQuery } from "@tanstack/react-query";
 import React from "react";
 import { Item, ItemContent, ItemMedia, ItemTitle } from "@/components/ui/item";
 import { Separator } from "@/components/ui/separator";
-import { useTranslation } from "@/i18n";
 import {
 	Sheet,
 	SheetContent,
 	SheetDescription,
 	SheetTitle,
 } from "@/components/ui/sheet";
+import { useTranslation } from "@/i18n";
 import { useApiInContext } from "@/utils/store/api";
 import { useCentralStore } from "@/utils/store/central";
 import ListItemLink from "../listItemLink";
@@ -65,7 +65,9 @@ export const NavigationDrawer = ({ open, onClose }: NavigationDrawerProps) => {
 								<span className="material-symbols-rounded">menu_open</span>
 							</ItemMedia>
 							<ItemContent>
-								<ItemTitle className="list-item-link-label">{t("common.close")}</ItemTitle>
+								<ItemTitle className="list-item-link-label">
+									{t("common.close")}
+								</ItemTitle>
 							</ItemContent>
 						</button>
 					</Item>

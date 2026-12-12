@@ -24,10 +24,7 @@ const ShowMoreText = ({
 		}
 	}, []);
 	return (
-		<div
-			{...extraProps}
-			className="flex flex-col items-end gap-4 opacity-80"
-		>
+		<div {...extraProps} className="flex flex-col items-end gap-4 opacity-80">
 			<p
 				ref={textRef}
 				key={displayFull ? "full" : "collapsed"}

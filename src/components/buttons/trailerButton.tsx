@@ -2,13 +2,13 @@ import type { MediaUrl } from "@jellyfin/sdk/lib/generated-client";
 import React, { useState } from "react";
 import ReactPlayer from "react-player";
 import { Button } from "@/components/ui/button";
-import { useTranslation } from "@/i18n";
 import {
 	Dialog,
 	DialogContent,
 	DialogTitle,
 	DialogTrigger,
 } from "@/components/ui/dialog";
+import { useTranslation } from "@/i18n";
 
 type TrailerButtonType = {
 	trailerItem: MediaUrl[];

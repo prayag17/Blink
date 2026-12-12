@@ -4,7 +4,6 @@ import React, { useCallback, useMemo } from "react";
 import "./home.scss";
 
 import type { Api } from "@jellyfin/sdk";
-import { useTranslation } from "@/i18n";
 import {
 	type BaseItemDto,
 	BaseItemKind,
@@ -24,6 +23,7 @@ import Carousel from "@/components/carousel";
 import CircularPageLoadingAnimation from "@/components/circularPageLoadingAnimation";
 import { LatestMediaSection } from "@/components/layouts/homeSection/latestMediaSection";
 import { ErrorNotice } from "@/components/notices/errorNotice/errorNotice";
+import { useTranslation } from "@/i18n";
 import { getLatestItemsQueryOptions } from "@/utils/queries/items";
 import { useApiInContext } from "@/utils/store/api";
 import { useBackdropStore } from "@/utils/store/backdrop";

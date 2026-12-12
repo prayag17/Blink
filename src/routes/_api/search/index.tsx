@@ -12,26 +12,26 @@ import { createFileRoute, Outlet, useNavigate } from "@tanstack/react-router";
 import { useShallow } from "zustand/shallow";
 import BackButton from "@/components/buttons/backButton";
 import { Button } from "@/components/ui/button";
-import type { TranslationKey } from "@/i18n";
-import { useTranslation } from "@/i18n";
-import {
-	InputGroup,
-	InputGroupAddon,
-	InputGroupButton,
-	InputGroupInput,
-} from "@/components/ui/input-group";
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import {
 	Empty,
 	EmptyDescription,
 	EmptyHeader,
 	EmptyTitle,
 } from "@/components/ui/empty";
+import {
+	InputGroup,
+	InputGroupAddon,
+	InputGroupButton,
+	InputGroupInput,
+} from "@/components/ui/input-group";
 import { Skeleton } from "@/components/ui/skeleton";
-import { cn } from "@/lib/utils";
-import useScrollTrigger from "@/utils/hooks/useScrollTrigger";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { UserAvatarMenu } from "@/components/userAvatarMenu";
+import type { TranslationKey } from "@/i18n";
+import { useTranslation } from "@/i18n";
+import { cn } from "@/lib/utils";
 import useDebounce from "@/utils/hooks/useDebounce";
+import useScrollTrigger from "@/utils/hooks/useScrollTrigger";
 import { useCentralStore } from "@/utils/store/central";
 import useSearchStore from "@/utils/store/search";
 
@@ -157,9 +157,7 @@ function SearchPage() {
 						<h2 className="mb-[0.35em] text-4xl font-semibold">
 							{t("search.explore")}
 						</h2>
-						<p className="max-w-100 opacity-60">
-							{t("search.exploreHint")}
-						</p>
+						<p className="max-w-100 opacity-60">{t("search.exploreHint")}</p>
 					</div>
 				)}
 			</div>
@@ -173,10 +171,7 @@ interface SearchAppBarProps {
 	setSearchTerm: (term: string) => void;
 }
 
-function SearchAppBar({
-	searchTerm,
-	setSearchTerm,
-}: SearchAppBarProps) {
+function SearchAppBar({ searchTerm, setSearchTerm }: SearchAppBarProps) {
 	const { t } = useTranslation();
 	const scrollTrigger = useScrollTrigger(20);
 
@@ -198,7 +193,12 @@ function SearchAppBar({
 			)}
 		>
 			<div className="flex flex-row" style={{ gap: "0.6em" }}>
-				<Button variant="ghost" size="icon-round" disabled aria-label={t("common.menu")}>
+				<Button
+					variant="ghost"
+					size="icon-round"
+					disabled
+					aria-label={t("common.menu")}
+				>
 					<span className="material-symbols-rounded">menu</span>
 				</Button>
 				<BackButton />
@@ -224,7 +224,9 @@ function SearchAppBar({
 			>
 				<InputGroup className="h-12 w-[min(40rem,50vw)] rounded-full px-1.5">
 					<InputGroupAddon>
-						<span className="material-symbols-rounded text-[1.35rem]">search</span>
+						<span className="material-symbols-rounded text-[1.35rem]">
+							search
+						</span>
 					</InputGroupAddon>
 					<InputGroupInput
 						className="text-base"
@@ -243,7 +245,9 @@ function SearchAppBar({
 								onClick={() => setSearchTerm("")}
 								aria-label={t("search.clearSearch")}
 							>
-								<span className="material-symbols-rounded text-[1.2rem]">close</span>
+								<span className="material-symbols-rounded text-[1.2rem]">
+									close
+								</span>
 							</InputGroupButton>
 						</InputGroupAddon>
 					)}
@@ -341,9 +345,7 @@ function NoResultsDetector({ categories, resultsStatus }: any) {
 			<Empty className="search-page-no-results animate-in fade-in-0">
 				<EmptyHeader>
 					<EmptyTitle className="text-xl">{t("search.noResults")}</EmptyTitle>
-					<EmptyDescription>
-						{t("search.noResultsHint")}
-					</EmptyDescription>
+					<EmptyDescription>{t("search.noResultsHint")}</EmptyDescription>
 				</EmptyHeader>
 			</Empty>
 		);
@@ -408,47 +410,47 @@ function CategorySection({ category, query, api, user, onResult }: any) {
 	// ... (Card mapping logic same as before) ...
 	return (
 		<div className="animate-in duration-300 fade-in-0 zoom-in-95">
-				<CardScroller
-					title={t(category.labelKey)}
-					displayCards={category.value === "Episode" ? 4 : 7}
-					disableDecoration
-				>
-					{data.items.map((item: any) => {
-						let props: any = {
-							cardTitle: item?.Name,
+			<CardScroller
+				title={t(category.labelKey)}
+				displayCards={category.value === "Episode" ? 4 : 7}
+				disableDecoration
+			>
+				{data.items.map((item: any) => {
+					let props: any = {
+						cardTitle: item?.Name,
+						imageType: "Primary",
+						cardCaption: item?.ProductionYear,
+						cardType: "portrait",
+					};
+
+					if (category.value === "Series") {
+						props.cardCaption = `${item.ProductionYear || ""}`;
+					} else if (
+						category.value === "MusicAlbum" ||
+						category.value === "MusicArtist" ||
+						category.value === "Person"
+					) {
+						props.cardType = "square";
+					} else if (category.value === "Episode") {
+						props = {
+							cardTitle: item.Series,
 							imageType: "Primary",
-							cardCaption: item?.ProductionYear,
-							cardType: "portrait",
+							cardCaption: `S${item.ParentIndexNumber}:E${item.IndexNumber} - ${item.Name}`,
+							cardType: "thumb",
 						};
+					}
 
-						if (category.value === "Series") {
-							props.cardCaption = `${item.ProductionYear || ""}`;
-						} else if (
-							category.value === "MusicAlbum" ||
-							category.value === "MusicArtist" ||
-							category.value === "Person"
-						) {
-							props.cardType = "square";
-						} else if (category.value === "Episode") {
-							props = {
-								cardTitle: item.Series,
-								imageType: "Primary",
-								cardCaption: `S${item.ParentIndexNumber}:E${item.IndexNumber} - ${item.Name}`,
-								cardType: "thumb",
-							};
-						}
-
-						return (
-							<Card
-								key={item.Id}
-								item={item}
-								{...props}
-								queryKey={["search", "category", category.value, query]}
-								userId={user?.Id}
-							/>
-						);
-					})}
-				</CardScroller>
+					return (
+						<Card
+							key={item.Id}
+							item={item}
+							{...props}
+							queryKey={["search", "category", category.value, query]}
+							userId={user?.Id}
+						/>
+					);
+				})}
+			</CardScroller>
 		</div>
 	);
 }

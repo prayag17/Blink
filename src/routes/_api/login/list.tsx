@@ -2,12 +2,12 @@ import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import React from "react";
 import LoginShell from "@/components/loginShell";
-import { Skeleton } from "@/components/ui/skeleton";
 import {
 	getPublicUsersQueryOptions,
 	isPasswordProtected,
 	ProfileAvatar,
 } from "@/components/loginShell/profileAvatar";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useTranslation } from "@/i18n";
 import { useApiInContext } from "@/utils/store/api";
 

@@ -2,7 +2,6 @@ import { useMutation } from "@tanstack/react-query";
 import React, { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { useTranslation } from "@/i18n";
 import {
 	Dialog,
 	DialogContent,
@@ -18,6 +17,7 @@ import {
 	InputGroupInput,
 } from "@/components/ui/input-group";
 import { Spinner } from "@/components/ui/spinner";
+import { useTranslation } from "@/i18n";
 import { cn } from "@/lib/utils";
 import { setServer } from "@/utils/storage/servers";
 import { jellyfin } from "@/utils/store/api";
@@ -46,9 +46,7 @@ export default function AddServerDialog(props: AddServerDialogProps) {
 			if (bestServer) {
 				await setServer(bestServer.systemInfo?.Id ?? "", bestServer);
 				setAddServerDialog(false);
-				toast.success(
-					t("server.clientAddedRefresh"),
-				);
+				toast.success(t("server.clientAddedRefresh"));
 				if (sideEffect) {
 					await sideEffect();
 				}
@@ -79,7 +77,9 @@ export default function AddServerDialog(props: AddServerDialogProps) {
 					<span className="material-symbols-rounded text-5xl text-primary">
 						add_to_queue
 					</span>
-					<DialogTitle className="text-2xl font-bold">{t("server.connectToServer")}</DialogTitle>
+					<DialogTitle className="text-2xl font-bold">
+						{t("server.connectToServer")}
+					</DialogTitle>
 					<DialogDescription>
 						{t("server.enterAddressToContinue")}
 					</DialogDescription>
