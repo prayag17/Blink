@@ -18,6 +18,7 @@ import {
 	TooltipContent,
 	TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { useTranslation } from "@/i18n";
 import { cn } from "@/lib/utils";
 import useSignOut from "@/utils/hooks/useSignOut";
 import { getSystemInfoQueryOptions } from "@/utils/queries/about";
@@ -31,9 +32,13 @@ export const Route = createFileRoute("/_api/settings")({
 });
 
 const NAV_ITEMS = [
-	{ to: "/settings/preferences", icon: "tune", label: "Preferences" },
-	{ to: "/settings/changeServer", icon: "dns", label: "Servers" },
-	{ to: "/settings/about", icon: "info", label: "About" },
+	{
+		to: "/settings/preferences",
+		icon: "tune",
+		labelKey: "settings.preferences",
+	},
+	{ to: "/settings/changeServer", icon: "dns", labelKey: "server.title" },
+	{ to: "/settings/about", icon: "info", labelKey: "nav.about" },
 ] as const;
 
 const NAV_ITEM_HEIGHT = 44;
@@ -45,6 +50,7 @@ const ASIDE_BACKGROUND = `radial-gradient(140% 55% at 0% 0%, color-mix(in srgb, 
 	var(--clr-background-dark)`;
 
 function SettingsRoute() {
+	const { t } = useTranslation();
 	const setBackdrop = useBackdropStore(useShallow((s) => s.setBackdrop));
 	const api = useApiInContext((s) => s.api);
 	const user = useCentralStore((s) => s.currentUser);
@@ -82,13 +88,13 @@ function SettingsRoute() {
 							<Button
 								variant="ghost"
 								size="icon-round"
-								aria-label="Home"
+								aria-label={t("nav.home")}
 								onClick={() => navigate({ to: "/home" })}
 							>
 								<span className="material-symbols-rounded">home</span>
 							</Button>
 						</TooltipTrigger>
-						<TooltipContent>Home</TooltipContent>
+						<TooltipContent>{t("nav.home")}</TooltipContent>
 					</Tooltip>
 				</div>
 
@@ -121,7 +127,7 @@ function SettingsRoute() {
 						/>
 					)}
 					<nav
-						aria-label="Settings"
+						aria-label={t("nav.settings")}
 						className="relative flex flex-row md:flex-col"
 						style={{ gap: NAV_ITEM_GAP }}
 					>
@@ -154,7 +160,7 @@ function SettingsRoute() {
 											active ? "font-semibold" : "font-medium",
 										)}
 									>
-										{item.label}
+										{t(item.labelKey)}
 									</span>
 								</Link>
 							);
@@ -174,13 +180,13 @@ function SettingsRoute() {
 								<Button
 									variant="ghost"
 									size="icon-round-sm"
-									aria-label="Sign out"
+									aria-label={t("common.signOut")}
 									onClick={signOut}
 								>
 									<span className="material-symbols-rounded">logout</span>
 								</Button>
 							</TooltipTrigger>
-							<TooltipContent>Sign out</TooltipContent>
+							<TooltipContent>{t("common.signOut")}</TooltipContent>
 						</Tooltip>
 					</div>
 				</div>

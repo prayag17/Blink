@@ -27,6 +27,8 @@ import {
 } from "@/components/ui/select";
 import { Spinner } from "@/components/ui/spinner";
 import { Switch } from "@/components/ui/switch";
+import type { LanguageCode } from "@/i18n";
+import { setLanguage, supportedLanguages, useTranslation } from "@/i18n";
 import { cn } from "@/lib/utils";
 import { useApiInContext } from "@/utils/store/api";
 import { useAppThemeStore } from "@/utils/store/appTheme";
@@ -46,6 +48,7 @@ type SaveStatus = "idle" | "saving" | "saved" | "error";
  * is visible wherever the control is on the page.
  */
 function SaveStatusIndicator({ status }: { status: SaveStatus }) {
+	const { t } = useTranslation();
 	// Keep the last message while the pill fades out
 	const lastShown = useRef<Exclude<SaveStatus, "idle">>("saved");
 	if (status !== "idle") lastShown.current = status;
@@ -55,7 +58,7 @@ function SaveStatusIndicator({ status }: { status: SaveStatus }) {
 		saving: (
 			<>
 				<Spinner className="size-4" />
-				Saving…
+				{t("settings.saving")}
 			</>
 		),
 		saved: (
@@ -63,13 +66,13 @@ function SaveStatusIndicator({ status }: { status: SaveStatus }) {
 				<span className="material-symbols-rounded fill text-lg text-primary">
 					check_circle
 				</span>
-				Changes saved
+				{t("settings.changesSaved")}
 			</>
 		),
 		error: (
 			<>
 				<span className="material-symbols-rounded text-lg">error</span>
-				Changes not saved
+				{t("settings.changesNotSaved")}
 			</>
 		),
 	}[shown];
@@ -147,6 +150,7 @@ function LanguageSelect({
 	labelId: string;
 	descriptionId?: string;
 }) {
+	const { t } = useTranslation();
 	return (
 		<Select
 			value={value || ANY_LANGUAGE}
@@ -161,7 +165,9 @@ function LanguageSelect({
 			</SelectTrigger>
 			<SelectContent position="popper" className="max-h-88">
 				<SelectGroup>
-					<SelectItem value={ANY_LANGUAGE}>Any language</SelectItem>
+					<SelectItem value={ANY_LANGUAGE}>
+						{t("settings.anyLanguage")}
+					</SelectItem>
 					{cultures
 						.filter((culture) => culture.ThreeLetterISOLanguageName)
 						.map((culture) => (
@@ -179,6 +185,7 @@ function LanguageSelect({
 }
 
 function RouteComponent() {
+	const { t, language } = useTranslation();
 	const api = useApiInContext((s) => s.api);
 	const user = useCentralStore((s) => s.currentUser);
 	const fetchCurrentUser = useCentralStore((s) => s.fetchCurrentUser);
@@ -231,9 +238,7 @@ function RouteComponent() {
 			onError: () => {
 				setConfig(previous);
 				setStatus("error");
-				toast.error(
-					"Your preferences weren't saved. Check the connection to your server and try again.",
-				);
+				toast.error(t("settings.saveFailedToast"));
 			},
 		});
 	};
@@ -242,22 +247,57 @@ function RouteComponent() {
 	const toLanguage = (value: string) => (value === "" ? null : value);
 
 	return (
-		<SettingsPage title="Preferences">
+		<SettingsPage title={t("settings.preferences")}>
 			<SettingsSection
-				title="Theme"
-				description="Colors for the whole app. Saved on this device."
+				title={t("settings.language")}
+				description={t("settings.languageDescription")}
+			>
+				<SettingsGroup>
+					<SettingsRow
+						title={t("settings.language")}
+						description={t("settings.languageDescription")}
+						control={(ids) => (
+							<Select
+								value={language}
+								onValueChange={(value) => setLanguage(value as LanguageCode)}
+							>
+								<SelectTrigger
+									aria-labelledby={ids.labelId}
+									aria-describedby={ids.descriptionId}
+									className="w-48 sm:w-60"
+								>
+									<SelectValue />
+								</SelectTrigger>
+								<SelectContent position="popper" className="max-h-88">
+									<SelectGroup>
+										{supportedLanguages.map((option) => (
+											<SelectItem key={option.code} value={option.code}>
+												{option.label}
+											</SelectItem>
+										))}
+									</SelectGroup>
+								</SelectContent>
+							</Select>
+						)}
+					/>
+				</SettingsGroup>
+			</SettingsSection>
+
+			<SettingsSection
+				title={t("settings.theme")}
+				description={t("settings.themeDescription")}
 			>
 				<ThemePicker />
 			</SettingsSection>
 
 			<SettingsSection
-				title="Backdrops"
-				description="The large image behind a show's page. Saved on this device."
+				title={t("settings.backdrops")}
+				description={t("settings.backdropsDescription")}
 			>
 				<SettingsGroup>
 					<SettingsRow
-						title="Season backdrops"
-						description="Show a season's own backdrop on the series page and its episodes. Turn off to always use the series backdrop."
+						title={t("settings.seasonBackdrops")}
+						description={t("settings.seasonBackdropsDescription")}
 						control={(ids) => (
 							<Switch
 								checked={seasonBackdrops}
@@ -271,13 +311,13 @@ function RouteComponent() {
 			</SettingsSection>
 
 			<SettingsSection
-				title="Audio"
-				description="Saved to your Jellyfin account, so your other apps use it too."
+				title={t("settings.audioSection")}
+				description={t("settings.audioSectionDescription")}
 			>
 				<SettingsGroup>
 					<SettingsRow
-						title="Preferred language"
-						description="Picked when a video has more than one audio track."
+						title={t("settings.audio.preferredLanguage")}
+						description={t("settings.audio.preferredLanguageDescription")}
 						control={(ids) => (
 							<LanguageSelect
 								{...ids}
@@ -290,8 +330,8 @@ function RouteComponent() {
 						)}
 					/>
 					<SettingsRow
-						title="Always play the default track"
-						description="Play the track marked as default, even when it's in another language."
+						title={t("settings.audio.alwaysDefault")}
+						description={t("settings.audio.alwaysDefaultDescription")}
 						control={(ids) => (
 							<Switch
 								checked={Boolean(config.PlayDefaultAudioTrack)}
@@ -307,13 +347,13 @@ function RouteComponent() {
 			</SettingsSection>
 
 			<SettingsSection
-				title="Subtitles"
-				description="Saved to your Jellyfin account."
+				title={t("settings.subtitlesSection")}
+				description={t("settings.subtitlesSectionDescription")}
 			>
 				<SettingsGroup>
 					<SettingsRow
-						title="Preferred language"
-						description="Subtitles in this language are picked when available."
+						title={t("settings.subtitles.preferredLanguage")}
+						description={t("settings.subtitles.preferredLanguageDescription")}
 						control={(ids) => (
 							<LanguageSelect
 								{...ids}
@@ -326,8 +366,8 @@ function RouteComponent() {
 						)}
 					/>
 					<SettingsRow
-						title="Match the previous video"
-						description="Pick the subtitle track closest to the one you used last."
+						title={t("settings.subtitles.matchPrevious")}
+						description={t("settings.subtitles.matchPreviousDescription")}
 						control={(ids) => (
 							<Switch
 								checked={Boolean(config.RememberSubtitleSelections)}
@@ -343,8 +383,8 @@ function RouteComponent() {
 			</SettingsSection>
 
 			<SettingsSection
-				title="Subtitle appearance"
-				description="For SRT and WebVTT subtitles, saved on this device. ASS/SSA and image-based subtitles keep their own styling."
+				title={t("settings.subtitleAppearance")}
+				description={t("settings.subtitleAppearanceDescription")}
 			>
 				<div className="flex flex-col gap-4">
 					<SubtitleStyleSettings />

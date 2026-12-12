@@ -6,6 +6,7 @@ import { useQuery } from "@tanstack/react-query";
 import React from "react";
 import { Card } from "@/components/card/card";
 import CardScroller from "@/components/cardScroller/cardScroller";
+import { useTranslation } from "@/i18n";
 import { getSimilarItemsQueryOptions } from "@/utils/queries/itemDetail";
 import { useApiInContext } from "@/utils/store/api";
 import { useCentralStore } from "@/utils/store/central";
@@ -27,6 +28,7 @@ export const getItemCardCaption = (item: BaseItemDto) => {
 };
 
 const SimilarItems = ({ item }: { item: BaseItemDto }) => {
+	const { t } = useTranslation();
 	const api = useApiInContext((s) => s.api);
 	const user = useCentralStore((s) => s.currentUser);
 	const id = item.Id ?? "";
@@ -38,7 +40,7 @@ const SimilarItems = ({ item }: { item: BaseItemDto }) => {
 
 	return (
 		<CardScroller
-			title="You might also like"
+			title={t("item.youMightAlsoLike")}
 			displayCards={7}
 			disableDecoration
 		>

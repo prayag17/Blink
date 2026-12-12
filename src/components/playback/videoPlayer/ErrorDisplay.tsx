@@ -1,5 +1,6 @@
 import React from "react";
 import { Button } from "@/components/ui/button";
+import { useTranslation } from "@/i18n";
 
 interface ErrorDisplayProps {
 	error: any;
@@ -8,6 +9,7 @@ interface ErrorDisplayProps {
 }
 
 const ErrorDisplay = ({ error, onRetry, onExit }: ErrorDisplayProps) => {
+	const { t } = useTranslation();
 	if (!error) return null;
 
 	return (
@@ -15,17 +17,17 @@ const ErrorDisplay = ({ error, onRetry, onExit }: ErrorDisplayProps) => {
 			role="alert"
 			className="absolute inset-0 z-100 flex flex-col items-center justify-center gap-4 bg-black/80 text-white"
 		>
-			<h2 className="text-2xl text-destructive">Playback Error</h2>
-			<p>{error.message || "An unknown error occurred during playback."}</p>
+			<h2 className="text-2xl text-destructive">{t("player.playbackError")}</h2>
+			<p>{error.message || t("player.playbackErrorUnknown")}</p>
 			<div className="flex gap-4">
 				{onRetry && (
 					<Button size="lg" onClick={onRetry}>
-						Retry
+						{t("common.retry")}
 					</Button>
 				)}
 				{onExit && (
 					<Button size="lg" variant="outline" onClick={onExit}>
-						Exit
+						{t("common.exit")}
 					</Button>
 				)}
 			</div>

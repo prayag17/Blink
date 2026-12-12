@@ -2,6 +2,7 @@ import React from "react";
 import PlayNextButton from "@/components/buttons/playNextButton";
 import PlayPreviousButton from "@/components/buttons/playPreviousButtom";
 import { Button } from "@/components/ui/button";
+import { useTranslation } from "@/i18n";
 import { cn } from "@/lib/utils";
 
 interface PlayerControlsProps {
@@ -19,6 +20,7 @@ const PlayerControls = ({
 	onRewind,
 	onForward,
 }: PlayerControlsProps) => {
+	const { t } = useTranslation();
 	return (
 		<div className="player-controls flex items-center gap-4">
 			<PlayPreviousButton />
@@ -27,7 +29,7 @@ const PlayerControls = ({
 					variant="ghost"
 					size="icon-round"
 					onClick={onRewind}
-					aria-label="Rewind"
+					aria-label={t("player.rewind")}
 				>
 					<span className="material-symbols-rounded">fast_rewind</span>
 				</Button>
@@ -38,7 +40,7 @@ const PlayerControls = ({
 					size={size === "small" ? "icon-round" : "icon-round-lg"}
 					className={cn("player-controls-fab", size === "large" && "size-14")}
 					onClick={onPlayPause}
-					aria-label={playing ? "Pause" : "Play"}
+					aria-label={playing ? t("player.pause") : t("common.play")}
 				>
 					<span
 						// Fixed sizes: `em` would compound with the round button's own
@@ -61,7 +63,7 @@ const PlayerControls = ({
 					variant="ghost"
 					size="icon-round"
 					onClick={onForward}
-					aria-label="Fast forward"
+					aria-label={t("player.fastForward")}
 				>
 					<span className="material-symbols-rounded">fast_forward</span>
 				</Button>

@@ -9,8 +9,10 @@ import { usePlaybackStore } from "@/utils/store/playback";
 import useQueue from "@/utils/store/queue";
 
 import "./upNextFlyout.scss";
+import { useTranslation } from "@/i18n";
 
 const UpNextFlyout = () => {
+	const { t } = useTranslation();
 	const {
 		activeSegmentId,
 		currentSegmemtIndex,
@@ -80,7 +82,7 @@ const UpNextFlyout = () => {
 					<ItemImage
 						itemId={item.Id}
 						tag={item.ImageTags?.Primary}
-						alt="next item thumbnail"
+						alt={t("player.nextItemThumbnail")}
 						priority
 					/>
 					<div className="absolute inset-0 bg-linear-to-t from-black/60 to-transparent" />
@@ -88,7 +90,7 @@ const UpNextFlyout = () => {
 
 				<div className="flex min-w-0 flex-1 flex-col justify-center">
 					<span className="mb-1 text-xs leading-none font-bold tracking-[0.1em] text-primary uppercase">
-						Up next
+						{t("queue.upNext")}
 					</span>
 					<h3 className="mb-1 truncate text-[1.1rem] leading-tight font-semibold">
 						{item.SeriesName || item.Name}
@@ -110,13 +112,13 @@ const UpNextFlyout = () => {
 							>
 								play_arrow
 							</span>
-							Play Now
+							{t("player.playNow")}
 						</Button>
 						<Button
 							variant="outline"
 							size="icon"
 							onClick={() => setIsHidden(true)}
-							aria-label="Dismiss up next"
+							aria-label={t("player.dismissUpNext")}
 							className="rounded-lg text-muted-foreground"
 						>
 							<span className="material-symbols-rounded">close</span>

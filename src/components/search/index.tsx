@@ -28,6 +28,7 @@ import {
 } from "@/components/ui/empty";
 import { InputGroupButton } from "@/components/ui/input-group";
 import { Spinner } from "@/components/ui/spinner";
+import { useTranslation } from "@/i18n";
 import { cn } from "@/lib/utils";
 import useDebounce from "@/utils/hooks/useDebounce";
 import { useApiInContext } from "@/utils/store/api";
@@ -36,6 +37,7 @@ import useSearchStore from "@/utils/store/search";
 import SearchItem from "./item";
 
 const Search = () => {
+	const { t } = useTranslation();
 	const { isOpen, handleClose, toggleSearchDialog } = useSearchStore(
 		useShallow((s) => ({
 			isOpen: s.showSearchDialog,
@@ -146,7 +148,7 @@ const Search = () => {
 				<CommandInput
 					ref={inputRef}
 					autoFocus
-					placeholder="Search movies, shows, and more..."
+					placeholder={t("search.placeholderLong")}
 					value={searchTerm}
 					onValueChange={setSearchTerm}
 					aria-label="Search"
@@ -171,7 +173,7 @@ const Search = () => {
 					className={cn(!hasResults && !showSuggestions && "min-h-38")}
 				>
 					{hasResults && (
-						<CommandGroup heading="Results">
+						<CommandGroup heading={t("common.results")}>
 							{searchResults.data?.SearchHints?.map((item) => (
 								<SearchItem
 									key={item.Id}
@@ -190,7 +192,7 @@ const Search = () => {
 					)}
 
 					{showSuggestions && (
-						<CommandGroup heading="Suggestions">
+						<CommandGroup heading={t("common.suggestions")}>
 							{suggestions.data?.Items?.map((item) => (
 								<SearchItem
 									key={item.Id}
@@ -230,7 +232,7 @@ const Search = () => {
 					onClick={handleAdvancedSearch}
 					className="text-muted-foreground hover:text-primary"
 				>
-					Advanced Search
+					{t("search.advanced")}
 					<span
 						className="material-symbols-rounded text-xl"
 						data-icon="inline-end"

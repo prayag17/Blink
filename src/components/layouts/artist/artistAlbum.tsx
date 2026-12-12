@@ -14,6 +14,7 @@ import "./albumArtist.scss";
 import { Link } from "@tanstack/react-router";
 import AlbumMusicTrack from "@/components/albumMusicTrack";
 import { ItemImage } from "@/components/image/itemImage";
+import { useTranslation } from "@/i18n";
 import { useApiInContext } from "@/utils/store/api";
 
 type ArtistAlbumProps = {
@@ -23,6 +24,7 @@ type ArtistAlbumProps = {
 };
 
 export const ArtistAlbum = ({ user, album, boxProps }: ArtistAlbumProps) => {
+	const { t } = useTranslation();
 	const api = useApiInContext((s) => s.api);
 	const albumTracks = useQuery({
 		queryKey: ["artist", "album", album.Id],
@@ -53,7 +55,7 @@ export const ArtistAlbum = ({ user, album, boxProps }: ArtistAlbumProps) => {
 				{!!album.ImageTags?.Primary && (
 					<div className="album-image">
 						<ItemImage
-							alt={album.Name ?? "Album Image"}
+							alt={album.Name ?? t("common.albumImage")}
 							itemId={album.Id}
 							tag={album.ImageTags.Primary}
 							blurhash={
@@ -128,8 +130,8 @@ export const ArtistAlbum = ({ user, album, boxProps }: ArtistAlbumProps) => {
 				<div>
 					<div className="item-info-track header">
 						<span className="material-symbols-rounded index">tag</span>
-						<p className="text-base">Title</p>
-						<p className="text-base">Duration</p>
+						<p className="text-base">{t("common.title")}</p>
+						<p className="text-base">{t("common.duration")}</p>
 					</div>
 					{albumTracks.data?.Items?.map((track, index) => (
 						<AlbumMusicTrack

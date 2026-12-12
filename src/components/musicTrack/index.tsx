@@ -7,6 +7,7 @@ import "./musicTrack.scss";
 import type { BaseItemDto } from "@jellyfin/sdk/lib/generated-client";
 import { Link } from "@tanstack/react-router";
 import { ItemImage } from "@/components/image/itemImage";
+import { useTranslation } from "@/i18n";
 import lyrics_icon from "../../assets/icons/lyrics.svg";
 
 /**
@@ -29,6 +30,7 @@ const MusicTrack = ({
 	trackIndex?: number;
 	className?: string;
 }) => {
+	const { t } = useTranslation();
 	const [currentTrackItem] = useAudioPlayback((state) => [state.item]);
 	const hasOwnImage = Object.keys(item.ImageTags ?? {}).length > 0;
 
@@ -83,7 +85,7 @@ const MusicTrack = ({
 					{item.HasLyrics && (
 						<img
 							src={lyrics_icon}
-							alt="Lyrics"
+							alt={t("common.lyrics")}
 							className="music-track-info-lyrics"
 						/>
 					)}

@@ -8,6 +8,10 @@ import {
 	BaseItemKind,
 } from "@jellyfin/sdk/lib/generated-client";
 import { getLibraryApi } from "@jellyfin/sdk/lib/utils/api/library-api";
+import { createFileRoute } from "@tanstack/react-router";
+import { useShallow } from "zustand/react/shallow";
+import { Card } from "@/components/card/card";
+import CardScroller from "@/components/cardScroller/cardScroller";
 import {
 	Empty,
 	EmptyDescription,
@@ -16,10 +20,7 @@ import {
 	EmptyTitle,
 } from "@/components/ui/empty";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { createFileRoute } from "@tanstack/react-router";
-import { useShallow } from "zustand/react/shallow";
-import { Card } from "@/components/card/card";
-import CardScroller from "@/components/cardScroller/cardScroller";
+import { useTranslation } from "@/i18n";
 import { useCentralStore } from "@/utils/store/central";
 
 export const Route = createFileRoute("/_api/favorite/")({
@@ -27,6 +28,7 @@ export const Route = createFileRoute("/_api/favorite/")({
 });
 
 function FavoritePage() {
+	const { t } = useTranslation();
 	const api = Route.useRouteContext().api;
 	const [setBackdrop] = useBackdropStore(
 		useShallow((state) => [state.setBackdrop]),
@@ -155,7 +157,7 @@ function FavoritePage() {
 	const sections = [
 		{
 			id: "movies",
-			title: "Movies",
+			title: t("library.view.movies"),
 			query: movies,
 			renderCard: (item: BaseItemDto) => (
 				<Card
@@ -172,7 +174,7 @@ function FavoritePage() {
 		},
 		{
 			id: "series",
-			title: "TV Shows",
+			title: t("library.kind.tvShows"),
 			query: series,
 			renderCard: (item: BaseItemDto) => (
 				<Card
@@ -180,7 +182,7 @@ function FavoritePage() {
 					item={item}
 					cardTitle={item.Name}
 					imageType={"Primary"}
-					cardCaption={`${item.ProductionYear} - ${item.EndDate ? new Date(item.EndDate).getFullYear() : "Present"}`}
+					cardCaption={`${item.ProductionYear} - ${item.EndDate ? new Date(item.EndDate).getFullYear() : t("common.present")}`}
 					cardType="portrait"
 					queryKey={["favorite", "series"]}
 					userId={user?.Id}
@@ -189,7 +191,7 @@ function FavoritePage() {
 		},
 		{
 			id: "albums",
-			title: "Albums",
+			title: t("library.view.albums"),
 			query: musicAlbum,
 			renderCard: (item: BaseItemDto) => (
 				<Card
@@ -207,7 +209,7 @@ function FavoritePage() {
 		},
 		{
 			id: "artists",
-			title: "Artists",
+			title: t("library.kind.artists"),
 			query: musicArtists,
 			renderCard: (item: BaseItemDto) => (
 				<Card
@@ -224,7 +226,7 @@ function FavoritePage() {
 		},
 		{
 			id: "audio",
-			title: "Songs",
+			title: t("library.view.songs"),
 			query: audio,
 			renderCard: (item: BaseItemDto) => (
 				<Card
@@ -241,7 +243,7 @@ function FavoritePage() {
 		},
 		{
 			id: "books",
-			title: "Books",
+			title: t("library.view.books"),
 			query: book,
 			renderCard: (item: BaseItemDto) => (
 				<Card
@@ -259,7 +261,7 @@ function FavoritePage() {
 		},
 		{
 			id: "person",
-			title: "People",
+			title: t("library.kind.people"),
 			query: person,
 			renderCard: (item: BaseItemDto) => (
 				<Card
@@ -284,15 +286,15 @@ function FavoritePage() {
 		<div className="favorite-page scrollY">
 			<div className="favorite-header">
 				<div className="header-content">
-					<h1>Your Favorites</h1>
+					<h1>{t("favorite.title")}</h1>
 				</div>
 				<Tabs
 					value={tabValue}
 					onValueChange={setTabValue}
 					className="favorite-tabs"
 				>
-					<TabsList aria-label="favorite sections">
-						<TabsTrigger value="overview">Overview</TabsTrigger>
+					<TabsList aria-label={t("nav.favoriteSections")}>
+						<TabsTrigger value="overview">{t("common.overview")}</TabsTrigger>
 						{availableSections.map((section) => (
 							<TabsTrigger key={section.id} value={section.id}>
 								{section.title}
@@ -304,42 +306,42 @@ function FavoritePage() {
 
 			<div className="favorite-content">
 				{tabValue === "overview" && (
-						<div className="overview-section animate-in duration-300 fade-in-0">
-							{availableSections.map((section) => (
-								<CardScroller
-									key={section.id}
-									title={section.title}
-									displayCards={7}
-									disableDecoration
-								>
-									{section.query.data?.Items?.map(section.renderCard)}
-								</CardScroller>
-							))}
-							{availableSections.length === 0 && (
-								<Empty className="h-75">
-									<EmptyHeader>
-										<EmptyMedia variant="icon">
-											<span className="material-symbols-rounded">favorite</span>
-										</EmptyMedia>
-										<EmptyTitle>No favorites yet</EmptyTitle>
-										<EmptyDescription>
-											Mark items as favorite to see them here.
-										</EmptyDescription>
-									</EmptyHeader>
-								</Empty>
-							)}
-						</div>
+					<div className="overview-section animate-in duration-300 fade-in-0">
+						{availableSections.map((section) => (
+							<CardScroller
+								key={section.id}
+								title={section.title}
+								displayCards={7}
+								disableDecoration
+							>
+								{section.query.data?.Items?.map(section.renderCard)}
+							</CardScroller>
+						))}
+						{availableSections.length === 0 && (
+							<Empty className="h-75">
+								<EmptyHeader>
+									<EmptyMedia variant="icon">
+										<span className="material-symbols-rounded">favorite</span>
+									</EmptyMedia>
+									<EmptyTitle>{t("favorite.noFavorites")}</EmptyTitle>
+									<EmptyDescription>
+										{t("favorite.noFavoritesHint")}
+									</EmptyDescription>
+								</EmptyHeader>
+							</Empty>
+						)}
+					</div>
 				)}
 
 				{availableSections.map(
 					(section) =>
 						tabValue === section.id && (
-								<div
-									key={section.id}
-									className={`grid-section animate-in duration-300 fade-in-0 ${["movies", "series", "books"].includes(section.id) ? "grid-landscape" : ""}`}
-								>
-									{section.query.data?.Items?.map(section.renderCard)}
-								</div>
+							<div
+								key={section.id}
+								className={`grid-section animate-in duration-300 fade-in-0 ${["movies", "series", "books"].includes(section.id) ? "grid-landscape" : ""}`}
+							>
+								{section.query.data?.Items?.map(section.renderCard)}
+							</div>
 						),
 				)}
 			</div>

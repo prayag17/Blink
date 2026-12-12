@@ -8,6 +8,7 @@ import React, { useState } from "react";
 import { Card } from "@/components/card/card";
 import { Separator } from "@/components/ui/separator";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useTranslation } from "@/i18n";
 import {
 	getPersonItemsQueryOptions,
 	personTabs,
@@ -18,6 +19,7 @@ import ItemDetailLayout, { ExternalLinks } from "../itemDetailLayout";
 import { getItemCardCaption, getItemCardTitle } from "../similarItems";
 
 const PersonView = ({ item }: { item: BaseItemDto }) => {
+	const { t } = useTranslation();
 	const api = useApiInContext((s) => s.api);
 	const user = useCentralStore((s) => s.currentUser);
 	const id = item.Id ?? "";
@@ -51,7 +53,7 @@ const PersonView = ({ item }: { item: BaseItemDto }) => {
 				<>
 					{item.PremiereDate && (
 						<div>
-							<h3 className="text-xl font-medium">Birth</h3>
+							<h3 className="text-xl font-medium">{t("common.birth")}</h3>
 							<p className="text-base opacity-80">
 								{new Date(item.PremiereDate).toDateString()}
 							</p>
@@ -59,7 +61,7 @@ const PersonView = ({ item }: { item: BaseItemDto }) => {
 					)}
 					{item.EndDate && (
 						<div>
-							<h3 className="mt-4 text-xl font-medium">Death</h3>
+							<h3 className="mt-4 text-xl font-medium">{t("common.death")}</h3>
 							<p className="text-sm font-medium opacity-80">
 								{new Date(item.EndDate).toDateString()}
 							</p>
@@ -95,7 +97,7 @@ const PersonView = ({ item }: { item: BaseItemDto }) => {
 									className="flex-none px-3"
 									disabled={tabQueries[index].data?.TotalRecordCount === 0}
 								>
-									{tab.title}
+									{t(tab.titleKey)}
 								</TabsTrigger>
 							))}
 						</TabsList>

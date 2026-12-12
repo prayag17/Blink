@@ -19,6 +19,7 @@ import ShowMoreText from "@/components/showMoreText";
 import TagChip from "@/components/tagChip";
 import { Spinner } from "@/components/ui/spinner";
 import { getTypeIcon } from "@/components/utils/iconsCollection";
+import { useTranslation } from "@/i18n";
 import { getRuntimeCompact } from "@/utils/date/time";
 import getPosterUrl from "@/utils/methods/getPosterUrl";
 import { useCentralStore } from "@/utils/store/central";
@@ -29,6 +30,7 @@ export const Route = createFileRoute("/_api/music/playlist/$id")({
 });
 
 function PlaylistTitlePage() {
+	const { t } = useTranslation();
 	const { id } = Route.useParams();
 	const api = Route.useRouteContext().api;
 
@@ -132,8 +134,8 @@ function PlaylistTitlePage() {
 						<div>
 							<div className="item-info-track header">
 								<span className="material-symbols-rounded index">tag</span>
-								<span className="text-base">Title</span>
-								<span className="text-base">Duration</span>
+								<span className="text-base">{t("common.title")}</span>
+								<span className="text-base">{t("common.duration")}</span>
 							</div>
 							{musicTracks.data?.Items?.map((track, index) => (
 								<AlbumMusicTrack
@@ -193,7 +195,7 @@ function PlaylistTitlePage() {
 				)}
 				{(similarItems.data?.TotalRecordCount ?? 0) > 0 && (
 					<CardScroller
-						title="You might also like"
+						title={t("item.youMightAlsoLike")}
 						displayCards={5}
 						disableDecoration
 					>

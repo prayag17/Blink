@@ -3,8 +3,10 @@ import { useIsFetching, useIsMutating } from "@tanstack/react-query";
 import { useRouterState } from "@tanstack/react-router";
 import React, { useMemo } from "react";
 import { Progress } from "@/components/ui/progress";
+import { useTranslation } from "@/i18n";
 
 export default function NProgress() {
+	const { t } = useTranslation();
 	const isQueryFetching = useIsFetching();
 	const isMutating = useIsMutating();
 	const routeIsLoading = useRouterState().isLoading;
@@ -30,7 +32,7 @@ export default function NProgress() {
 					className="h-[3px] rounded-none"
 					style={{ transitionDuration: `${animationDuration}ms` }}
 					value={progress * 100}
-					aria-label="Loading"
+					aria-label={t("common.loading")}
 				/>
 			)}
 		</div>

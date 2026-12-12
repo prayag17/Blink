@@ -19,6 +19,7 @@ import {
 	ContextMenuItem,
 	ContextMenuTrigger,
 } from "@/components/ui/context-menu";
+import { useTranslation } from "@/i18n";
 import getImageUrlsApi from "@/utils/methods/getImageUrlsApi";
 
 export const Route = createFileRoute("/_api/player/photos")({
@@ -26,6 +27,7 @@ export const Route = createFileRoute("/_api/player/photos")({
 });
 
 function PhotosPlayer() {
+	const { t } = useTranslation();
 	const api = useApiInContext((s) => s.api);
 	const [photos, startIndex] = usePhotosPlayback((s) => [s.photos, s.index]);
 	const [currentIndex, setCurrentIndex] = useState(startIndex);
@@ -63,7 +65,7 @@ function PhotosPlayer() {
 							height: "100%",
 							borderRadius: "2px",
 						}}
-						alt="Item"
+						alt={t("common.item")}
 						animation="fade"
 					/>
 				</div>
@@ -82,7 +84,7 @@ function PhotosPlayer() {
 		const pathToSave = await save({
 			filters: [
 				{
-					name: "Image",
+					name: t("common.image"),
 					extensions: ["png", "jpeg"],
 				},
 			],
@@ -93,7 +95,7 @@ function PhotosPlayer() {
 				`${api?.basePath}/Items/${currentPhoto?.Id}/Download?ApiKey=${api?.accessToken}`,
 				pathToSave,
 			);
-			toast.info("Image download queued.");
+			toast.info(t("player.photoDownloadQueued"));
 		}
 	}, [currentIndex]);
 
@@ -110,7 +112,7 @@ function PhotosPlayer() {
 						<ItemImage
 							itemId={currentPhoto.Id}
 							tag={currentPhoto.ImageTags?.Primary}
-							alt="Item"
+							alt={t("common.item")}
 							fit="contain"
 							animation="fade"
 							priority
@@ -118,7 +120,7 @@ function PhotosPlayer() {
 					) : (
 						<Image
 							src={brokenImage}
-							alt="Item"
+							alt={t("common.item")}
 							fit="contain"
 							animation="none"
 						/>
@@ -150,7 +152,7 @@ function PhotosPlayer() {
 					<ContextMenuGroup>
 						<ContextMenuItem onSelect={handleImageDownload}>
 							<span className="material-symbols-rounded">download</span>
-							Download
+							{t("common.download")}
 						</ContextMenuItem>
 					</ContextMenuGroup>
 				</ContextMenuContent>

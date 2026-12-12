@@ -1,6 +1,7 @@
 import { BaseItemKind, ItemSortBy } from "@jellyfin/sdk/lib/generated-client";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import React, { Suspense, useEffect } from "react";
+import { useTranslation } from "@/i18n";
 import "./library.scss";
 import { createFileRoute } from "@tanstack/react-router";
 import { useShallow } from "zustand/shallow";
@@ -55,6 +56,7 @@ export const Route = createFileRoute("/_api/library/$id")({
 });
 
 function Library() {
+	const { t } = useTranslation();
 	const api = useApiInContext((s) => s.api);
 
 	const { id } = Route.useParams();
@@ -90,7 +92,7 @@ function Library() {
 	);
 	// Derive top app title from Zustand slice (library name)
 	useEffect(() => {
-		const title = storeLibraryName ?? "Library";
+		const title = storeLibraryName ?? t("common.library");
 		setPageTitle(title);
 	}, [storeLibraryName, setPageTitle]);
 

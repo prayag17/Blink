@@ -24,6 +24,7 @@ import {
 	InputGroupInput,
 } from "@/components/ui/input-group";
 import { Spinner } from "@/components/ui/spinner";
+import { useTranslation } from "@/i18n";
 import { saveUser } from "@/utils/storage/user";
 import { useApiInContext } from "@/utils/store/api";
 
@@ -35,6 +36,7 @@ export const Route = createFileRoute("/_api/login/manual")({
 });
 
 function UserLoginManual() {
+	const { t } = useTranslation();
 	const api = useApiInContext((s) => s.api);
 	const createApi = useApiInContext((s) => s.createApi);
 	const router = useRouter();
@@ -74,7 +76,7 @@ function UserLoginManual() {
 		},
 		onError: (err) => {
 			console.error(err);
-			setError("Incorrect username or password.");
+			setError(t("login.incorrectCredentials"));
 			setPassword("");
 		},
 	});
@@ -82,7 +84,7 @@ function UserLoginManual() {
 	const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
 		event.preventDefault();
 		if (!username.trim()) {
-			setError("Enter your username.");
+			setError(t("login.enterUsername"));
 			return;
 		}
 		setError(null);
@@ -91,19 +93,23 @@ function UserLoginManual() {
 
 	return (
 		<LoginShell
-			title="Sign in"
-			subtitle="Use your username and password"
+			title={t("login.signIn")}
+			subtitle={t("login.useUsernameAndPassword")}
 			footer={
 				<Link to="/login/list" className="login-link">
 					<span className="material-symbols-rounded">group</span>
-					Choose a profile instead
+					{t("login.chooseProfileInstead")}
 				</Link>
 			}
 		>
 			<form className="login-form" onSubmit={handleSubmit} noValidate>
 				<FieldGroup className="gap-4">
-					<Field data-invalid={(Boolean(error) && !username.trim()) || undefined}>
-						<FieldLabel htmlFor="login-username">Username</FieldLabel>
+					<Field
+						data-invalid={(Boolean(error) && !username.trim()) || undefined}
+					>
+						<FieldLabel htmlFor="login-username">
+							{t("login.username")}
+						</FieldLabel>
 						<Input
 							id="login-username"
 							className="h-12"
@@ -116,12 +122,18 @@ function UserLoginManual() {
 							}}
 							aria-invalid={Boolean(error) && !username.trim()}
 						/>
-						{Boolean(error) && !username.trim() && <FieldError>{error}</FieldError>}
+						{Boolean(error) && !username.trim() && (
+							<FieldError>{error}</FieldError>
+						)}
 					</Field>
 					<Field
-						data-invalid={(Boolean(error) && Boolean(username.trim())) || undefined}
+						data-invalid={
+							(Boolean(error) && Boolean(username.trim())) || undefined
+						}
 					>
-						<FieldLabel htmlFor="login-password">Password</FieldLabel>
+						<FieldLabel htmlFor="login-password">
+							{t("login.password")}
+						</FieldLabel>
 						<InputGroup className="h-12">
 							<InputGroupInput
 								id="login-password"
@@ -139,7 +151,11 @@ function UserLoginManual() {
 								<InputGroupButton
 									size="icon-sm"
 									onClick={() => setShowPassword((show) => !show)}
-									aria-label={showPassword ? "Hide password" : "Show password"}
+									aria-label={
+										showPassword
+											? t("login.hidePassword")
+											: t("login.showPassword")
+									}
 								>
 									<span className="material-symbols-rounded text-xl">
 										{showPassword ? "visibility_off" : "visibility"}
@@ -147,11 +163,11 @@ function UserLoginManual() {
 								</InputGroupButton>
 							</InputGroupAddon>
 						</InputGroup>
-						{Boolean(username.trim()) && error ? (
+						{username.trim() && error ? (
 							<FieldError>{error}</FieldError>
 						) : (
 							<FieldDescription id="login-password-help">
-								Leave blank if your account has no password
+								{t("login.leaveBlankNoPassword")}
 							</FieldDescription>
 						)}
 					</Field>
@@ -162,7 +178,9 @@ function UserLoginManual() {
 							checked={rememberMe}
 							onCheckedChange={(checked) => setRememberMe(checked === true)}
 						/>
-						<FieldLabel htmlFor="login-remember">Keep me signed in</FieldLabel>
+						<FieldLabel htmlFor="login-remember">
+							{t("login.keepSignedIn")}
+						</FieldLabel>
 					</Field>
 
 					<Button

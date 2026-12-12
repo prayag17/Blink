@@ -2,9 +2,11 @@ import { AnimatePresence, motion } from "motion/react";
 import React from "react";
 import { useShallow } from "zustand/shallow";
 import { Progress } from "@/components/ui/progress";
+import { useTranslation } from "@/i18n";
 import { usePlaybackStore } from "@/utils/store/playback";
 
 const VolumeChangeOverlay = () => {
+	const { t } = useTranslation();
 	const { playerVolume, showVolumeIndicator } = usePlaybackStore(
 		useShallow((state) => ({
 			playerVolume: state.playerState.volume,
@@ -23,7 +25,10 @@ const VolumeChangeOverlay = () => {
 					<div className="material-symbols-rounded">
 						{playerVolume > 0.7 ? "volume_up" : "volume_down"}
 					</div>
-					<Progress value={playerVolume * 100} aria-label="Volume" />
+					<Progress
+						value={playerVolume * 100}
+						aria-label={t("player.stats.volume")}
+					/>
 				</motion.div>
 			)}
 		</AnimatePresence>

@@ -6,6 +6,7 @@ import {
 	TooltipContent,
 	TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { useTranslation } from "@/i18n";
 
 interface PlayerActionsProps {
 	/** Opens the full-screen player. */
@@ -16,6 +17,7 @@ interface PlayerActionsProps {
 }
 
 const PlayerActions = ({ onExpand, onClose, children }: PlayerActionsProps) => {
+	const { t } = useTranslation();
 	return (
 		<div className="audio-player-actions">
 			<QueueButton />
@@ -26,7 +28,7 @@ const PlayerActions = ({ onExpand, onClose, children }: PlayerActionsProps) => {
 						variant="ghost"
 						size="icon-round"
 						onClick={onExpand}
-						aria-label="Open player"
+						aria-label={t("player.open")}
 					>
 						<span className="material-symbols-rounded">open_in_full</span>
 					</Button>
@@ -39,7 +41,7 @@ const PlayerActions = ({ onExpand, onClose, children }: PlayerActionsProps) => {
 						variant="ghost"
 						size="icon-round"
 						onClick={onClose}
-						aria-label="Stop and close"
+						aria-label={t("player.stopAndClose")}
 					>
 						<span className="material-symbols-rounded">close</span>
 					</Button>

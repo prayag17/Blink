@@ -3,19 +3,22 @@ import { Link } from "@tanstack/react-router";
 import React, { useMemo } from "react";
 import { ItemImage } from "@/components/image/itemImage";
 import { getTypeIcon } from "@/components/utils/iconsCollection";
+import type { TranslationKey } from "@/i18n";
+import { useTranslation } from "@/i18n";
 
-const groups = [
-	{ type: "Actor", title: "Actors" },
-	{ type: "Writer", title: "Writers" },
-	{ type: "Director", title: "Directors" },
-	{ type: "Producer", title: "Producers" },
-] as const;
+const groups: Array<{ type: string; titleKey: TranslationKey }> = [
+	{ type: "Actor", titleKey: "item.cast.actors" },
+	{ type: "Writer", titleKey: "item.cast.writers" },
+	{ type: "Director", titleKey: "item.cast.directors" },
+	{ type: "Producer", titleKey: "item.cast.producers" },
+];
 
 type CastAndCrewProps = {
 	people: BaseItemPerson[] | null | undefined;
 };
 
 const CastAndCrew = ({ people }: CastAndCrewProps) => {
+	const { t } = useTranslation();
 	const grouped = useMemo(
 		() =>
 			groups.map((group) => ({
@@ -29,13 +32,13 @@ const CastAndCrew = ({ people }: CastAndCrewProps) => {
 
 	return (
 		<div className="item-detail-cast">
-			<h2 className="mb-4 text-2xl">Cast & Crew</h2>
+			<h2 className="mb-4 text-2xl">{t("common.castAndCrew")}</h2>
 			{grouped.map(
 				(group) =>
 					group.people.length > 0 && (
 						<div className="item-detail-cast-container" key={group.type}>
 							<h3 className="item-detail-cast-title text-xl font-medium">
-								{group.title}
+								{t(group.titleKey)}
 							</h3>
 							<div className="item-detail-cast-grid">
 								{group.people.map((person) => (

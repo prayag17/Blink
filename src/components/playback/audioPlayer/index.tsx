@@ -1,6 +1,7 @@
 import { useLocation, useNavigate } from "@tanstack/react-router";
 import { AnimatePresence, motion } from "motion/react";
 import React, { type SyntheticEvent, useEffect, useRef, useState } from "react";
+import { useTranslation } from "@/i18n";
 import { secToTicks, ticksToSec } from "@/utils/date/time";
 import getImageUrlsApi from "@/utils/methods/getImageUrlsApi";
 import { useApiInContext } from "@/utils/store/api";
@@ -22,6 +23,7 @@ import PlayerVolume from "./components/PlayerVolume";
 import "./audioPlayer.scss";
 
 const AudioPlayer = () => {
+	const { t } = useTranslation();
 	const api = useApiInContext((s) => s.api);
 	const user = useCentralStore((s) => s.currentUser);
 	const navigate = useNavigate();
@@ -73,9 +75,9 @@ const AudioPlayer = () => {
 				: undefined;
 
 			navigator.mediaSession.metadata = new MediaMetadata({
-				title: item.Name ?? "Unknown Title",
-				artist: item.Artists?.join(", ") ?? "Unknown Artist",
-				album: item.Album ?? "Unknown Album",
+				title: item.Name ?? t("common.unknownTitle"),
+				artist: item.Artists?.join(", ") ?? t("common.unknownArtist"),
+				album: item.Album ?? t("common.unknownAlbum"),
 				artwork: imageUrl
 					? [
 							{
