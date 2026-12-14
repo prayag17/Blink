@@ -1013,7 +1013,6 @@ export const toggleSubtitleTrack = () => {
  *
  * @param trackIndex index of the new audio track
  * @param api api instance
- * @param startPosition position of videoPlayer during audio track change (this should be in ticks)
  */
 export const changeAudioTrack = async (trackIndex: number, api: Api) => {
 	const prevState = usePlaybackStore.getState();
@@ -1024,12 +1023,13 @@ export const changeAudioTrack = async (trackIndex: number, api: Api) => {
 	if (!prevState.metadata.item.MediaSources?.[0].Id) {
 		throw new Error("Media source id is undefined in changeAudioTrack");
 	}
+	const positionTicks = secToTicks(prevState.getCurrentTime());
 	const mediaSource = (
 		await getMediaInfoApi(api).getPostedPlaybackInfo({
 			audioStreamIndex: trackIndex,
 			subtitleStreamIndex: prevState.mediaSource.subtitle.track,
 			itemId: prevState.metadata.item.Id,
-			startTimeTicks: prevState.metadata.item.UserData?.PlaybackPositionTicks,
+			startTimeTicks: positionTicks,
 			userId: prevState.userId,
 			mediaSourceId: prevState.metadata.item.MediaSources?.[0].Id,
 			playbackInfoDto: {
@@ -1049,10 +1049,12 @@ export const changeAudioTrack = async (trackIndex: number, api: Api) => {
 	};
 	const urlParams = new URLSearchParams(urlOptions).toString();
 	let playbackUrl = `${api?.basePath}/Videos/${mediaSource.MediaSources?.[0].Id}/stream.${mediaSource.MediaSources?.[0].Container}?${urlParams}`;
+	let playMethod: PlayMethod = PlayMethod.DirectPlay;
 	if (
 		mediaSource.MediaSources?.[0].SupportsTranscoding &&
 		mediaSource.MediaSources?.[0].TranscodingUrl
 	) {
+		playMethod = PlayMethod.Transcode;
 		playbackUrl = `${api.basePath}${mediaSource.MediaSources[0].TranscodingUrl}`;
 	}
 
@@ -1060,8 +1062,15 @@ export const changeAudioTrack = async (trackIndex: number, api: Api) => {
 		state.mediaSource.audio.track = trackIndex;
 		state.mediaSource.id = mediaSource.MediaSources?.[0].Id ?? "";
 		state.mediaSource.container = mediaSource.MediaSources?.[0].Container ?? "";
+		state.mediaSource.playMethod = playMethod;
+		state.mediaSource.transcodingUrl =
+			mediaSource.MediaSources?.[0].TranscodingUrl ?? undefined;
 		state.playbackStream = playbackUrl;
 		state.playsessionId = mediaSource.PlaySessionId;
+		// The new session mounts a new video element: resume it from here, and
+		// reset the ready state so subtitles are attached to the new element.
+		state.metadata.userDataLastPlayedPositionTicks = positionTicks;
+		state.playerState.isPlayerReady = false;
 	});
 	// const currentItemIndex = useQueue.getState().currentItemIndex;
 	// playItemFromQueue(currentItemIndex, prevState.userId, api);

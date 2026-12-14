@@ -14,7 +14,9 @@ import { createFileRoute, useRouter } from "@tanstack/react-router";
 import JASSUB from "jassub";
 import wasmUrl from "jassub/dist/wasm/jassub-worker.wasm?url"; // non-SIMD fallback
 import modernWasmUrl from "jassub/dist/wasm/jassub-worker-modern.wasm?url"; // SIMD
-import workerUrl from "jassub/dist/worker/worker.js?url"; // Web Worker
+// `?worker&url` bundles the worker. Plain `?url` copies the file as is, and its
+// npm imports can't be resolved by the browser in a production build.
+import workerUrl from "jassub/dist/worker/worker.js?worker&url";
 import { PgsRenderer } from "libpgs";
 import pgsWorkerUrl from "libpgs/dist/libpgs.worker.js?url";
 // import type { OnProgressProps } from "react-player";
@@ -469,7 +471,12 @@ export function VideoPlayer() {
 			const separator = mediaSource.subtitle.url?.includes("?") ? "&" : "?";
 			const urlParams = apiKey ? `${separator}ApiKey=${apiKey}` : "";
 
-			if (
+			if (!mediaSource.subtitle.url) {
+				// The server only sends a url for subtitles it delivers separately
+				console.warn(
+					"Selected subtitle has no delivery url, the server may be burning it into the video",
+				);
+			} else if (
 				mediaSource.subtitle.format === "ass" ||
 				mediaSource.subtitle.format === "ssa"
 			) {
@@ -482,9 +489,13 @@ export function VideoPlayer() {
 					wasmUrl,
 					modernWasmUrl,
 				});
-				jassubRenderer.ready.then(() => {
-					console.log("JASSUB subtitle renderer is ready");
-				});
+				jassubRenderer.ready
+					.then(() => {
+						console.log("JASSUB subtitle renderer is ready");
+					})
+					.catch((e) => {
+						console.error("JASSUB subtitle renderer failed to start", e);
+					});
 			} else if (isTextTrackSubtitle(mediaSource.subtitle.format)) {
 				addSubtitleTrackToReactPlayer(
 					internalPlayer,
@@ -517,6 +528,7 @@ export function VideoPlayer() {
 		mediaSource.subtitle?.track,
 		mediaSource.subtitle?.enable,
 		isPlayerReady,
+		playsessionId, // The video element is replaced with every play session
 		api,
 	]);
 
@@ -529,7 +541,7 @@ export function VideoPlayer() {
 		}
 	}, []);
 
-	const idleTimerRef = useRef<NodeJS.Timeout | null>(null);
+	const idleTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
 	// Function to clear the existing idle timer
 	const clearIdleTimer = useCallback(() => {
