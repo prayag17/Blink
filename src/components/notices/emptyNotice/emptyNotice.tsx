@@ -6,8 +6,10 @@ import {
 	EmptyMedia,
 	EmptyTitle,
 } from "@/components/ui/empty";
+import { useTranslation } from "@/i18n";
 
 export const EmptyNotice = ({ extraMsg }: { extraMsg?: string }) => {
+	const { t } = useTranslation();
 	return (
 		<Empty className="size-full">
 			<EmptyHeader className="max-w-lg">
@@ -22,7 +24,9 @@ export const EmptyNotice = ({ extraMsg }: { extraMsg?: string }) => {
 						sentiment_dissatisfied
 					</span>
 				</EmptyMedia>
-				<EmptyTitle className="text-4xl font-light">No results found</EmptyTitle>
+				<EmptyTitle className="text-4xl font-light">
+					{t("search.noResults")}
+				</EmptyTitle>
 				{extraMsg && (
 					<EmptyDescription className="text-base font-light">
 						{extraMsg}

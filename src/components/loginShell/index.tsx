@@ -3,6 +3,7 @@ import { getSystemApi } from "@jellyfin/sdk/lib/utils/api/system-api";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import React, { type ReactNode, useEffect } from "react";
+import { useTranslation } from "@/i18n";
 import { useApiInContext } from "@/utils/store/api";
 import { useBackdropStore } from "@/utils/store/backdrop";
 
@@ -25,6 +26,7 @@ const LoginShell = ({
 	children,
 	footer,
 }: LoginShellProps) => {
+	const { t } = useTranslation();
 	const api = useApiInContext((s) => s.api);
 
 	const serverInfo = useQuery({
@@ -60,7 +62,7 @@ const LoginShell = ({
 							{serverName ?? serverHost}
 						</span>
 						<Link to="/setup/server/list" className="login-shell-server-change">
-							Change
+							{t("common.change")}
 						</Link>
 					</div>
 				)}

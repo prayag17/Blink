@@ -110,11 +110,31 @@ export const getUpcomingEpisodesQueryOptions = (
 	});
 
 export const personTabs = [
-	{ title: "Movies", key: "personMovies", kind: BaseItemKind.Movie },
-	{ title: "TV Shows", key: "personShows", kind: BaseItemKind.Series },
-	{ title: "Books", key: "personBooks", kind: BaseItemKind.Book },
-	{ title: "Photos", key: "personPhotos", kind: BaseItemKind.Photo },
-	{ title: "Episodes", key: "personEpisodes", kind: BaseItemKind.Episode },
+	{
+		titleKey: "library.view.movies",
+		key: "personMovies",
+		kind: BaseItemKind.Movie,
+	},
+	{
+		titleKey: "library.kind.tvShows",
+		key: "personShows",
+		kind: BaseItemKind.Series,
+	},
+	{
+		titleKey: "library.view.books",
+		key: "personBooks",
+		kind: BaseItemKind.Book,
+	},
+	{
+		titleKey: "library.kind.photos",
+		key: "personPhotos",
+		kind: BaseItemKind.Photo,
+	},
+	{
+		titleKey: "library.kind.episodes",
+		key: "personEpisodes",
+		kind: BaseItemKind.Episode,
+	},
 ] as const;
 
 export type PersonTab = (typeof personTabs)[number];

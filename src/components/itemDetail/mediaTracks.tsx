@@ -13,6 +13,7 @@ import {
 	SelectTrigger,
 	SelectValue,
 } from "@/components/ui/select";
+import { useTranslation } from "@/i18n";
 import type MediaQualityInfo from "@/utils/types/mediaQualityInfo";
 
 const titleIncludes = (stream: MediaStream, ...needles: string[]) => {
@@ -134,63 +135,71 @@ const TrackSelect = ({
 	tracks,
 	onChange,
 	allowNone,
-}: TrackSelectProps) => (
-	<Field>
-		<FieldLabel htmlFor={id}>{label}</FieldLabel>
-		<Select
-			value={String(value)}
-			onValueChange={(next) => onChange(Number(next))}
-		>
-			<SelectTrigger id={id} className="w-full">
-				<SelectValue />
-			</SelectTrigger>
-			<SelectContent position="popper">
-				<SelectGroup>
-					{allowNone && <SelectItem value="-1">No Subtitle</SelectItem>}
-					{tracks.map((track) => (
-						<SelectItem key={track.Index} value={String(track.Index)}>
-							{track.DisplayTitle}
-						</SelectItem>
-					))}
-				</SelectGroup>
-			</SelectContent>
-		</Select>
-	</Field>
-);
+}: TrackSelectProps) => {
+	const { t } = useTranslation();
+	return (
+		<Field>
+			<FieldLabel htmlFor={id}>{label}</FieldLabel>
+			<Select
+				value={String(value)}
+				onValueChange={(next) => onChange(Number(next))}
+			>
+				<SelectTrigger id={id} className="w-full">
+					<SelectValue />
+				</SelectTrigger>
+				<SelectContent position="popper">
+					<SelectGroup>
+						{allowNone && (
+							<SelectItem value="-1">{t("item.tracks.noSubtitle")}</SelectItem>
+						)}
+						{tracks.map((track) => (
+							<SelectItem key={track.Index} value={String(track.Index)}>
+								{track.DisplayTitle}
+							</SelectItem>
+						))}
+					</SelectGroup>
+				</SelectContent>
+			</Select>
+		</Field>
+	);
+};
 
 export const TrackSelectors = ({
 	tracks,
 	selection,
 	setSelection,
-}: TrackSelectorsProps) => (
-	<FieldGroup className="gap-4">
-		{tracks.video.length > 0 && (
-			<TrackSelect
-				id="item-track-video"
-				label="Video"
-				value={selection.video}
-				tracks={tracks.video}
-				onChange={(video) => setSelection({ video })}
-			/>
-		)}
-		{tracks.audio.length > 0 && (
-			<TrackSelect
-				id="item-track-audio"
-				label="Audio"
-				value={selection.audio}
-				tracks={tracks.audio}
-				onChange={(audio) => setSelection({ audio })}
-			/>
-		)}
-		{tracks.subtitle.length > 0 && (
-			<TrackSelect
-				id="item-track-subtitle"
-				label="Subtitle"
-				value={selection.subtitle}
-				tracks={tracks.subtitle}
-				onChange={(subtitle) => setSelection({ subtitle })}
-				allowNone
-			/>
-		)}
-	</FieldGroup>
-);
+}: TrackSelectorsProps) => {
+	const { t } = useTranslation();
+	return (
+		<FieldGroup className="gap-4">
+			{tracks.video.length > 0 && (
+				<TrackSelect
+					id="item-track-video"
+					label={t("item.tracks.video")}
+					value={selection.video}
+					tracks={tracks.video}
+					onChange={(video) => setSelection({ video })}
+				/>
+			)}
+			{tracks.audio.length > 0 && (
+				<TrackSelect
+					id="item-track-audio"
+					label={t("item.tracks.audio")}
+					value={selection.audio}
+					tracks={tracks.audio}
+					onChange={(audio) => setSelection({ audio })}
+				/>
+			)}
+			{tracks.subtitle.length > 0 && (
+				<TrackSelect
+					id="item-track-subtitle"
+					label={t("item.tracks.subtitle")}
+					value={selection.subtitle}
+					tracks={tracks.subtitle}
+					onChange={(subtitle) => setSelection({ subtitle })}
+					allowNone
+				/>
+			)}
+		</FieldGroup>
+	);
+};

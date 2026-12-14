@@ -2,12 +2,13 @@ import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import React from "react";
 import LoginShell from "@/components/loginShell";
-import { Skeleton } from "@/components/ui/skeleton";
 import {
 	getPublicUsersQueryOptions,
 	isPasswordProtected,
 	ProfileAvatar,
 } from "@/components/loginShell/profileAvatar";
+import { Skeleton } from "@/components/ui/skeleton";
+import { useTranslation } from "@/i18n";
 import { useApiInContext } from "@/utils/store/api";
 
 export const Route = createFileRoute("/_api/login/list")({
@@ -15,14 +16,15 @@ export const Route = createFileRoute("/_api/login/list")({
 });
 
 function LoginPublicUsersList() {
+	const { t } = useTranslation();
 	const api = useApiInContext((s) => s.api);
 	const users = useQuery(getPublicUsersQueryOptions(api));
 
 	return (
 		<LoginShell
 			width="wide"
-			title="Who's watching?"
-			subtitle="Choose your profile to sign in"
+			title={t("login.whosWatching")}
+			subtitle={t("login.chooseProfile")}
 		>
 			<div className="profile-grid">
 				{users.isPending &&
@@ -55,20 +57,19 @@ function LoginPublicUsersList() {
 					<Link
 						className="profile"
 						to="/login/manual"
-						aria-label="Sign in with a username"
+						aria-label={t("login.signInWithUsername")}
 					>
 						<span className="profile-avatar profile-avatar-add">
 							<span className="material-symbols-rounded">person_add</span>
 						</span>
-						<span className="profile-name">Other user</span>
+						<span className="profile-name">{t("login.otherUser")}</span>
 					</Link>
 				)}
 			</div>
 
 			{users.isError && (
 				<p className="login-shell-subtitle" style={{ textAlign: "center" }}>
-					Couldn't load profiles from this server. Use "Other user" to sign in
-					with your username.
+					{t("login.loadProfilesFailed")}
 				</p>
 			)}
 		</LoginShell>

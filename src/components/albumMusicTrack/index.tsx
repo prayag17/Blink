@@ -1,23 +1,24 @@
-import {
-	generateAudioStreamUrl,
-	playAudio,
-	useAudioPlayback,
-} from "@/utils/store/audioPlayback";
 import type {
 	BaseItemDto,
 	BaseItemDtoQueryResult,
 } from "@jellyfin/sdk/lib/generated-client";
 import React from "react";
+import { toast } from "sonner";
 
 import { getRuntimeMusic } from "@/utils/date/time";
 import { useApiInContext } from "@/utils/store/api";
+import {
+	generateAudioStreamUrl,
+	playAudio,
+	useAudioPlayback,
+} from "@/utils/store/audioPlayback";
 import { useCentralStore } from "@/utils/store/central";
 import { setQueue } from "@/utils/store/queue";
-import { toast } from "sonner";
 import lyricsIcon from "../../assets/icons/lyrics.svg";
 import LikeButton from "../buttons/likeButton";
 
 import "./albumMusicTrack.scss";
+import { useTranslation } from "@/i18n";
 
 type AlbumMusicTrackProps = {
 	track: BaseItemDto;
@@ -29,6 +30,7 @@ type AlbumMusicTrackProps = {
 };
 
 export default function AlbumMusicTrack(props: AlbumMusicTrackProps) {
+	const { t } = useTranslation();
 	const { track, musicTracks, trackIndex } = props;
 	const [currentPlayingItem] = useAudioPlayback((state) => [state.item]);
 
@@ -42,7 +44,7 @@ export default function AlbumMusicTrack(props: AlbumMusicTrackProps) {
 	) => {
 		if (!user?.Id || !api) {
 			console.error("User not logged in");
-			toast.error("You need to be logged in to play music");
+			toast.error(t("errors.loginToPlayMusic"));
 			return;
 		}
 		if (item.Id) {

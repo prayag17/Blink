@@ -1,8 +1,15 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
-import { toast } from "sonner";
 import React, { useState } from "react";
+import { toast } from "sonner";
 import AddServerDialog from "@/components/addServerDialog";
+import CircularPageLoadingAnimation from "@/components/circularPageLoadingAnimation";
+import {
+	SettingsGroup,
+	SettingsPage,
+	SettingsRow,
+	SettingsSection,
+} from "@/components/settings";
 import {
 	AlertDialog,
 	AlertDialogCancel,
@@ -20,14 +27,8 @@ import {
 	TooltipContent,
 	TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { useTranslation } from "@/i18n";
 import { cn } from "@/lib/utils";
-import CircularPageLoadingAnimation from "@/components/circularPageLoadingAnimation";
-import {
-	SettingsGroup,
-	SettingsPage,
-	SettingsRow,
-	SettingsSection,
-} from "@/components/settings";
 import {
 	delServer,
 	getAllServers,
@@ -48,6 +49,7 @@ const serverName = (server: ServerInfo | undefined) =>
 type PendingAction = { type: "switch" | "remove"; server: ServerInfo } | null;
 
 function ChangeServerRoute() {
+	const { t } = useTranslation();
 	const queryClient = useQueryClient();
 	const createApi = useApiInContext((s) => s.createApi);
 	const [addServerDialogOpen, setAddServerDialogOpen] = useState(false);
@@ -79,8 +81,10 @@ function ChangeServerRoute() {
 			createApi(server.address, undefined);
 			window.location.href = "/";
 		} catch (error) {
-			console.error("Failed to switch server", error);
-			toast.error(`Couldn't switch to ${serverName(server)}. Try again, or remove and re-add the server.`);
+			console.error(t("server.failedToSwitch"), error);
+			toast.error(
+				`Couldn't switch to ${serverName(server)}. Try again, or remove and re-add the server.`,
+			);
 			setBusy(false);
 			setPending(null);
 		}
@@ -102,7 +106,7 @@ function ChangeServerRoute() {
 
 	return (
 		<SettingsPage
-			title="Servers"
+			title={t("server.title")}
 			description="Jellyfin servers you've added to Blink."
 		>
 			<SettingsSection
@@ -134,14 +138,17 @@ function ChangeServerRoute() {
 								}
 								control={
 									isActive ? (
-										<Badge variant="outline" className="border-primary text-primary">
+										<Badge
+											variant="outline"
+											className="border-primary text-primary"
+										>
 											<span
 												className="material-symbols-rounded text-base"
 												data-icon="inline-start"
 											>
 												check
 											</span>
-											Connected
+											{t("common.connected")}
 										</Badge>
 									) : (
 										<div className="flex items-center gap-1">
@@ -159,9 +166,13 @@ function ChangeServerRoute() {
 														size="icon-round"
 														className="text-muted-foreground"
 														aria-label={`Remove ${serverName(server)}`}
-														onClick={() => setPending({ type: "remove", server })}
+														onClick={() =>
+															setPending({ type: "remove", server })
+														}
 													>
-														<span className="material-symbols-rounded">delete</span>
+														<span className="material-symbols-rounded">
+															delete
+														</span>
 													</Button>
 												</TooltipTrigger>
 												<TooltipContent>Remove server</TooltipContent>
@@ -207,7 +218,9 @@ function ChangeServerRoute() {
 							<AlertDialogFooter>
 								<AlertDialogCancel disabled={busy}>Cancel</AlertDialogCancel>
 								<Button
-									variant={pending.type === "remove" ? "destructive" : "default"}
+									variant={
+										pending.type === "remove" ? "destructive" : "default"
+									}
 									disabled={busy}
 									onClick={() =>
 										pending.type === "switch"
@@ -216,7 +229,9 @@ function ChangeServerRoute() {
 									}
 								>
 									{busy && <Spinner data-icon="inline-start" />}
-									{pending.type === "switch" ? "Switch server" : "Remove server"}
+									{pending.type === "switch"
+										? "Switch server"
+										: "Remove server"}
 								</Button>
 							</AlertDialogFooter>
 						</>

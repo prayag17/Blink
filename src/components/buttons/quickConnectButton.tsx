@@ -21,6 +21,7 @@ import {
 	TooltipContent,
 	TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { useTranslation } from "@/i18n";
 import { cn } from "@/lib/utils";
 import useInterval from "@/utils/hooks/useInterval";
 import { saveUser } from "@/utils/storage/user";
@@ -35,6 +36,7 @@ const QuickConnectButton = ({
 	className,
 	variant = "default",
 }: QuickConnectButtonProps) => {
+	const { t } = useTranslation();
 	const api = useApiInContext((s) => s.api);
 	const createApi = useApiInContext((s) => s.createApi);
 	// if (!api) {
@@ -88,7 +90,7 @@ const QuickConnectButton = ({
 			}
 		},
 		onError: (error) => {
-			toast.error("Error authenticating user.");
+			toast.error(t("quickConnect.authError"));
 			console.error(error);
 		},
 	});
@@ -115,7 +117,7 @@ const QuickConnectButton = ({
 		mutationKey: ["quick-connect-button", "initiate-connection"],
 		mutationFn: async () => {
 			if (!quickConnectEnabled.data?.data) {
-				toast.error("Quick Connect is not enabled on server.");
+				toast.error(t("quickConnect.notEnabled"));
 			}
 			if (api) {
 				return await getAuthenticationApi(api).initiateQuickConnect({
@@ -129,7 +131,7 @@ const QuickConnectButton = ({
 			setCheckForQuickConnect(true);
 		},
 		onError: (error) => {
-			toast.error("Error initiating Quick Connect.");
+			toast.error(t("quickConnect.initError"));
 			console.error(error);
 		},
 	});
@@ -160,7 +162,7 @@ const QuickConnectButton = ({
 	const copyCode = async () => {
 		if (!quickConnectCode) return;
 		await writeText(quickConnectCode);
-		toast.info("Quick Connect Code copied!", { id: "copiedText" });
+		toast.info(t("quickConnect.copied"), { id: "copiedText" });
 	};
 
 	return (
@@ -177,8 +179,8 @@ const QuickConnectButton = ({
 			>
 				{isLoading && <Spinner data-icon="inline-start" />}
 				{quickConnectEnabled.data?.data
-					? "Use Quick Connect"
-					: "Quick Connect Disabled"}
+					? t("quickConnect.use")
+					: t("quickConnect.disabled")}
 			</Button>
 			<Dialog
 				open={Boolean(quickConnectCode)}
@@ -186,9 +188,11 @@ const QuickConnectButton = ({
 			>
 				<DialogContent className="sm:max-w-md">
 					<DialogHeader>
-						<DialogTitle className="text-2xl">Quick Connect Code:</DialogTitle>
+						<DialogTitle className="text-2xl">
+							{t("quickConnect.code")}
+						</DialogTitle>
 						<DialogDescription>
-							Use this code in the Quick Connect tab in your server to login.
+							{t("quickConnect.instructions")}
 						</DialogDescription>
 					</DialogHeader>
 					<div className="flex justify-center">
@@ -202,7 +206,9 @@ const QuickConnectButton = ({
 									{quickConnectCode}
 								</button>
 							</TooltipTrigger>
-							<TooltipContent side="top">Click to copy</TooltipContent>
+							<TooltipContent side="top">
+								{t("quickConnect.clickToCopy")}
+							</TooltipContent>
 						</Tooltip>
 					</div>
 					<DialogFooter className="items-center sm:justify-between">
@@ -213,10 +219,12 @@ const QuickConnectButton = ({
 								onCheckedChange={(checked) => setRememberUser(checked === true)}
 							/>
 							<FieldLabel htmlFor="quick-connect-remember">
-								Remember device
+								{t("quickConnect.rememberDevice")}
 							</FieldLabel>
 						</Field>
-						<Button onClick={handleQuickConnectClose}>Close</Button>
+						<Button onClick={handleQuickConnectClose}>
+							{t("common.close")}
+						</Button>
 					</DialogFooter>
 				</DialogContent>
 			</Dialog>

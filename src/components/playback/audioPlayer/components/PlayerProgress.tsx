@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { Slider } from "@/components/ui/slider";
+import { useTranslation } from "@/i18n";
 import { cn } from "@/lib/utils";
 import { getRuntimeMusic } from "@/utils/date/time";
 
@@ -24,6 +25,7 @@ const PlayerProgress = ({
 	layout = "inline",
 	className,
 }: PlayerProgressProps) => {
+	const { t } = useTranslation();
 	const [isScrubbing, setIsScrubbing] = useState(false);
 	const [sliderValue, setSliderValue] = useState(progress);
 
@@ -52,7 +54,7 @@ const PlayerProgress = ({
 			max={duration || 1}
 			onValueChange={handleChange}
 			onValueCommit={handleChangeCommitted}
-			aria-label="Seek"
+			aria-label={t("player.seek")}
 		/>
 	);
 

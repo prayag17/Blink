@@ -24,6 +24,8 @@ import {
 	TooltipContent,
 	TooltipTrigger,
 } from "@/components/ui/tooltip";
+import type { TranslationKey } from "@/i18n";
+import { useTranslation } from "@/i18n";
 import type { FILTERS } from "@/utils/constants/library";
 import { getLibraryQueryOptions } from "@/utils/queries/library";
 import { useLibraryStateStore } from "@/utils/store/libraryState";
@@ -67,20 +69,30 @@ const FilterCheckbox = ({
 	</Field>
 );
 
-const FILTER_LABELS: Record<FILTERS, string> = {
-	isPlayed: "Played",
-	isUnPlayed: "Unplayed",
-	isResumable: "Resumable",
-	isFavorite: "Favorite",
-	hasSubtitles: "Has Subtitles",
-	hasTrailer: "Has Trailer",
-	hasSpecialFeature: "Special Feature",
-	hasThemeSong: "Theme Song",
-	hasThemeVideo: "Theme Video",
-	isSD: "SD",
-	isHD: "HD",
-	is4K: "4K",
-	is3D: "3D",
+const FILTER_LABELS: Record<FILTERS, TranslationKey> = {
+	isPlayed: "library.filters.played",
+	isUnPlayed: "library.filters.unplayed",
+	isResumable: "library.filters.resumable",
+	isFavorite: "library.filters.favorite",
+	hasSubtitles: "library.filters.hasSubtitles",
+	hasTrailer: "library.filters.hasTrailer",
+	hasSpecialFeature: "library.filters.specialFeature",
+	hasThemeSong: "library.filters.themeSong",
+	hasThemeVideo: "library.filters.themeVideo",
+	isSD: "library.filters.sd",
+	isHD: "library.filters.hd",
+	is4K: "library.filters.4k",
+	is3D: "library.filters.3d",
+};
+
+const MEDIA_TYPE_LABELS: Record<
+	"BluRay" | "Dvd" | "Iso" | "VideoFile",
+	TranslationKey
+> = {
+	BluRay: "library.filters.mediaType.bluRay",
+	Dvd: "library.filters.mediaType.dvd",
+	Iso: "library.filters.mediaType.iso",
+	VideoFile: "library.filters.mediaType.videoFile",
 };
 
 interface FiltersDialogProps {
@@ -90,6 +102,7 @@ interface FiltersDialogProps {
 
 export const FiltersDialog: React.FC<FiltersDialogProps> = React.memo(
 	({ open, onClose }) => {
+		const { t } = useTranslation();
 		const { id: currentLibraryId } = route.useParams();
 		const { api, user } = route.useRouteContext();
 		const { routeFilters, routeVideoTypes, routeGenreIds } =
@@ -210,11 +223,11 @@ export const FiltersDialog: React.FC<FiltersDialogProps> = React.memo(
 					className="flex max-h-[90vh] flex-col sm:max-w-xl"
 				>
 					<DialogHeader>
-						<DialogTitle>Filters</DialogTitle>
+						<DialogTitle>{t("library.filters.title")}</DialogTitle>
 					</DialogHeader>
 					<div className="-mx-4 min-h-0 overflow-y-auto border-y border-white/10 px-4">
 						<Accordion type="multiple">
-							<FilterSection value="general" title="General">
+							<FilterSection value="general" title={t("common.general")}>
 								{(
 									[
 										"isPlayed",
@@ -226,7 +239,7 @@ export const FiltersDialog: React.FC<FiltersDialogProps> = React.memo(
 									<FilterCheckbox
 										key={k}
 										id={`filter-${k}`}
-										label={FILTER_LABELS[k]}
+										label={t(FILTER_LABELS[k])}
 										checked={!!localFilters[k]}
 										onToggle={() => handleToggle(k)}
 									/>
@@ -234,7 +247,10 @@ export const FiltersDialog: React.FC<FiltersDialogProps> = React.memo(
 							</FilterSection>
 
 							{isVideoCollection && (
-								<FilterSection value="video" title="Video features">
+								<FilterSection
+									value="video"
+									title={t("library.filters.videoFeatures")}
+								>
 									{(
 										[
 											"hasSubtitles",
@@ -247,7 +263,7 @@ export const FiltersDialog: React.FC<FiltersDialogProps> = React.memo(
 										<FilterCheckbox
 											key={k}
 											id={`filter-${k}`}
-											label={FILTER_LABELS[k]}
+											label={t(FILTER_LABELS[k])}
 											checked={!!localFilters[k]}
 											onToggle={() => handleToggle(k)}
 										/>
@@ -256,12 +272,15 @@ export const FiltersDialog: React.FC<FiltersDialogProps> = React.memo(
 							)}
 
 							{isVideoCollection && (
-								<FilterSection value="resolution" title="Resolution">
+								<FilterSection
+									value="resolution"
+									title={t("library.filters.resolution")}
+								>
 									{(["isSD", "isHD", "is4K", "is3D"] as FILTERS[]).map((k) => (
 										<FilterCheckbox
 											key={k}
 											id={`filter-${k}`}
-											label={FILTER_LABELS[k]}
+											label={t(FILTER_LABELS[k])}
 											checked={!!localFilters[k]}
 											onToggle={() => handleToggle(k)}
 										/>
@@ -270,12 +289,15 @@ export const FiltersDialog: React.FC<FiltersDialogProps> = React.memo(
 							)}
 
 							{isVideoCollection && (
-								<FilterSection value="mediaType" title="Media type">
+								<FilterSection
+									value="mediaType"
+									title={t("library.filters.mediaType")}
+								>
 									{(["BluRay", "Dvd", "Iso", "VideoFile"] as const).map((k) => (
 										<FilterCheckbox
 											key={k}
 											id={`filter-media-${k}`}
-											label={k}
+											label={t(MEDIA_TYPE_LABELS[k])}
 											checked={!!(localVideoTypes as any)[k]}
 											onToggle={() =>
 												setLocalVideoTypes((prev) => ({
@@ -290,7 +312,7 @@ export const FiltersDialog: React.FC<FiltersDialogProps> = React.memo(
 
 							{/* Genres (all collection types) */}
 							{(genresData?.Items?.length || 0) > 0 && (
-								<FilterSection value="genres" title="Genres">
+								<FilterSection value="genres" title={t("library.view.genres")}>
 									{(genresData?.Items || []).map((g: any) => (
 										<FilterCheckbox
 											key={g.Id}
@@ -316,7 +338,7 @@ export const FiltersDialog: React.FC<FiltersDialogProps> = React.memo(
 							onClick={clearAll}
 							disabled={Object.keys(localFilters).length === 0}
 						>
-							Clear
+							{t("common.clear")}
 						</Button>
 						<Button
 							variant="ghost"
@@ -327,13 +349,13 @@ export const FiltersDialog: React.FC<FiltersDialogProps> = React.memo(
 							}}
 							disabled={!dirty}
 						>
-							Reset
+							{t("common.reset")}
 						</Button>
 						<Button variant="outline" onClick={onClose}>
-							Cancel
+							{t("common.cancel")}
 						</Button>
 						<Button onClick={apply} disabled={!dirty}>
-							Apply
+							{t("common.apply")}
 						</Button>
 					</DialogFooter>
 				</DialogContent>
@@ -344,6 +366,7 @@ export const FiltersDialog: React.FC<FiltersDialogProps> = React.memo(
 (FiltersDialog as any).displayName = "FiltersDialog";
 
 export const FiltersDialogTrigger: React.FC = () => {
+	const { t } = useTranslation();
 	const [open, setOpen] = React.useState(false);
 	const { id: currentLibraryId } = route.useParams();
 	const { filters, videoTypesState, genreIds } = useLibraryStateStore(
@@ -372,7 +395,7 @@ export const FiltersDialogTrigger: React.FC = () => {
 						variant="ghost"
 						size="icon-round"
 						onClick={() => setOpen(true)}
-						aria-label="Open filters dialog"
+						aria-label={t("library.filters.open")}
 					>
 						<span className="material-symbols-rounded relative">
 							filter_list
@@ -385,7 +408,9 @@ export const FiltersDialogTrigger: React.FC = () => {
 					</Button>
 				</TooltipTrigger>
 				<TooltipContent>
-					{activeCount ? `${activeCount} active filters` : "Filters"}
+					{activeCount
+						? t("library.filters.activeCount", { count: activeCount })
+						: t("library.filters.title")}
 				</TooltipContent>
 			</Tooltip>
 			<FiltersDialog open={open} onClose={() => setOpen(false)} />

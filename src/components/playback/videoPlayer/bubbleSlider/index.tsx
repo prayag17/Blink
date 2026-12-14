@@ -14,6 +14,7 @@ import {
 	PopoverContent,
 } from "@/components/ui/popover";
 import { Slider } from "@/components/ui/slider";
+import { useTranslation } from "@/i18n";
 import { ticksToMs } from "@/utils/date/time";
 import { useApiInContext } from "@/utils/store/api";
 import { usePlaybackStore } from "@/utils/store/playback";
@@ -41,6 +42,7 @@ const ticksDisplay = (ticks: number) => {
 };
 
 const BubbleSlider = () => {
+	const { t } = useTranslation();
 	const api = useApiInContext((state) => state.api);
 	const {
 		seekValue,
@@ -260,7 +262,7 @@ const BubbleSlider = () => {
 					step={1}
 					onValueChange={([newValue]) => handleStartSeek(newValue)}
 					onValueCommit={([newValue]) => handleStopSeek(newValue)}
-					aria-label="Seek"
+					aria-label={t("player.seek")}
 				/>
 				{chapterMarks.map((mark) => (
 					<span

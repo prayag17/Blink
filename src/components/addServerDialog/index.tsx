@@ -17,6 +17,7 @@ import {
 	InputGroupInput,
 } from "@/components/ui/input-group";
 import { Spinner } from "@/components/ui/spinner";
+import { useTranslation } from "@/i18n";
 import { cn } from "@/lib/utils";
 import { setServer } from "@/utils/storage/servers";
 import { jellyfin } from "@/utils/store/api";
@@ -29,6 +30,7 @@ type AddServerDialogProps = {
 };
 
 export default function AddServerDialog(props: AddServerDialogProps) {
+	const { t } = useTranslation();
 	const { open, setAddServerDialog, sideEffect, hideBackdrop } = props;
 
 	const [serverIp, setServerIp] = useState("");
@@ -44,9 +46,7 @@ export default function AddServerDialog(props: AddServerDialogProps) {
 			if (bestServer) {
 				await setServer(bestServer.systemInfo?.Id ?? "", bestServer);
 				setAddServerDialog(false);
-				toast.success(
-					"Client added successfully. You might need to refresh client list.",
-				);
+				toast.success(t("server.clientAddedRefresh"));
 				if (sideEffect) {
 					await sideEffect();
 				}
@@ -55,11 +55,11 @@ export default function AddServerDialog(props: AddServerDialogProps) {
 		onError: (err) => {
 			console.error(err);
 			toast.error(`${err}`);
-			toast.error("Something went wrong");
+			toast.error(t("common.somethingWentWrong"));
 		},
 		onSettled: async (bestServer) => {
 			if (!bestServer) {
-				toast.error("Provided server address is not a Jellyfin server.");
+				toast.error(t("server.notJellyfin"));
 			}
 		},
 	});
@@ -77,9 +77,11 @@ export default function AddServerDialog(props: AddServerDialogProps) {
 					<span className="material-symbols-rounded text-5xl text-primary">
 						add_to_queue
 					</span>
-					<DialogTitle className="text-2xl font-bold">Connect to Server</DialogTitle>
+					<DialogTitle className="text-2xl font-bold">
+						{t("server.connectToServer")}
+					</DialogTitle>
 					<DialogDescription>
-						Enter your Jellyfin server address to continue
+						{t("server.enterAddressToContinue")}
 					</DialogDescription>
 				</DialogHeader>
 
@@ -92,7 +94,7 @@ export default function AddServerDialog(props: AddServerDialogProps) {
 				>
 					<Field>
 						<FieldLabel htmlFor="add-server-address" className="sr-only">
-							Server address
+							{t("server.address")}
 						</FieldLabel>
 						<InputGroup className="h-12">
 							<InputGroupAddon>
@@ -119,7 +121,7 @@ export default function AddServerDialog(props: AddServerDialogProps) {
 							size="lg"
 							onClick={() => setAddServerDialog(false)}
 						>
-							Cancel
+							{t("common.cancel")}
 						</Button>
 						<Button
 							type="submit"
@@ -128,7 +130,7 @@ export default function AddServerDialog(props: AddServerDialogProps) {
 							disabled={!serverIp || addServer.isPending}
 						>
 							{addServer.isPending && <Spinner data-icon="inline-start" />}
-							Connect
+							{t("common.connect")}
 						</Button>
 					</DialogFooter>
 				</form>

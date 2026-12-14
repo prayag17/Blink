@@ -15,6 +15,7 @@ import QueueButton from "@/components/buttons/queueButton";
 import BubbleSlider from "@/components/playback/videoPlayer/bubbleSlider";
 import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
+import { useTranslation } from "@/i18n";
 import { secToTicks } from "@/utils/date/time";
 import { useApiInContext } from "@/utils/store/api";
 import { usePlaybackStore } from "@/utils/store/playback";
@@ -50,6 +51,7 @@ const VideoPlayerControls = ({
 	onHover,
 	onLeave,
 }: VideoPlayerControlsProps) => {
+	const { t } = useTranslation();
 	const playerOSDRef = useRef<HTMLDivElement>(null);
 
 	const api = useApiInContext((state) => state.api);
@@ -208,7 +210,7 @@ const VideoPlayerControls = ({
 					variant="ghost"
 					size="icon-round"
 					onClick={handleExitPlayer}
-					aria-label="Exit player"
+					aria-label={t("player.exitPlayer")}
 				>
 					<span className="material-symbols-rounded">arrow_back</span>
 				</Button>
@@ -264,7 +266,7 @@ const VideoPlayerControls = ({
 											max={1}
 											step={0.01}
 											onValueChange={([val]) => setVolume(val)}
-											aria-label="Volume"
+											aria-label={t("player.stats.volume")}
 										/>
 									</motion.div>
 								)}
@@ -275,7 +277,9 @@ const VideoPlayerControls = ({
 								onClick={toggleIsPlayerMuted}
 								onMouseEnter={() => setShowVolumeControl(true)}
 								onFocus={() => setShowVolumeControl(true)}
-								aria-label={isPlayerMuted ? "Unmute" : "Mute"}
+								aria-label={
+									isPlayerMuted ? t("player.unmute") : t("player.mute")
+								}
 							>
 								<span className="material-symbols-rounded">
 									{isPlayerMuted

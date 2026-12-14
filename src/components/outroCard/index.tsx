@@ -7,10 +7,12 @@ import { getTypeIcon } from "../utils/iconsCollection";
 
 import "./outroCard.scss";
 import { useMutation } from "@tanstack/react-query";
+import { useTranslation } from "@/i18n";
 import { useCentralStore } from "@/utils/store/central";
 import { ItemImage } from "../image/itemImage";
 
 const OutroCard = (props: { handleShowCredits: () => void }) => {
+	const { t } = useTranslation();
 	const api = useApiInContext((s) => s.api);
 	const [nextItemIndex, queueItems] = useQueue((s) => [
 		s.currentItemIndex,
@@ -26,7 +28,7 @@ const OutroCard = (props: { handleShowCredits: () => void }) => {
 	if (!item?.Type) return null;
 	return (
 		<div className="outro-card">
-			<h2 className="text-4xl">Up Next</h2>
+			<h2 className="text-4xl">{t("home.upNext")}</h2>
 			<div className="outro-card-content">
 				{item?.ImageTags?.Primary ? (
 					<ItemImage
@@ -59,10 +61,10 @@ const OutroCard = (props: { handleShowCredits: () => void }) => {
 						>
 							play_arrow
 						</span>
-						Play Now
+						{t("player.playNow")}
 					</Button>
 					<Button size="lg" variant="outline" onClick={props.handleShowCredits}>
-						Watch Credits
+						{t("common.watchCredits")}
 					</Button>
 				</div>
 			</div>

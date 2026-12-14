@@ -13,23 +13,25 @@ import { useShallow } from "zustand/shallow";
 import BackButton from "@/components/buttons/backButton";
 import { Button } from "@/components/ui/button";
 import {
-	InputGroup,
-	InputGroupAddon,
-	InputGroupButton,
-	InputGroupInput,
-} from "@/components/ui/input-group";
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
-import {
 	Empty,
 	EmptyDescription,
 	EmptyHeader,
 	EmptyTitle,
 } from "@/components/ui/empty";
+import {
+	InputGroup,
+	InputGroupAddon,
+	InputGroupButton,
+	InputGroupInput,
+} from "@/components/ui/input-group";
 import { Skeleton } from "@/components/ui/skeleton";
-import { cn } from "@/lib/utils";
-import useScrollTrigger from "@/utils/hooks/useScrollTrigger";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { UserAvatarMenu } from "@/components/userAvatarMenu";
+import type { TranslationKey } from "@/i18n";
+import { useTranslation } from "@/i18n";
+import { cn } from "@/lib/utils";
 import useDebounce from "@/utils/hooks/useDebounce";
+import useScrollTrigger from "@/utils/hooks/useScrollTrigger";
 import { useCentralStore } from "@/utils/store/central";
 import useSearchStore from "@/utils/store/search";
 
@@ -40,17 +42,38 @@ export const Route = createFileRoute("/_api/search/")({
 	},
 });
 
-const CATEGORIES = [
-	{ label: "Movies", value: "Movie", kind: BaseItemKind.Movie },
-	{ label: "TV Shows", value: "Series", kind: BaseItemKind.Series },
-	{ label: "Episodes", value: "Episode", kind: "Episode" },
-	{ label: "Music", value: "MusicAlbum", kind: BaseItemKind.MusicAlbum },
-	{ label: "Artists", value: "MusicArtist", kind: BaseItemKind.MusicArtist },
-	{ label: "People", value: "Person", kind: "Person" },
-	{ label: "Books", value: "Book", kind: BaseItemKind.Book },
+const CATEGORIES: {
+	labelKey: TranslationKey;
+	value: string;
+	kind: BaseItemKind | "Episode" | "Person";
+}[] = [
+	{
+		labelKey: "library.view.movies",
+		value: "Movie",
+		kind: BaseItemKind.Movie,
+	},
+	{
+		labelKey: "library.kind.tvShows",
+		value: "Series",
+		kind: BaseItemKind.Series,
+	},
+	{ labelKey: "library.kind.episodes", value: "Episode", kind: "Episode" },
+	{
+		labelKey: "library.kind.music",
+		value: "MusicAlbum",
+		kind: BaseItemKind.MusicAlbum,
+	},
+	{
+		labelKey: "library.kind.artists",
+		value: "MusicArtist",
+		kind: BaseItemKind.MusicArtist,
+	},
+	{ labelKey: "library.kind.people", value: "Person", kind: "Person" },
+	{ labelKey: "library.view.books", value: "Book", kind: BaseItemKind.Book },
 ];
 
 function SearchPage() {
+	const { t } = useTranslation();
 	const api = Route.useRouteContext().api;
 	const navigate = useNavigate();
 	const { query } = Route.useSearch();
@@ -106,12 +129,12 @@ function SearchPage() {
 					spacing={2}
 					value={selectedCategories}
 					onValueChange={setSelectedCategories}
-					aria-label="Filter by type"
+					aria-label={t("search.filterByType")}
 					className="mx-auto mb-6 w-full max-w-200 flex-wrap justify-center"
 				>
 					{CATEGORIES.map((cat) => (
 						<ToggleGroupItem key={cat.value} value={cat.value}>
-							{cat.label}
+							{t(cat.labelKey)}
 						</ToggleGroupItem>
 					))}
 				</ToggleGroup>
@@ -132,11 +155,9 @@ function SearchPage() {
 							<span className="material-symbols-rounded icon-md">tv</span>
 						</div>
 						<h2 className="mb-[0.35em] text-4xl font-semibold">
-							Explore your library
+							{t("search.explore")}
 						</h2>
-						<p className="max-w-100 opacity-60">
-							Search for movies, tv shows, music, people and more.
-						</p>
+						<p className="max-w-100 opacity-60">{t("search.exploreHint")}</p>
 					</div>
 				)}
 			</div>
@@ -150,10 +171,8 @@ interface SearchAppBarProps {
 	setSearchTerm: (term: string) => void;
 }
 
-function SearchAppBar({
-	searchTerm,
-	setSearchTerm,
-}: SearchAppBarProps) {
+function SearchAppBar({ searchTerm, setSearchTerm }: SearchAppBarProps) {
+	const { t } = useTranslation();
 	const scrollTrigger = useScrollTrigger(20);
 
 	const navigate = useNavigate();
@@ -174,7 +193,12 @@ function SearchAppBar({
 			)}
 		>
 			<div className="flex flex-row" style={{ gap: "0.6em" }}>
-				<Button variant="ghost" size="icon-round" disabled aria-label="Menu">
+				<Button
+					variant="ghost"
+					size="icon-round"
+					disabled
+					aria-label={t("common.menu")}
+				>
 					<span className="material-symbols-rounded">menu</span>
 				</Button>
 				<BackButton />
@@ -182,7 +206,7 @@ function SearchAppBar({
 					variant="ghost"
 					size="icon-round"
 					onClick={handleNavigateToHome}
-					aria-label="Home"
+					aria-label={t("nav.home")}
 				>
 					<span
 						className={cn(
@@ -200,12 +224,14 @@ function SearchAppBar({
 			>
 				<InputGroup className="h-12 w-[min(40rem,50vw)] rounded-full px-1.5">
 					<InputGroupAddon>
-						<span className="material-symbols-rounded text-[1.35rem]">search</span>
+						<span className="material-symbols-rounded text-[1.35rem]">
+							search
+						</span>
 					</InputGroupAddon>
 					<InputGroupInput
 						className="text-base"
-						placeholder="Search library..."
-						aria-label="Search library"
+						placeholder={t("search.placeholder")}
+						aria-label={t("search.inputLabel")}
 						// biome-ignore lint/a11y/noAutofocus: the page exists to search
 						autoFocus
 						value={searchTerm}
@@ -217,9 +243,11 @@ function SearchAppBar({
 								size="icon-sm"
 								className="rounded-full"
 								onClick={() => setSearchTerm("")}
-								aria-label="Clear search"
+								aria-label={t("search.clearSearch")}
 							>
-								<span className="material-symbols-rounded text-[1.2rem]">close</span>
+								<span className="material-symbols-rounded text-[1.2rem]">
+									close
+								</span>
 							</InputGroupButton>
 						</InputGroupAddon>
 					)}
@@ -230,7 +258,7 @@ function SearchAppBar({
 					variant="ghost"
 					size="icon-round"
 					onClick={toggleSearchDialog}
-					aria-label="Quick search"
+					aria-label={t("search.quickSearch")}
 				>
 					<span className="material-symbols-rounded">search</span>
 				</Button>
@@ -238,7 +266,7 @@ function SearchAppBar({
 					variant="ghost"
 					size="icon-round"
 					onClick={handleNavigateToFavorite}
-					aria-label="Favorites"
+					aria-label={t("common.favorites")}
 				>
 					<span className="material-symbols-rounded">favorite</span>
 				</Button>
@@ -305,6 +333,7 @@ function SearchResultsList({ categories, query, api, user }: any) {
 }
 
 function NoResultsDetector({ categories, resultsStatus }: any) {
+	const { t } = useTranslation();
 	// Wait for all categories to report status
 	const allReported = categories.every(
 		(c: any) => resultsStatus[c.value] !== undefined,
@@ -315,10 +344,8 @@ function NoResultsDetector({ categories, resultsStatus }: any) {
 		return (
 			<Empty className="search-page-no-results animate-in fade-in-0">
 				<EmptyHeader>
-					<EmptyTitle className="text-xl">No results found</EmptyTitle>
-					<EmptyDescription>
-						Try adjusting your search or filters.
-					</EmptyDescription>
+					<EmptyTitle className="text-xl">{t("search.noResults")}</EmptyTitle>
+					<EmptyDescription>{t("search.noResultsHint")}</EmptyDescription>
 				</EmptyHeader>
 			</Empty>
 		);
@@ -327,6 +354,7 @@ function NoResultsDetector({ categories, resultsStatus }: any) {
 }
 
 function CategorySection({ category, query, api, user, onResult }: any) {
+	const { t } = useTranslation();
 	const limit = 20;
 
 	const { data, isLoading } = useQuery({
@@ -382,47 +410,47 @@ function CategorySection({ category, query, api, user, onResult }: any) {
 	// ... (Card mapping logic same as before) ...
 	return (
 		<div className="animate-in duration-300 fade-in-0 zoom-in-95">
-				<CardScroller
-					title={category.label}
-					displayCards={category.value === "Episode" ? 4 : 7}
-					disableDecoration
-				>
-					{data.items.map((item: any) => {
-						let props: any = {
-							cardTitle: item?.Name,
+			<CardScroller
+				title={t(category.labelKey)}
+				displayCards={category.value === "Episode" ? 4 : 7}
+				disableDecoration
+			>
+				{data.items.map((item: any) => {
+					let props: any = {
+						cardTitle: item?.Name,
+						imageType: "Primary",
+						cardCaption: item?.ProductionYear,
+						cardType: "portrait",
+					};
+
+					if (category.value === "Series") {
+						props.cardCaption = `${item.ProductionYear || ""}`;
+					} else if (
+						category.value === "MusicAlbum" ||
+						category.value === "MusicArtist" ||
+						category.value === "Person"
+					) {
+						props.cardType = "square";
+					} else if (category.value === "Episode") {
+						props = {
+							cardTitle: item.Series,
 							imageType: "Primary",
-							cardCaption: item?.ProductionYear,
-							cardType: "portrait",
+							cardCaption: `S${item.ParentIndexNumber}:E${item.IndexNumber} - ${item.Name}`,
+							cardType: "thumb",
 						};
+					}
 
-						if (category.value === "Series") {
-							props.cardCaption = `${item.ProductionYear || ""}`;
-						} else if (
-							category.value === "MusicAlbum" ||
-							category.value === "MusicArtist" ||
-							category.value === "Person"
-						) {
-							props.cardType = "square";
-						} else if (category.value === "Episode") {
-							props = {
-								cardTitle: item.Series,
-								imageType: "Primary",
-								cardCaption: `S${item.ParentIndexNumber}:E${item.IndexNumber} - ${item.Name}`,
-								cardType: "thumb",
-							};
-						}
-
-						return (
-							<Card
-								key={item.Id}
-								item={item}
-								{...props}
-								queryKey={["search", "category", category.value, query]}
-								userId={user?.Id}
-							/>
-						);
-					})}
-				</CardScroller>
+					return (
+						<Card
+							key={item.Id}
+							item={item}
+							{...props}
+							queryKey={["search", "category", category.value, query]}
+							userId={user?.Id}
+						/>
+					);
+				})}
+			</CardScroller>
 		</div>
 	);
 }

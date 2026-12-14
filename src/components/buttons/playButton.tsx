@@ -11,6 +11,7 @@ import type PlayResult from "@//utils/types/playResult";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Spinner } from "@/components/ui/spinner";
+import { useTranslation } from "@/i18n";
 import { cn } from "@/lib/utils";
 import { getRuntimeCompact } from "@/utils/date/time";
 import { getNextEpisode, getPlaybackInfo } from "@/utils/methods/playback";
@@ -92,6 +93,7 @@ const PlayButton = ({
 	playlistItemId = "",
 	morphRole,
 }: PlayButtonProps) => {
+	const { t } = useTranslation();
 	const morphAttrs =
 		morphRole === "source"
 			? morphSource("play", item.Id)
@@ -111,10 +113,10 @@ const PlayButton = ({
 		mutationKey: ["playButton", item?.Id, userId],
 		mutationFn: async (currentEpisodeId?: string) => {
 			if (!api) {
-				throw new Error("API is not available");
+				throw new Error(t("errors.apiUnavailable"));
 			}
 			if (!userId) {
-				throw new Error("User ID is not available");
+				throw new Error(t("errors.userIdUnavailable"));
 			}
 			if (!item.Id) {
 				throw new Error("Item ID is not available");
@@ -130,23 +132,23 @@ const PlayButton = ({
 		},
 		onSuccess: async (result: PlayResult | null) => {
 			if (!api) {
-				console.error("API is not available");
-				toast.error("API is not available");
+				console.error(t("errors.apiUnavailable"));
+				toast.error(t("errors.apiUnavailable"));
 				return;
 			}
 			if (!userId) {
-				console.error("User ID is not available");
-				toast.error("User ID is not available");
+				console.error(t("errors.userIdUnavailable"));
+				toast.error(t("errors.userIdUnavailable"));
 				return;
 			}
 			if (!result?.item?.Items?.length) {
-				console.error("No items found");
-				toast.error("No items found");
+				console.error(t("errors.noItemsFound"));
+				toast.error(t("errors.noItemsFound"));
 				return;
 			}
 			if (!result?.item?.Items?.[0]?.Id) {
-				console.error("No item ID found");
-				toast.error("No item ID found");
+				console.error(t("errors.noItemId"));
+				toast.error(t("errors.noItemId"));
 				return;
 			}
 
@@ -169,8 +171,8 @@ const PlayButton = ({
 				}
 			} else {
 				if (!result?.mediaSource?.MediaSources?.[0]?.Id) {
-					console.error("No media source ID found");
-					toast.error("No media source ID found");
+					console.error(t("errors.noMediaSourceId"));
+					toast.error(t("errors.noMediaSourceId"));
 					return;
 				}
 				const episodeIndex = result.episodeIndex;
@@ -226,10 +228,10 @@ const PlayButton = ({
 		queryKey: ["playButton", "currentEpisode", item?.Id],
 		queryFn: async () => {
 			if (!api) {
-				throw new Error("API is not available");
+				throw new Error(t("errors.apiUnavailable"));
 			}
 			if (!userId) {
-				throw new Error("User ID is not available");
+				throw new Error(t("errors.userIdUnavailable"));
 			}
 			if (!item.Id) {
 				throw new Error("Item ID is not available");
@@ -269,7 +271,7 @@ const PlayButton = ({
 			<Button
 				variant={variant}
 				size={sizeToIconButton[size]}
-				aria-label="Play"
+				aria-label={t("common.play")}
 				className={cn(size === "large" && "size-14", className)}
 				onClick={(e) => {
 					if (item.Type === "Episode") {
@@ -331,9 +333,9 @@ const PlayButton = ({
 						PLAY_ICON
 					)}
 					{currentEpisode.isPending ? (
-						"Loading..."
+						t("common.loading")
 					) : !nextEpisode ? (
-						"No episodes to watch found"
+						t("errors.noEpisodes")
 					) : (
 						<>
 							Watch S{nextEpisode.ParentIndexNumber ?? 1}E
@@ -375,14 +377,14 @@ const PlayButton = ({
 			>
 				{PLAY_ICON}
 				{item.UserData?.PlaybackPositionTicks
-					? "Continue Watching"
+					? t("home.continueWatching")
 					: item?.Type === "MusicAlbum" ||
 							item?.Type === "Audio" ||
 							item?.Type === "AudioBook" ||
 							item?.Type === "Playlist" ||
 							audio
-						? "Play Now"
-						: "Watch Now"}
+						? t("player.playNow")
+						: t("player.watchNow")}
 				<MemoizedProgress
 					value={
 						playedPercentage > 0 && playedPercentage < 100

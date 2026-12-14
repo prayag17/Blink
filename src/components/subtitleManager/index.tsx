@@ -7,8 +7,8 @@ import type {
 import { MediaStreamType } from "@jellyfin/sdk/lib/generated-client";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { isAxiosError } from "axios";
-import { toast } from "sonner";
 import React, { type ReactNode, useId, useRef, useState } from "react";
+import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -45,6 +45,7 @@ import {
 	TooltipContent,
 	TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { t, useTranslation } from "@/i18n";
 import { cn } from "@/lib/utils";
 import {
 	canDeleteSubtitle,
@@ -97,8 +98,8 @@ const describeError = (error: unknown) => {
 	if (isAxiosError(error)) {
 		const status = error.response?.status;
 		if (status === 401 || status === 403)
-			return "You don't have permission to manage subtitles on this server.";
-		if (status === 404) return "The subtitle could not be found on the server.";
+			return t("subtitleManager.error.noPermission");
+		if (status === 404) return t("subtitleManager.error.notFound");
 	}
 	return error instanceof Error ? error.message : String(error);
 };
@@ -112,13 +113,15 @@ const LanguageSelect = ({
 	value,
 	onChange,
 	cultures,
-	label = "Language",
+	label,
 }: {
 	value: string;
 	onChange: (code: string) => void;
 	cultures: CultureDto[];
 	label?: string;
 }) => {
+	const { t } = useTranslation();
+	const resolvedLabel = label ?? t("subtitleManager.language");
 	const sorted = [...cultures].sort((a, b) =>
 		(a.DisplayName ?? "").localeCompare(b.DisplayName ?? ""),
 	);
@@ -127,7 +130,7 @@ const LanguageSelect = ({
 	const id = useId();
 	return (
 		<Field>
-			<FieldLabel htmlFor={id}>{label}</FieldLabel>
+			<FieldLabel htmlFor={id}>{resolvedLabel}</FieldLabel>
 			<Select value={value} onValueChange={onChange}>
 				<SelectTrigger id={id} className="w-full">
 					<SelectValue />
@@ -159,6 +162,7 @@ const FlagFields = ({
 	meta: SubtitleMeta;
 	onChange: (patch: Partial<SubtitleMeta>) => void;
 }) => {
+	const { t } = useTranslation();
 	const id = useId();
 	return (
 		<div className="flex flex-wrap gap-6">
@@ -166,9 +170,13 @@ const FlagFields = ({
 				<Checkbox
 					id={`${id}-forced`}
 					checked={meta.isForced}
-					onCheckedChange={(checked) => onChange({ isForced: checked === true })}
+					onCheckedChange={(checked) =>
+						onChange({ isForced: checked === true })
+					}
 				/>
-				<FieldLabel htmlFor={`${id}-forced`}>Forced</FieldLabel>
+				<FieldLabel htmlFor={`${id}-forced`}>
+					{t("subtitleManager.forced")}
+				</FieldLabel>
 			</Field>
 			<Field orientation="horizontal" className="w-auto">
 				<Checkbox
@@ -178,7 +186,9 @@ const FlagFields = ({
 						onChange({ isHearingImpaired: checked === true })
 					}
 				/>
-				<FieldLabel htmlFor={`${id}-sdh`}>Hearing impaired (SDH)</FieldLabel>
+				<FieldLabel htmlFor={`${id}-sdh`}>
+					{t("subtitleManager.sdh")}
+				</FieldLabel>
 			</Field>
 		</div>
 	);
@@ -304,6 +314,7 @@ const TracksTab = ({
 	canManage,
 	onGoTo,
 }: ManagerProps) => {
+	const { t } = useTranslation();
 	const api = useApiInContext((s) => s.api);
 	const [editing, setEditing] = useState<{
 		index: number;
@@ -356,7 +367,10 @@ const TracksTab = ({
 
 	if (tracks.length === 0) {
 		return (
-			<EmptyState icon="subtitles_off" title="This item has no subtitles yet.">
+			<EmptyState
+				icon="subtitles_off"
+				title={t("subtitleManager.noSubtitlesYet")}
+			>
 				{canManage && (
 					<div className="flex gap-2">
 						<Button variant="outline" onClick={() => onGoTo("upload")}>
@@ -414,7 +428,7 @@ const TracksTab = ({
 									: "Save to this computer"
 							}
 							icon="download"
-							label="Save subtitle to this computer"
+							label={t("subtitleManager.saveToComputer")}
 							disabled={image || saveToDisk.isPending}
 							onClick={() => saveToDisk.mutate(stream)}
 						/>
@@ -422,7 +436,7 @@ const TracksTab = ({
 							<TipIconButton
 								tip="Edit language and flags (renames the file on the server)"
 								icon="edit"
-								label="Edit subtitle"
+								label={t("subtitleManager.edit")}
 								disabled={busy}
 								onClick={() =>
 									setEditing(
@@ -446,7 +460,7 @@ const TracksTab = ({
 							<TipIconButton
 								tip="Delete"
 								icon="delete"
-								label="Delete subtitle"
+								label={t("subtitleManager.delete")}
 								disabled={busy}
 								onClick={() => {
 									setEditing(undefined);
@@ -472,14 +486,28 @@ const TracksTab = ({
 					<Row
 						key={index}
 						badge={<FormatBadge label={getSubtitleFormat(stream)} />}
-						title={stream.DisplayTitle ?? stream.Title ?? `Track ${index}`}
+						title={
+							stream.DisplayTitle ??
+							stream.Title ??
+							t("subtitleManager.track", { index })
+						}
 						meta={
 							<>
 								{language && <Tag label={language} />}
-								<Tag label={stream.IsExternal ? "External" : "Embedded"} />
-								{stream.IsDefault && <Tag label="Default" color="primary" />}
-								{stream.IsForced && <Tag label="Forced" />}
-								{stream.IsHearingImpaired && <Tag label="SDH" />}
+								<Tag
+									label={
+										stream.IsExternal
+											? t("subtitleManager.external")
+											: t("subtitleManager.embedded")
+									}
+								/>
+								{stream.IsDefault && (
+									<Tag label={t("subtitleManager.default")} color="primary" />
+								)}
+								{stream.IsForced && <Tag label={t("subtitleManager.forced")} />}
+								{stream.IsHearingImpaired && (
+									<Tag label={t("subtitleManager.sdhTag")} />
+								)}
 							</>
 						}
 						actions={actions}
@@ -556,7 +584,9 @@ const UploadTab = ({
 	const pickFile = (picked: File | undefined) => {
 		if (!picked) return;
 		if (!UPLOAD_EXTENSIONS.includes(getFileExtension(picked.name))) {
-			toast.error(`Unsupported file type. Use one of: ${UPLOAD_EXTENSIONS.join(", ")}.`);
+			toast.error(
+				`Unsupported file type. Use one of: ${UPLOAD_EXTENSIONS.join(", ")}.`,
+			);
 			return;
 		}
 		const guess = guessSubtitleMeta(picked.name, cultures);
@@ -666,6 +696,7 @@ const SearchTab = ({
 	cultures,
 	defaultLanguage,
 }: ManagerProps) => {
+	const { t } = useTranslation();
 	const api = useApiInContext((s) => s.api);
 	const [language, setLanguage] = useState(defaultLanguage);
 	const [perfectMatch, setPerfectMatch] = useState(false);
@@ -747,7 +778,11 @@ const SearchTab = ({
 						Only show subtitles that match this exact release
 					</TooltipContent>
 				</Tooltip>
-				<Button type="submit" disabled={results.isFetching} className="shrink-0">
+				<Button
+					type="submit"
+					disabled={results.isFetching}
+					className="shrink-0"
+				>
 					<ButtonIcon name="search" busy={results.isFetching} />
 					Search
 				</Button>
@@ -756,7 +791,7 @@ const SearchTab = ({
 			{!submitted ? (
 				<EmptyState
 					icon="travel_explore"
-					title="Search your server's subtitle providers for this item."
+					title={t("subtitleManager.searchProviders")}
 				/>
 			) : results.isLoading ? (
 				<div className="flex justify-center py-10">
@@ -779,19 +814,26 @@ const SearchTab = ({
 							<Row
 								key={id}
 								badge={<FormatBadge label={result.Format ?? "sub"} />}
-								title={result.Name ?? "Untitled"}
+								title={result.Name ?? t("subtitleManager.untitled")}
 								meta={
 									<>
 										<span className="mr-1 text-xs text-muted-foreground">
 											{remoteMeta(result)}
 										</span>
 										{result.IsHashMatch && (
-											<Tag label="Exact match" color="primary" />
+											<Tag
+												label={t("subtitleManager.exactMatch")}
+												color="primary"
+											/>
 										)}
-										{result.Forced && <Tag label="Forced" />}
-										{result.HearingImpaired && <Tag label="SDH" />}
+										{result.Forced && (
+											<Tag label={t("subtitleManager.forced")} />
+										)}
+										{result.HearingImpaired && (
+											<Tag label={t("subtitleManager.sdhTag")} />
+										)}
 										{(result.AiTranslated || result.MachineTranslated) && (
-											<Tag label="Machine translated" />
+											<Tag label={t("subtitleManager.machineTranslated")} />
 										)}
 									</>
 								}
@@ -816,8 +858,10 @@ const SearchTab = ({
 			) : (
 				<EmptyState
 					icon="search_off"
-					title={`No ${languageName} subtitles found.`}
-					description="Searching needs a subtitle provider plugin, such as Open Subtitles, installed and set up on your server."
+					title={t("subtitleManager.noneFound", {
+						language: languageName ?? "",
+					})}
+					description={t("subtitleManager.searchNeedsPlugin")}
 				/>
 			)}
 		</div>
@@ -829,6 +873,7 @@ const SearchTab = ({
  * delete, upload and search for its subtitles.
  */
 const SubtitleManager = ({ item }: { item: BaseItemDto }) => {
+	const { t } = useTranslation();
 	const api = useApiInContext((s) => s.api);
 	const user = useCentralStore((s) => s.currentUser);
 	const queryClient = useQueryClient();
@@ -888,7 +933,7 @@ const SubtitleManager = ({ item }: { item: BaseItemDto }) => {
 					className="flex max-h-[90vh] flex-col sm:max-w-xl"
 				>
 					<DialogHeader>
-						<DialogTitle>Subtitles</DialogTitle>
+						<DialogTitle>{t("subtitleManager.title")}</DialogTitle>
 						<DialogDescription className="truncate">
 							{item.Name}
 						</DialogDescription>

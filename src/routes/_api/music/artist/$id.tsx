@@ -13,7 +13,6 @@ import React, {
 	useRef,
 	useState,
 } from "react";
-
 import LikeButton from "@/components/buttons/likeButton";
 import PlayButton from "@/components/buttons/playButton";
 import { Card } from "@/components/card/card";
@@ -22,6 +21,8 @@ import { ArtistAlbum } from "@/components/layouts/artist/artistAlbum";
 import MusicTrack from "@/components/musicTrack";
 import { ErrorNotice } from "@/components/notices/errorNotice/errorNotice";
 import ShowMoreText from "@/components/showMoreText";
+import type { TranslationKey } from "@/i18n";
+import { useTranslation } from "@/i18n";
 import { useBackdropStore } from "@/utils/store/backdrop";
 import "./artist.scss";
 
@@ -86,6 +87,7 @@ export const Route = createFileRoute("/_api/music/artist/$id")({
 });
 
 function ArtistTitlePage() {
+	const { t } = useTranslation();
 	const { id } = Route.useParams();
 	const api = Route.useRouteContext().api;
 
@@ -159,9 +161,15 @@ function ArtistTitlePage() {
 	});
 
 	const artistTabs = [
-		{ title: "Discography", data: artistDiscography },
-		{ title: "Songs", data: artistSongs },
-		{ title: "Appearances", data: artistAppearances },
+		{
+			titleKey: "artist.discography" as TranslationKey,
+			data: artistDiscography,
+		},
+		{ titleKey: "library.view.songs" as TranslationKey, data: artistSongs },
+		{
+			titleKey: "artist.appearances" as TranslationKey,
+			data: artistAppearances,
+		},
 	];
 	const [activeArtistTab, setActiveArtistTab] = useState(0);
 
@@ -253,23 +261,23 @@ function ArtistTitlePage() {
 						<div className="flex flex-row" style={{ gap: "1em" }}>
 							<Tooltip>
 								<TooltipTrigger asChild>
-								<span className="inline-flex">
-									<Button
-										variant="ghost"
-										size="icon-round"
-										aria-label="Shuffle"
-										disabled={!artistSongs.data?.Items?.length}
-										onClick={() =>
-											shuffleAndPlay(
-												artistSongs.data?.Items ?? [],
-												user?.Id,
-												api,
-											)
-										}
-									>
-										<span className="material-symbols-rounded">shuffle</span>
-									</Button>
-								</span>
+									<span className="inline-flex">
+										<Button
+											variant="ghost"
+											size="icon-round"
+											aria-label={t("common.shuffle")}
+											disabled={!artistSongs.data?.Items?.length}
+											onClick={() =>
+												shuffleAndPlay(
+													artistSongs.data?.Items ?? [],
+													user?.Id,
+													api,
+												)
+											}
+										>
+											<span className="material-symbols-rounded">shuffle</span>
+										</Button>
+									</span>
 								</TooltipTrigger>
 								<TooltipContent>Shuffle</TooltipContent>
 							</Tooltip>
@@ -316,7 +324,7 @@ function ArtistTitlePage() {
 					>
 						{item.data.PremiereDate && (
 							<div>
-								<h2 className="text-2xl">Born</h2>
+								<h2 className="text-2xl">{t("common.born")}</h2>
 								<p className="opacity-80">
 									{new Date(item.data.PremiereDate).toDateString()}
 								</p>
@@ -324,7 +332,7 @@ function ArtistTitlePage() {
 						)}
 						{item.data.EndDate && (
 							<div>
-								<h2 className="mt-4 text-2xl">Death</h2>
+								<h2 className="mt-4 text-2xl">{t("common.death")}</h2>
 								<p className="opacity-80">
 									{new Date(item.data.EndDate).toDateString()}
 								</p>
@@ -346,16 +354,19 @@ function ArtistTitlePage() {
 								setActiveArtistTab(newVal);
 							}}
 						>
-							<TabsList variant="line" className="max-w-full justify-start overflow-x-auto">
+							<TabsList
+								variant="line"
+								className="max-w-full justify-start overflow-x-auto"
+							>
 								{artistTabs.map((tab, index) => {
 									return (
 										<TabsTrigger
-											key={tab.title}
+											key={tab.titleKey}
 											value={String(index)}
 											className="flex-none px-4"
 											disabled={tab.data.data?.TotalRecordCount === 0}
 										>
-											{tab.title}
+											{t(tab.titleKey)}
 										</TabsTrigger>
 									);
 								})}

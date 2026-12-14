@@ -8,7 +8,13 @@ import {
 	FieldLabel,
 	FieldSeparator,
 } from "@/components/ui/field";
-import { Item, ItemActions, ItemContent, ItemMedia, ItemTitle } from "@/components/ui/item";
+import {
+	Item,
+	ItemActions,
+	ItemContent,
+	ItemMedia,
+	ItemTitle,
+} from "@/components/ui/item";
 import {
 	Popover,
 	PopoverContent,
@@ -24,6 +30,7 @@ import {
 	SelectValue,
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
+import { useTranslation } from "@/i18n";
 import { useApiInContext } from "@/utils/store/api";
 import {
 	changeAudioTrack,
@@ -33,6 +40,7 @@ import {
 
 /** The cog button in the video player and the settings popover it opens. */
 const VideoPlayerSettingsMenu = () => {
+	const { t } = useTranslation();
 	const [open, setOpen] = useState(false);
 	const [view, setView] = useState<"main" | "subtitleStyle">("main");
 
@@ -102,7 +110,9 @@ const VideoPlayerSettingsMenu = () => {
 							>
 								<span className="material-symbols-rounded">arrow_back</span>
 							</Button>
-							<PopoverTitle className="text-base">Subtitle appearance</PopoverTitle>
+							<PopoverTitle className="text-base">
+								Subtitle appearance
+							</PopoverTitle>
 						</div>
 						<SubtitleStyleEditor />
 					</>
@@ -111,7 +121,9 @@ const VideoPlayerSettingsMenu = () => {
 						<PopoverTitle className="sr-only">Player settings</PopoverTitle>
 						<FieldGroup className="gap-4">
 							<Field data-disabled={audioTackIsChanging || undefined}>
-								<FieldLabel htmlFor="player-audio-track">Audio</FieldLabel>
+								<FieldLabel htmlFor="player-audio-track">
+									{t("item.tracks.audio")}
+								</FieldLabel>
 								<Select
 									value={
 										mediaSource.audio?.track !== undefined
@@ -127,7 +139,10 @@ const VideoPlayerSettingsMenu = () => {
 									<SelectContent position="popper">
 										<SelectGroup>
 											{mediaSource.audio?.allTracks?.map((track) => (
-												<SelectItem key={track.Index} value={String(track.Index)}>
+												<SelectItem
+													key={track.Index}
+													value={String(track.Index)}
+												>
 													{track.DisplayTitle}
 												</SelectItem>
 											))}
@@ -142,7 +157,9 @@ const VideoPlayerSettingsMenu = () => {
 									undefined
 								}
 							>
-								<FieldLabel htmlFor="player-subtitle-track">Subtitles</FieldLabel>
+								<FieldLabel htmlFor="player-subtitle-track">
+									Subtitles
+								</FieldLabel>
 								<Select
 									value={
 										mediaSource.subtitle?.track !== undefined
@@ -150,16 +167,23 @@ const VideoPlayerSettingsMenu = () => {
 											: undefined
 									}
 									onValueChange={handleSubtitleChange}
-									disabled={mediaSource.subtitle?.track === -2 || subtitleIsChanging}
+									disabled={
+										mediaSource.subtitle?.track === -2 || subtitleIsChanging
+									}
 								>
 									<SelectTrigger id="player-subtitle-track" className="w-full">
-										<SelectValue placeholder="Subtitles" />
+										<SelectValue placeholder={t("player.subtitles")} />
 									</SelectTrigger>
 									<SelectContent position="popper">
 										<SelectGroup>
-											<SelectItem value="-1">No Subtitle</SelectItem>
+											<SelectItem value="-1">
+												{t("item.tracks.noSubtitle")}
+											</SelectItem>
 											{mediaSource.subtitle?.allTracks?.map((track) => (
-												<SelectItem key={track.Index} value={String(track.Index)}>
+												<SelectItem
+													key={track.Index}
+													value={String(track.Index)}
+												>
 													{track.DisplayTitle}
 												</SelectItem>
 											))}
@@ -179,13 +203,15 @@ const VideoPlayerSettingsMenu = () => {
 										<ItemTitle>Subtitle appearance</ItemTitle>
 									</ItemContent>
 									<ItemActions>
-										<span className="material-symbols-rounded">chevron_right</span>
+										<span className="material-symbols-rounded">
+											chevron_right
+										</span>
 									</ItemActions>
 								</button>
 							</Item>
 							<Field orientation="horizontal" className="px-3 py-2">
 								<FieldLabel htmlFor="player-stats-for-nerds" className="flex-1">
-									Stats for Nerds
+									{t("player.stats.title")}
 								</FieldLabel>
 								<Switch
 									id="player-stats-for-nerds"

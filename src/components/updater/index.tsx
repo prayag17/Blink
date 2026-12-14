@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import blinkIcon from "@/assets/icon.svg";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
+import { useTranslation } from "@/i18n";
 
 type Phase = "idle" | "downloading" | "installing";
 
@@ -18,6 +19,7 @@ const formatMB = (bytes: number) => (bytes / 1024 / 1024).toFixed(1);
  * usable while the update downloads.
  */
 export default function Updater() {
+	const { t } = useTranslation();
 	const titleId = useId();
 	const [update, setUpdate] = useState<Update | null>(null);
 	const [dismissed, setDismissed] = useState(false);
@@ -56,10 +58,10 @@ export default function Updater() {
 			await relaunch();
 		} catch (error) {
 			console.error(error);
-			toast.error(`Couldn't update Blink. ${error}`);
+			toast.error(t("updater.couldntUpdate", { error: `${error}` }));
 			setPhase("idle");
 		}
-	}, [update]);
+	}, [update, t]);
 
 	if (!update || dismissed || (onPlayer && phase === "idle")) return null;
 
@@ -68,16 +70,19 @@ export default function Updater() {
 		total > 0 ? Math.min(100, Math.round((downloaded / total) * 100)) : null;
 
 	let status: React.ReactNode;
-	if (phase === "installing") status = "Installing. Blink will restart.";
+	if (phase === "installing") status = t("updater.installing");
 	else if (phase === "downloading")
 		status =
 			total > 0
-				? `${formatMB(downloaded)} of ${formatMB(total)} MB`
-				: "Downloading…";
+				? t("updater.downloadProgress", {
+						downloaded: formatMB(downloaded),
+						total: formatMB(total),
+					})
+				: t("updater.downloading");
 	else
 		status = (
 			<>
-				You have {update.currentVersion}.{" "}
+				{t("updater.youHave", { version: update.currentVersion })}{" "}
 				<button
 					type="button"
 					onClick={() =>
@@ -87,7 +92,7 @@ export default function Updater() {
 					}
 					className="cursor-pointer text-foreground underline-offset-4 hover:underline focus-visible:underline focus-visible:outline-none"
 				>
-					What's new
+					{t("updater.whatsNew")}
 				</button>
 			</>
 		);
@@ -101,7 +106,7 @@ export default function Updater() {
 				<img src={blinkIcon} alt="" className="mt-0.5 size-9 shrink-0" />
 				<div className="flex min-w-0 flex-1 flex-col gap-0.5">
 					<h2 id={titleId} className="text-sm font-semibold">
-						Version {update.version} is available
+						{t("updater.versionAvailable", { version: update.version })}
 					</h2>
 					<p
 						className="text-xs text-muted-foreground tabular-nums"
@@ -114,7 +119,7 @@ export default function Updater() {
 					<Button
 						variant="ghost"
 						size="icon-sm"
-						aria-label="Dismiss"
+						aria-label={t("updater.dismiss")}
 						onClick={() => setDismissed(true)}
 						className="-mt-1 -mr-1 shrink-0 text-muted-foreground"
 					>
@@ -126,16 +131,16 @@ export default function Updater() {
 			{busy ? (
 				<Progress
 					value={phase === "installing" ? 100 : (percent ?? 0)}
-					aria-label="Update progress"
+					aria-label={t("updater.updateProgress")}
 					className="mt-4 h-1"
 				/>
 			) : (
 				<div className="mt-4 flex justify-end gap-2">
 					<Button variant="ghost" size="sm" onClick={() => setDismissed(true)}>
-						Later
+						{t("updater.later")}
 					</Button>
 					<Button size="sm" onClick={install}>
-						Update and restart
+						{t("updater.updateAndRestart")}
 					</Button>
 				</div>
 			)}

@@ -10,11 +10,13 @@ import {
 	DropdownMenuSeparator,
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { useTranslation } from "@/i18n";
 import useSignOut from "@/utils/hooks/useSignOut";
 import { useApiInContext } from "@/utils/store/api";
 import { useCentralStore } from "@/utils/store/central";
 
 export const UserAvatarMenu = () => {
+	const { t } = useTranslation();
 	const api = useApiInContext((s) => s.api);
 	const user = useCentralStore((s) => s.currentUser);
 	const navigate = useNavigate();
@@ -49,11 +51,15 @@ export const UserAvatarMenu = () => {
 					)}
 				</Button>
 			</DropdownMenuTrigger>
-			<DropdownMenuContent align="end" sideOffset={12} className="w-auto min-w-44">
+			<DropdownMenuContent
+				align="end"
+				sideOffset={12}
+				className="w-auto min-w-44"
+			>
 				<DropdownMenuGroup>
 					<DropdownMenuItem onSelect={handleLogout}>
 						<span className="material-symbols-rounded">logout</span>
-						Logout
+						{t("common.logout")}
 					</DropdownMenuItem>
 				</DropdownMenuGroup>
 				<DropdownMenuSeparator />
@@ -62,11 +68,13 @@ export const UserAvatarMenu = () => {
 						onSelect={() => navigate({ to: "/settings/preferences" })}
 					>
 						<span className="material-symbols-rounded">tune</span>
-						Preferences
+						{t("settings.preferences")}
 					</DropdownMenuItem>
-					<DropdownMenuItem onSelect={() => navigate({ to: "/settings/about" })}>
+					<DropdownMenuItem
+						onSelect={() => navigate({ to: "/settings/about" })}
+					>
 						<span className="material-symbols-rounded">info</span>
-						About
+						{t("nav.about")}
 					</DropdownMenuItem>
 				</DropdownMenuGroup>
 			</DropdownMenuContent>

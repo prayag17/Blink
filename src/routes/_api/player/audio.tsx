@@ -31,6 +31,8 @@ import {
 	TooltipContent,
 	TooltipTrigger,
 } from "@/components/ui/tooltip";
+import type { TranslationKey } from "@/i18n";
+import { useTranslation } from "@/i18n";
 import { secToTicks, ticksToSec } from "@/utils/date/time";
 import { getItemQueryOptions } from "@/utils/queries/items";
 import { useApiInContext } from "@/utils/store/api";
@@ -52,10 +54,10 @@ export const Route = createFileRoute("/_api/player/audio")({
 	component: AudioPlayerRoute,
 });
 
-const repeatLabels: Record<RepeatMode, string> = {
-	off: "Repeat off",
-	all: "Repeat all",
-	one: "Repeat one",
+const repeatLabels: Record<RepeatMode, TranslationKey> = {
+	off: "player.repeat.off",
+	all: "player.repeat.all",
+	one: "player.repeat.one",
 };
 
 /** Artists (linked) and album (linked) for the current track. */
@@ -94,6 +96,7 @@ const TrackSubtitle = ({ item }: { item: BaseItemDto }) => {
 };
 
 function AudioPlayerRoute() {
+	const { t } = useTranslation();
 	const api = useApiInContext((s) => s.api);
 	const user = useCentralStore((s) => s.currentUser);
 	const navigate = useNavigate();
@@ -189,7 +192,7 @@ function AudioPlayerRoute() {
 							<ItemImage
 								itemId={item?.Id}
 								tag={imageTag}
-								alt={item?.Name ?? "Album art"}
+								alt={item?.Name ?? t("player.albumArt")}
 								blurhash={item?.ImageBlurHashes?.Primary?.[imageTag]}
 								priority
 							/>
@@ -231,13 +234,13 @@ function AudioPlayerRoute() {
 										size="icon-round"
 										onClick={shuffleUpcoming}
 										disabled={!hasUpcoming}
-										aria-label="Shuffle upcoming"
+										aria-label={t("player.shuffleUpcoming")}
 									>
 										<span className="material-symbols-rounded">shuffle</span>
 									</Button>
 								</span>
 							</TooltipTrigger>
-							<TooltipContent>Shuffle upcoming</TooltipContent>
+							<TooltipContent>{t("player.shuffleUpcoming")}</TooltipContent>
 						</Tooltip>
 						<PlayerControls
 							playing={playing}
@@ -250,7 +253,7 @@ function AudioPlayerRoute() {
 									variant="ghost"
 									size="icon-round"
 									onClick={cycleRepeatMode}
-									aria-label={repeatLabels[repeatMode]}
+									aria-label={t(repeatLabels[repeatMode])}
 									className={repeatMode !== "off" ? "is-active" : undefined}
 								>
 									<span className="material-symbols-rounded">
@@ -258,7 +261,7 @@ function AudioPlayerRoute() {
 									</span>
 								</Button>
 							</TooltipTrigger>
-							<TooltipContent>{repeatLabels[repeatMode]}</TooltipContent>
+							<TooltipContent>{t(repeatLabels[repeatMode])}</TooltipContent>
 						</Tooltip>
 					</div>
 
@@ -276,7 +279,7 @@ function AudioPlayerRoute() {
 								<Button
 									variant="ghost"
 									size="icon-round"
-									aria-label="More options"
+									aria-label={t("player.moreOptions")}
 								>
 									<span className="material-symbols-rounded">more_horiz</span>
 								</Button>
@@ -299,7 +302,7 @@ function AudioPlayerRoute() {
 										}}
 									>
 										<span className="material-symbols-rounded">album</span>
-										Go to album
+										{t("player.goToAlbum")}
 									</DropdownMenuItem>
 									<DropdownMenuItem
 										disabled={!artistId}
@@ -313,13 +316,13 @@ function AudioPlayerRoute() {
 										}}
 									>
 										<span className="material-symbols-rounded">person</span>
-										Go to artist
+										{t("player.goToArtist")}
 									</DropdownMenuItem>
 									<DropdownMenuItem onSelect={() => setStatsOpen(true)}>
 										<span className="material-symbols-rounded">
 											query_stats
 										</span>
-										Stats for nerds
+										{t("player.stats.titleLower")}
 									</DropdownMenuItem>
 								</DropdownMenuGroup>
 							</DropdownMenuContent>
@@ -329,7 +332,7 @@ function AudioPlayerRoute() {
 
 				<aside
 					className={`audio-side ${hasLyrics ? "has-lyrics" : ""}`}
-					aria-label="Lyrics and queue"
+					aria-label={t("player.lyricsAndQueue")}
 				>
 					{hasLyrics && (
 						<div className="audio-side-lyrics">
@@ -350,7 +353,7 @@ function AudioPlayerRoute() {
 			<Dialog open={statsOpen} onOpenChange={setStatsOpen}>
 				<DialogContent className="sm:max-w-xl">
 					<DialogHeader>
-						<DialogTitle>Stats for nerds</DialogTitle>
+						<DialogTitle>{t("player.stats.titleLower")}</DialogTitle>
 					</DialogHeader>
 					<StatsPanel item={item} audioRef={audioPlayerRef} />
 				</DialogContent>
