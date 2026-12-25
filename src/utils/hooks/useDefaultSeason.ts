@@ -1,205 +1,127 @@
-import type { BaseItemDtoQueryResult } from "@jellyfin/sdk/lib/generated-client";
-import type { UseQueryResult, useQuery } from "@tanstack/react-query";
-import type React from "react";
-import { useEffect, useState } from "react";
+import type {
+	BaseItemDto,
+	BaseItemDtoQueryResult,
+} from "@jellyfin/sdk/lib/generated-client";
+import type { UseQueryResult } from "@tanstack/react-query";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 /**
- * Custom hook for selecting and managing the default season for a TV series.
- * Handles season selection logic including:
- * - Restoring previously selected season from sessionStorage
- * - Auto-selecting the first unwatched regular season (prioritizes regular seasons over specials)
- * - Only falls back to special seasons if no regular seasons exist
- * - Properly handles the case where some episodes in special seasons are watched
+ * Selects and remembers the season shown on a series page.
+ *
+ * - A season the user explicitly asked for (e.g. clicked a season card) wins
+ *   on first load.
+ * - Otherwise the season saved in sessionStorage is restored as-is, so coming
+ *   back to the page shows the season the user left on.
+ * - With nothing saved, the first regular season that isn't fully watched is
+ *   picked (specials only when there are no regular seasons).
+ * - The page only advances on its own when the shown season *becomes* fully
+ *   watched (it was unfinished the last time it was seen). Browsing an
+ *   already-watched season never moves the selection.
  */
+
+const isSeasonComplete = (season: BaseItemDto | undefined) =>
+	Boolean(
+		season?.UserData?.Played ||
+			(season?.UserData?.PlayedPercentage ?? 0) >= 100,
+	);
+
+const isRegularSeason = (season: BaseItemDto) =>
+	season.IndexNumber != null && season.IndexNumber !== 0;
+
+/** Index of the first regular season not fully watched, else a sensible fallback. */
+const getDefaultSeasonIndex = (seasons: BaseItemDto[]) => {
+	const regular = seasons
+		.map((season, index) => ({ season, index }))
+		.filter(({ season }) => isRegularSeason(season));
+
+	if (regular.length > 0) {
+		const unwatched = regular.find(({ season }) => !isSeasonComplete(season));
+		return (unwatched ?? regular[regular.length - 1]).index;
+	}
+	return 0;
+};
+
+/** Index of the regular season after `index`, or `index` when there is none. */
+const getNextRegularSeasonIndex = (seasons: BaseItemDto[], index: number) => {
+	for (let i = index + 1; i < seasons.length; i++) {
+		if (isRegularSeason(seasons[i])) return i;
+	}
+	return index;
+};
 
 function useDefaultSeason(
 	seasons: UseQueryResult<BaseItemDtoQueryResult | null, unknown>,
 	itemId: string | undefined,
 	/** A season the user explicitly asked for (e.g. clicked a season card). */
 	requestedSeasonId?: string,
-): [number, React.Dispatch<React.SetStateAction<number>>] {
+): [number, (index: number) => void] {
+	const indexKey = `season-${itemId}`;
+	const completeKey = `season-${itemId}-complete`;
+
 	const [currentSeason, setCurrentSeason] = useState<number>(() => {
-		const result = sessionStorage.getItem(`season-${itemId}`);
-		return result ? Number(result) : 0;
+		const saved = Number(sessionStorage.getItem(indexKey));
+		return Number.isInteger(saved) && saved >= 0 ? saved : 0;
 	});
+	const hasInitialized = useRef(false);
 
-	// Track if this is the initial load to avoid switching during episode updates
-	const [hasInitialized, setHasInitialized] = useState(false);
+	const items = seasons.data?.Items;
+
+	const persist = useCallback(
+		(index: number, complete: boolean) => {
+			sessionStorage.setItem(indexKey, index.toString());
+			sessionStorage.setItem(completeKey, complete ? "1" : "0");
+		},
+		[indexKey, completeKey],
+	);
+
 	useEffect(() => {
-		if (seasons.isSuccess && seasons.data?.Items) {
-			const savedSeason = sessionStorage.getItem(`season-${itemId}`);
+		if (!seasons.isSuccess || !items || items.length === 0) return;
 
-			// Always re-evaluate the best season based on viewing progress
-			let defaultSeasonIndex = 0;
+		const requestedIndex = requestedSeasonId
+			? items.findIndex((s) => s.Id === requestedSeasonId)
+			: -1;
+		const savedIndex = Number(sessionStorage.getItem(indexKey) ?? Number.NaN);
+		const hasSavedIndex =
+			Number.isInteger(savedIndex) &&
+			savedIndex >= 0 &&
+			savedIndex < items.length;
 
-			// Map all seasons with their original index
-			const allSeasonsWithIndex = seasons.data.Items.map(
-				(season, index: number) => ({
-					...season,
-					originalIndex: index,
-				}),
-			);
-
-			// Separate regular seasons (not specials) and special seasons
-			const regularSeasons = allSeasonsWithIndex.filter(
-				(season) => season.IndexNumber !== 0 && season.IndexNumber != null,
-			);
-			const specialSeasons = allSeasonsWithIndex.filter(
-				(season) => season.IndexNumber === 0,
-			);
-
-			// Find the optimal season based on viewing progress
-			if (regularSeasons.length > 0) {
-				let targetSeason = regularSeasons[0];
-
-				// Look for the first season that isn't fully watched
-				for (const season of regularSeasons) {
-					// A season is considered "unwatched" if:
-					// 1. The season itself isn't marked as played, AND
-					// 2. The season has a play percentage less than 100%
-					const isSeasonFullyWatched =
-						season.UserData?.Played ||
-						(season.UserData?.PlayedPercentage &&
-							season.UserData.PlayedPercentage >= 100);
-
-					if (!isSeasonFullyWatched) {
-						targetSeason = season;
-						break;
-					}
-				}
-
-				// If the selected season is still fully watched, try to move to the next one
-				const isTargetFullyWatched =
-					targetSeason.UserData?.Played ||
-					(targetSeason.UserData?.PlayedPercentage &&
-						targetSeason.UserData.PlayedPercentage >= 100);
-
-				if (isTargetFullyWatched) {
-					const currentIndex = regularSeasons.findIndex(
-						(s) => s.Id === targetSeason.Id,
-					);
-					const nextSeasonIndex = currentIndex + 1;
-					if (nextSeasonIndex < regularSeasons.length) {
-						targetSeason = regularSeasons[nextSeasonIndex];
-					}
-					// If we're at the last season and it's fully watched, stay on it
-				}
-
-				defaultSeasonIndex = targetSeason.originalIndex;
+		let next: number;
+		if (!hasInitialized.current && requestedIndex >= 0) {
+			next = requestedIndex;
+		} else if (hasSavedIndex) {
+			next = savedIndex;
+			// Advance only when the season was just finished, not when the user
+			// is simply looking at a season they had already watched.
+			const wasComplete = sessionStorage.getItem(completeKey) === "1";
+			if (!wasComplete && isSeasonComplete(items[savedIndex])) {
+				next = getNextRegularSeasonIndex(items, savedIndex);
 			}
-			// Only fall back to special seasons if no regular seasons exist
-			else if (specialSeasons.length > 0) {
-				// For special seasons, just pick the first one
-				defaultSeasonIndex = specialSeasons[0].originalIndex;
-			}
-
-			const requestedIndex = requestedSeasonId
-				? allSeasonsWithIndex.findIndex((s) => s.Id === requestedSeasonId)
-				: -1;
-
-			// An explicitly requested season wins on first load.
-			if (!hasInitialized && requestedIndex >= 0) {
-				setCurrentSeason(requestedIndex);
-				sessionStorage.setItem(`season-${itemId}`, requestedIndex.toString());
-			}
-			// Smart season selection logic
-			else if (savedSeason) {
-				const savedSeasonNumber = Number(savedSeason);
-				const currentSeasonData = allSeasonsWithIndex[savedSeasonNumber];
-
-				// Check if user is currently in a special season
-				const isInSpecialSeason = currentSeasonData?.IndexNumber === 0;
-
-				// Check if current season is fully complete
-				const isCurrentSeasonComplete =
-					currentSeasonData?.UserData?.Played ||
-					(currentSeasonData?.UserData?.PlayedPercentage &&
-						currentSeasonData.UserData.PlayedPercentage >= 100);
-
-				if (isInSpecialSeason) {
-					// For special seasons: advance to regular seasons if specials are complete
-					if (isCurrentSeasonComplete && regularSeasons.length > 0) {
-						// Special season is done, move to optimal regular season
-						setCurrentSeason(defaultSeasonIndex);
-						sessionStorage.setItem(
-							`season-${itemId}`,
-							defaultSeasonIndex.toString(),
-						);
-					} else if (!hasInitialized && regularSeasons.length > 0) {
-						// Initial load: prioritize regular seasons over specials
-						setCurrentSeason(defaultSeasonIndex);
-						sessionStorage.setItem(
-							`season-${itemId}`,
-							defaultSeasonIndex.toString(),
-						);
-					} else {
-						// Stay in specials (either no regular seasons or specials not complete)
-						setCurrentSeason(savedSeasonNumber);
-					}
-				} else {
-					// For regular seasons: advance to next season if current is complete
-					if (isCurrentSeasonComplete) {
-						// Find next season after current
-						const currentRegularIndex = regularSeasons.findIndex(
-							(s: { originalIndex: number }) =>
-								s.originalIndex === savedSeasonNumber,
-						);
-						if (
-							currentRegularIndex >= 0 &&
-							currentRegularIndex < regularSeasons.length - 1
-						) {
-							// Move to next regular season
-							const nextSeason = regularSeasons[currentRegularIndex + 1];
-							setCurrentSeason(nextSeason.originalIndex);
-							sessionStorage.setItem(
-								`season-${itemId}`,
-								nextSeason.originalIndex.toString(),
-							);
-						} else {
-							// At last season or use calculated optimal
-							setCurrentSeason(defaultSeasonIndex);
-							sessionStorage.setItem(
-								`season-${itemId}`,
-								defaultSeasonIndex.toString(),
-							);
-						}
-					} else if (
-						!hasInitialized &&
-						savedSeasonNumber !== defaultSeasonIndex
-					) {
-						// Initial load: use calculated optimal season
-						setCurrentSeason(defaultSeasonIndex);
-						sessionStorage.setItem(
-							`season-${itemId}`,
-							defaultSeasonIndex.toString(),
-						);
-					} else {
-						// Stay in current season
-						setCurrentSeason(savedSeasonNumber);
-					}
-				}
-			} else {
-				// No saved season, use the calculated default
-				setCurrentSeason(defaultSeasonIndex);
-				sessionStorage.setItem(
-					`season-${itemId}`,
-					defaultSeasonIndex.toString(),
-				);
-			}
-
-			// Mark as initialized after first run
-			if (!hasInitialized) {
-				setHasInitialized(true);
-			}
+		} else {
+			next = getDefaultSeasonIndex(items);
 		}
+
+		hasInitialized.current = true;
+		setCurrentSeason(next);
+		persist(next, isSeasonComplete(items[next]));
 	}, [
 		seasons.isSuccess,
-		seasons.data?.Items,
-		itemId,
-		hasInitialized,
+		items,
 		requestedSeasonId,
+		indexKey,
+		completeKey,
+		persist,
 	]);
-	return [currentSeason, setCurrentSeason];
+
+	const selectSeason = useCallback(
+		(index: number) => {
+			setCurrentSeason(index);
+			persist(index, isSeasonComplete(items?.[index]));
+		},
+		[items, persist],
+	);
+
+	return [currentSeason, selectSeason];
 }
 
 export default useDefaultSeason;

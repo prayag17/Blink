@@ -190,10 +190,6 @@ const SeriesView = ({ item }: { item: BaseItemDto }) => {
 									const seasonIndex = Number(value);
 									if (Number.isFinite(seasonIndex)) {
 										setCurrentSeason(seasonIndex);
-										sessionStorage.setItem(
-											`season-${id}`,
-											seasonIndex.toString(),
-										);
 									}
 								}}
 							>
