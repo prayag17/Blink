@@ -89,6 +89,11 @@ export const getLibraryItemsQueryOptions = (
 				if (f?.isFavorite) filtersArray.push(ItemFilter.IsFavorite);
 				return filtersArray;
 			};
+			// SD means "not HD"; selecting both matches either, so send nothing.
+			const buildIsHd = (f: typeof filters) => {
+				if (!!f?.isSD === !!f?.isHD) return undefined;
+				return !!f?.isHD;
+			};
 			let result: { data: BaseItemDtoQueryResult };
 			if (currentViewType === "MusicArtist") {
 				result = await getArtistApi(api).getAlbumArtists({
@@ -130,7 +135,7 @@ export const getLibraryItemsQueryOptions = (
 					hasThemeSong: filters?.hasThemeSong ? true : undefined,
 					hasThemeVideo: filters?.hasThemeVideo ? true : undefined,
 					videoTypes: buildVideoTypes(videoTypesState),
-					isHd: filters?.isSD ? true : filters?.isHD || undefined,
+					isHd: buildIsHd(filters),
 					is4K: filters?.is4K || undefined,
 					is3D: filters?.is3D || undefined,
 					enableUserData: true,
@@ -158,7 +163,7 @@ export const getLibraryItemsQueryOptions = (
 					hasThemeSong: filters?.hasThemeSong ? true : undefined,
 					hasThemeVideo: filters?.hasThemeVideo ? true : undefined,
 					videoTypes: buildVideoTypes(videoTypesState),
-					isHd: filters?.isSD ? true : filters?.isHD || undefined,
+					isHd: buildIsHd(filters),
 					is4K: filters?.is4K || undefined,
 					is3D: filters?.is3D || undefined,
 					enableUserData: true,
