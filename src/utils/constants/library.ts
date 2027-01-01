@@ -253,18 +253,22 @@ export const getDefaultSortByForCollectionType = (
 		: option?.value || ItemSortBy.SortName;
 };
 
+export const FILTER_KEYS = [
+	"isPlayed",
+	"isUnPlayed",
+	"isResumable",
+	"isFavorite",
+	"hasSubtitles",
+	"hasTrailer",
+	"hasSpecialFeature",
+	"hasThemeSong",
+	"hasThemeVideo",
+	"isSD",
+	"isHD",
+	"is4K",
+	"is3D",
+] as const;
 
-export type FILTERS =
-	| "isPlayed"
-	| "isUnPlayed"
-	| "isResumable"
-	| "isFavorite"
-	| "hasSubtitles"
-	| "hasTrailer"
-	| "hasSpecialFeature"
-	| "hasThemeSong"
-	| "hasThemeVideo"
-	| "isSD"
-	| "isHD"
-	| "is4K"
-	| "is3D";
+export type FILTERS = (typeof FILTER_KEYS)[number];
+
+export const VIDEO_TYPE_KEYS = ["BluRay", "Dvd", "Iso", "VideoFile"] as const;
