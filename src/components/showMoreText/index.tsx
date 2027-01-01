@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { useTranslation } from "@/i18n";
 
 const ShowMoreText = ({
 	content,
@@ -10,6 +11,7 @@ const ShowMoreText = ({
 	collapsedLines: number;
 	extraProps?: Record<string, any>;
 }) => {
+	const { t } = useTranslation();
 	const [displayFull, setDisplayFull] = useState(false);
 	const [isOverflowing, setIsOverflowing] = useState(false);
 	const textRef = useRef<HTMLParagraphElement>(null);
@@ -22,10 +24,7 @@ const ShowMoreText = ({
 		}
 	}, []);
 	return (
-		<div
-			{...extraProps}
-			className="flex flex-col items-end gap-4 opacity-80"
-		>
+		<div {...extraProps} className="flex flex-col items-end gap-4 opacity-80">
 			<p
 				ref={textRef}
 				key={displayFull ? "full" : "collapsed"}
@@ -43,7 +42,7 @@ const ShowMoreText = ({
 					variant="outline"
 					onClick={() => setDisplayFull((state) => !state)}
 				>
-					{displayFull ? "Show less" : "Show more"}
+					{displayFull ? t("common.showLess") : t("common.showMore")}
 				</Button>
 			)}
 		</div>

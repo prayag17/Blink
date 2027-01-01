@@ -8,6 +8,7 @@ import {
 	CardHeader,
 	CardTitle,
 } from "@/components/ui/card";
+import { useTranslation } from "@/i18n";
 import { usePlaybackStore } from "@/utils/store/playback";
 
 interface StatsForNerdsProps {
@@ -15,6 +16,7 @@ interface StatsForNerdsProps {
 }
 
 const StatsForNerds = ({ playerRef }: StatsForNerdsProps) => {
+	const { t } = useTranslation();
 	const {
 		showStatsForNerds,
 		toggleShowStatsForNerds,
@@ -99,7 +101,7 @@ const StatsForNerds = ({ playerRef }: StatsForNerdsProps) => {
 			className="glass absolute top-8 left-8 z-100 max-w-[400px] font-mono text-xs text-white"
 		>
 			<CardHeader>
-				<CardTitle className="font-bold">Stats for Nerds</CardTitle>
+				<CardTitle className="font-bold">{t("player.stats.title")}</CardTitle>
 				<CardAction>
 					<Button
 						variant="ghost"
@@ -112,29 +114,39 @@ const StatsForNerds = ({ playerRef }: StatsForNerdsProps) => {
 				</CardAction>
 			</CardHeader>
 			<CardContent className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2">
-				<span>Video ID:</span> <span>{itemId}</span>
-				<span>Media Source ID:</span> <span>{mediaSourceId}</span>
-				<span>Play Session ID:</span> <span>{playsessionId}</span>
-				<span>Playback Method:</span> <span>{mediaSource.playMethod}</span>
-				<span>Container:</span> <span>{mediaSource.container}</span>
-				<span>Video Codec:</span> <span>{mediaSource.videoCodec}</span>
-				<span>Audio Codec:</span> <span>{mediaSource.audioCodec}</span>
-				<span>Bitrate:</span>{" "}
+				<span>{t("player.stats.videoId")}</span> <span>{itemId}</span>
+				<span>{t("player.stats.mediaSourceId")}</span>{" "}
+				<span>{mediaSourceId}</span>
+				<span>{t("player.stats.playSessionId")}</span>{" "}
+				<span>{playsessionId}</span>
+				<span>{t("player.stats.playbackMethod")}</span>{" "}
+				<span>{mediaSource.playMethod}</span>
+				<span>{t("player.stats.containerColon")}</span>{" "}
+				<span>{mediaSource.container}</span>
+				<span>{t("player.stats.videoCodec")}</span>{" "}
+				<span>{mediaSource.videoCodec}</span>
+				<span>{t("player.stats.audioCodec")}</span>{" "}
+				<span>{mediaSource.audioCodec}</span>
+				<span>{t("player.stats.bitrateColon")}</span>{" "}
 				<span>
 					{mediaSource.bitrate
 						? `${(mediaSource.bitrate / 1000000).toFixed(2)} Mbps`
 						: "-"}
 				</span>
-				<span>Stream URL:</span>{" "}
+				<span>{t("player.stats.streamUrl")}</span>{" "}
 				<span className="break-all">{playbackStream}</span>
-				<span>Resolution:</span> <span>{videoStats.resolution}</span>
-				<span>Volume:</span> <span>{Math.round(volume * 100)}%</span>
-				<span>Buffer Health:</span> <span>{videoStats.buffered}</span>
-				<span>Dropped Frames:</span>{" "}
+				<span>{t("player.stats.resolution")}</span>{" "}
+				<span>{videoStats.resolution}</span>
+				<span>{t("player.stats.volumeColon")}</span>{" "}
+				<span>{Math.round(volume * 100)}%</span>
+				<span>{t("player.stats.bufferHealth")}</span>{" "}
+				<span>{videoStats.buffered}</span>
+				<span>{t("player.stats.droppedFrames")}</span>{" "}
 				<span>
 					{videoStats.droppedFrames} / {videoStats.totalFrames}
 				</span>
-				<span>Is Buffering:</span> <span>{isBuffering ? "Yes" : "No"}</span>
+				<span>{t("player.stats.isBuffering")}</span>{" "}
+				<span>{isBuffering ? t("common.yes") : t("common.no")}</span>
 			</CardContent>
 		</Card>
 	);

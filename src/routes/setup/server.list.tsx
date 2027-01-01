@@ -4,9 +4,10 @@ import {
 	useNavigate,
 	useRouter,
 } from "@tanstack/react-router";
-import { toast } from "sonner";
 import React, { useLayoutEffect, useState } from "react";
+import { toast } from "sonner";
 import AppBarBackOnly from "@/components/appBar/backOnly";
+import { useTranslation } from "@/i18n";
 import {
 	delServer,
 	getAllServers,
@@ -21,7 +22,13 @@ import { useShallow } from "zustand/shallow";
 import AddServerDialog from "@/components/addServerDialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+	Card,
+	CardAction,
+	CardContent,
+	CardHeader,
+	CardTitle,
+} from "@/components/ui/card";
 import {
 	Item,
 	ItemActions,
@@ -37,6 +44,7 @@ export const Route = createFileRoute("/setup/server/list")({
 });
 
 function ServerList() {
+	const { t } = useTranslation();
 	const navigate = useNavigate();
 	const router = useRouter();
 
@@ -68,7 +76,7 @@ function ServerList() {
 		},
 		onError: (error) => {
 			console.error(error);
-			toast.error("Error changing the server");
+			toast.error(t("server.errorChanging"));
 		},
 	});
 
@@ -91,7 +99,7 @@ function ServerList() {
 			queryClient.removeQueries();
 			navigate({ to: "/" });
 		}
-		toast.success("Server deleted successfully!");
+		toast.success(t("server.deleted"));
 
 		await servers.refetch();
 		await defaultServer.refetch();
@@ -112,7 +120,9 @@ function ServerList() {
 			<AppBarBackOnly />
 			<Card className="glass w-full max-w-[600px] gap-6 rounded-2xl p-8">
 				<CardHeader className="px-0">
-					<CardTitle className="text-4xl font-bold">Servers</CardTitle>
+					<CardTitle className="text-4xl font-bold">
+						{t("server.title")}
+					</CardTitle>
 					<CardAction>
 						<Button
 							variant="secondary"
@@ -142,7 +152,9 @@ function ServerList() {
 									<ItemTitle className="text-xl font-semibold">
 										{server.systemInfo?.ServerName}
 										{server.id === defaultServer.data && (
-											<Badge className="h-5 text-[0.7rem] font-bold">Current</Badge>
+											<Badge className="h-5 text-[0.7rem] font-bold">
+												{t("common.current")}
+											</Badge>
 										)}
 									</ItemTitle>
 									<ItemDescription className="truncate">

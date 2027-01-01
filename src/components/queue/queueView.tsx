@@ -28,6 +28,7 @@ import {
 	TooltipContent,
 	TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { useTranslation } from "@/i18n";
 import { getRuntimeCompact } from "@/utils/date/time";
 import { useApiInContext } from "@/utils/store/api";
 import { useCentralStore } from "@/utils/store/central";
@@ -53,6 +54,7 @@ type QueueViewProps = {
 };
 
 const QueueView = ({ variant, onClose }: QueueViewProps) => {
+	const { t } = useTranslation();
 	const api = useApiInContext((s) => s.api);
 	const userId = useCentralStore((s) => s.currentUser?.Id ?? undefined);
 	const [tracks, currentIndex] = useQueue((s) => [
@@ -89,7 +91,7 @@ const QueueView = ({ variant, onClose }: QueueViewProps) => {
 		const { title } = getQueueItemText(item);
 		toast(`Removed "${title}"`, {
 			action: {
-				label: "Undo",
+				label: t("common.undo"),
 				onClick: () => insertIntoQueue(item, index),
 			},
 		});
@@ -100,7 +102,7 @@ const QueueView = ({ variant, onClose }: QueueViewProps) => {
 		clearUpcoming();
 		toast(`Cleared ${removed.length} tracks from up next`, {
 			action: {
-				label: "Undo",
+				label: t("common.undo"),
 				onClick: () => {
 					const state = useQueue.getState();
 					reorderQueue([
@@ -125,15 +127,15 @@ const QueueView = ({ variant, onClose }: QueueViewProps) => {
 
 	const summary =
 		upcoming.length > 0
-			? `${upcoming.length} ${upcoming.length === 1 ? "track" : "tracks"} · ${getRuntimeCompact(upcomingTicks)}`
-			: "Nothing queued";
+			? `${upcoming.length} ${upcoming.length === 1 ? t("queue.track") : t("queue.tracks")} · ${getRuntimeCompact(upcomingTicks)}`
+			: t("queue.nothingQueued");
 
 	return (
 		<div className={`queue queue-${variant}`}>
 			<header className="queue-header">
 				<div className="queue-header-text">
 					<h2 className="queue-title">
-						{variant === "drawer" ? "Queue" : "Up next"}
+						{variant === "drawer" ? t("common.queue") : "Up next"}
 					</h2>
 					<span className="queue-summary">{summary}</span>
 				</div>
@@ -147,7 +149,7 @@ const QueueView = ({ variant, onClose }: QueueViewProps) => {
 									size="icon-round"
 									onClick={shuffleUpcoming}
 									disabled={upcoming.length < 2}
-									aria-label="Shuffle up next"
+									aria-label={t("queue.shuffleUpNext")}
 								>
 									<span className="material-symbols-rounded">shuffle</span>
 								</Button>
@@ -163,7 +165,7 @@ const QueueView = ({ variant, onClose }: QueueViewProps) => {
 									size="icon-round"
 									onClick={clearAll}
 									disabled={upcoming.length === 0}
-									aria-label="Clear up next"
+									aria-label={t("queue.clearUpNext")}
 								>
 									<span className="material-symbols-rounded">
 										playlist_remove
@@ -178,7 +180,7 @@ const QueueView = ({ variant, onClose }: QueueViewProps) => {
 							variant="ghost"
 							size="icon-round"
 							onClick={onClose}
-							aria-label="Close queue"
+							aria-label={t("queue.close")}
 						>
 							<span className="material-symbols-rounded">close</span>
 						</Button>
@@ -189,14 +191,14 @@ const QueueView = ({ variant, onClose }: QueueViewProps) => {
 			<div className="queue-body">
 				{variant === "drawer" && current && (
 					<section className="queue-section">
-						<h3 className="queue-section-label">Now playing</h3>
+						<h3 className="queue-section-label">{t("queue.nowPlaying")}</h3>
 						<QueueRow item={current} variant="current" />
 					</section>
 				)}
 
 				<section className="queue-section">
 					{variant === "drawer" && (
-						<h3 className="queue-section-label">Up next</h3>
+						<h3 className="queue-section-label">{t("queue.upNext")}</h3>
 					)}
 					{upcoming.length > 0 ? (
 						<>
@@ -225,29 +227,23 @@ const QueueView = ({ variant, onClose }: QueueViewProps) => {
 									</div>
 								</SortableContext>
 							</DndContext>
-							<p className="queue-hint">
-								Click a track to play it now · drag to reorder
-							</p>
+							<p className="queue-hint">{t("queue.hint")}</p>
 						</>
 					) : (
 						<div className="queue-empty">
 							<span className="material-symbols-rounded queue-empty-icon">
 								queue_music
 							</span>
-							<span className="queue-empty-title">Nothing up next</span>
-							<span className="queue-empty-text">
-								Play an album, playlist or artist to fill the queue.
+							<span className="queue-empty-title">
+								{t("queue.nothingUpNext")}
 							</span>
+							<span className="queue-empty-text">{t("queue.emptyHint")}</span>
 						</div>
 					)}
 				</section>
 
 				{history.length > 0 && (
-					<Collapsible
-						asChild
-						open={showHistory}
-						onOpenChange={setShowHistory}
-					>
+					<Collapsible asChild open={showHistory} onOpenChange={setShowHistory}>
 						<section className="queue-section">
 							<CollapsibleTrigger asChild>
 								<button type="button" className="queue-section-toggle">
@@ -260,16 +256,16 @@ const QueueView = ({ variant, onClose }: QueueViewProps) => {
 								</button>
 							</CollapsibleTrigger>
 							<CollapsibleContent>
-							<div className="queue-list">
-								{history.map((item, index) => (
-									<QueueRow
-										key={item.Id ?? index}
-										item={item}
-										variant="history"
-										onPlay={() => play(index)}
-										onRemove={() => remove(item, index)}
-									/>
-								))}
+								<div className="queue-list">
+									{history.map((item, index) => (
+										<QueueRow
+											key={item.Id ?? index}
+											item={item}
+											variant="history"
+											onPlay={() => play(index)}
+											onRemove={() => remove(item, index)}
+										/>
+									))}
 								</div>
 							</CollapsibleContent>
 						</section>

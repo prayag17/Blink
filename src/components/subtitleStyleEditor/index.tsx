@@ -1,6 +1,11 @@
 import React, { Fragment, type ReactNode, useId, useState } from "react";
 import { useShallow } from "zustand/shallow";
 import ColorPickerPopover from "@/components/colorPicker";
+import {
+	SettingsGroup,
+	SettingsGroupLabel,
+	SettingsRow,
+} from "@/components/settings";
 import { Button } from "@/components/ui/button";
 import {
 	Select,
@@ -13,12 +18,9 @@ import {
 import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import type { TranslationKey } from "@/i18n";
+import { useTranslation } from "@/i18n";
 import { cn } from "@/lib/utils";
-import {
-	SettingsGroup,
-	SettingsGroupLabel,
-	SettingsRow,
-} from "@/components/settings";
 import {
 	getSubtitleLineCss,
 	SUBTITLE_FONTS,
@@ -29,35 +31,35 @@ import {
 	useSubtitleStyleStore,
 } from "@/utils/store/subtitleStyle";
 
-type Swatch = { hex: string; name: string };
+type Swatch = { hex: string; nameKey: TranslationKey };
 
 const TEXT_COLORS: Swatch[] = [
-	{ hex: "#ffffff", name: "White" },
-	{ hex: "#ffeb3b", name: "Yellow" },
-	{ hex: "#00e5ff", name: "Cyan" },
-	{ hex: "#76ff03", name: "Green" },
-	{ hex: "#ff4081", name: "Pink" },
-	{ hex: "#000000", name: "Black" },
+	{ hex: "#ffffff", nameKey: "color.white" },
+	{ hex: "#ffeb3b", nameKey: "color.yellow" },
+	{ hex: "#00e5ff", nameKey: "color.cyan" },
+	{ hex: "#76ff03", nameKey: "color.green" },
+	{ hex: "#ff4081", nameKey: "color.pink" },
+	{ hex: "#000000", nameKey: "color.black" },
 ];
 const EDGE_COLORS: Swatch[] = [
-	{ hex: "#000000", name: "Black" },
-	{ hex: "#424242", name: "Dark grey" },
-	{ hex: "#ffffff", name: "White" },
-	{ hex: "#1a237e", name: "Navy" },
+	{ hex: "#000000", nameKey: "color.black" },
+	{ hex: "#424242", nameKey: "color.darkGrey" },
+	{ hex: "#ffffff", nameKey: "color.white" },
+	{ hex: "#1a237e", nameKey: "color.navy" },
 ];
 const BACKGROUND_COLORS: Swatch[] = [
-	{ hex: "#000000", name: "Black" },
-	{ hex: "#212121", name: "Charcoal" },
-	{ hex: "#ffffff", name: "White" },
-	{ hex: "#0d47a1", name: "Blue" },
+	{ hex: "#000000", nameKey: "color.black" },
+	{ hex: "#212121", nameKey: "color.charcoal" },
+	{ hex: "#ffffff", nameKey: "color.white" },
+	{ hex: "#0d47a1", nameKey: "color.blue" },
 ];
 
-const EDGE_OPTIONS: { value: SubtitleEdgeStyle; label: string }[] = [
-	{ value: "none", label: "None" },
-	{ value: "shadow", label: "Drop shadow" },
-	{ value: "outline", label: "Outline" },
-	{ value: "raised", label: "Raised" },
-	{ value: "depressed", label: "Depressed" },
+const EDGE_OPTIONS: { value: SubtitleEdgeStyle; labelKey: TranslationKey }[] = [
+	{ value: "none", labelKey: "subtitleStyle.edge.none" },
+	{ value: "shadow", labelKey: "subtitleStyle.edge.shadow" },
+	{ value: "outline", labelKey: "subtitleStyle.edge.outline" },
+	{ value: "raised", labelKey: "subtitleStyle.edge.raised" },
+	{ value: "depressed", labelKey: "subtitleStyle.edge.depressed" },
 ];
 
 type Ids = { labelId: string; descriptionId?: string };
@@ -73,6 +75,7 @@ function ColorSwatches({
 	onChange: (color: string) => void;
 	ids: Ids;
 }) {
+	const { t } = useTranslation();
 	const [pickerAnchor, setPickerAnchor] = useState<HTMLElement | null>(null);
 	const current = value.toLowerCase();
 	const isCustom = !swatches.some((s) => s.hex === current);
@@ -91,7 +94,7 @@ function ColorSwatches({
 					<button
 						type="button"
 						key={s.hex}
-						aria-label={s.name}
+						aria-label={t(s.nameKey)}
 						aria-pressed={selected}
 						onClick={() => onChange(s.hex)}
 						className={cn(ring, selected && selectedRing)}
@@ -101,7 +104,7 @@ function ColorSwatches({
 			})}
 			<button
 				type="button"
-				aria-label="Custom color"
+				aria-label={t("subtitleStyle.customColor")}
 				aria-haspopup="dialog"
 				aria-pressed={isCustom}
 				onClick={(e) => {
@@ -175,6 +178,7 @@ export function SubtitleStylePreview({
 	style: SubtitleStyle;
 	sticky?: boolean;
 }) {
+	const { t } = useTranslation();
 	// Render as if on a ~720p picture so the preview text is legible
 	const lineCss = getSubtitleLineCss(style, 400);
 	return (
@@ -198,8 +202,8 @@ export function SubtitleStylePreview({
 					className="inline rounded-[0.15em] px-[0.35em] py-[0.08em] leading-[1.35] whitespace-pre-line box-decoration-clone"
 					style={lineCss}
 				>
-					{"Subtitles will look like this.\n"}
-					<i>Italics too.</i>
+					{t("subtitleStyle.preview")}
+					<i>{t("subtitleStyle.previewItalics")}</i>
 				</span>
 			</div>
 		</div>
@@ -218,8 +222,8 @@ type Field = {
 
 type Group = { title: string; fields: Field[] };
 
-
 function useSubtitleStyleGroups() {
+	const { t } = useTranslation();
 	const { style, setStyle, resetStyle } = useSubtitleStyleStore(
 		useShallow((s) => ({
 			style: s.style,
@@ -230,11 +234,11 @@ function useSubtitleStyleGroups() {
 
 	const groups: Group[] = [
 		{
-			title: "Text",
+			title: t("subtitleStyle.field.text"),
 			fields: [
 				{
 					key: "font",
-					title: "Font",
+					title: t("subtitleStyle.field.font"),
 					control: (ids) => (
 						<Select
 							value={style.fontFamily}
@@ -268,7 +272,7 @@ function useSubtitleStyleGroups() {
 				},
 				{
 					key: "size",
-					title: "Size",
+					title: t("subtitleStyle.field.size"),
 					control: (ids) => (
 						<ValueSlider
 							ids={ids}
@@ -282,7 +286,7 @@ function useSubtitleStyleGroups() {
 				},
 				{
 					key: "weight",
-					title: "Weight",
+					title: t("subtitleStyle.field.weight"),
 					control: (ids) => (
 						<ToggleGroup
 							type="single"
@@ -298,15 +302,21 @@ function useSubtitleStyleGroups() {
 							}
 							className="w-full sm:min-w-60 *:flex-1"
 						>
-							<ToggleGroupItem value="400">Regular</ToggleGroupItem>
-							<ToggleGroupItem value="500">Medium</ToggleGroupItem>
-							<ToggleGroupItem value="700">Bold</ToggleGroupItem>
+							<ToggleGroupItem value="400">
+								{t("subtitleStyle.weight.regular")}
+							</ToggleGroupItem>
+							<ToggleGroupItem value="500">
+								{t("subtitleStyle.weight.medium")}
+							</ToggleGroupItem>
+							<ToggleGroupItem value="700">
+								{t("subtitleStyle.weight.bold")}
+							</ToggleGroupItem>
 						</ToggleGroup>
 					),
 				},
 				{
 					key: "color",
-					title: "Color",
+					title: t("subtitleStyle.field.color"),
 					control: (ids) => (
 						<ColorSwatches
 							ids={ids}
@@ -318,7 +328,7 @@ function useSubtitleStyleGroups() {
 				},
 				{
 					key: "opacity",
-					title: "Opacity",
+					title: t("subtitleStyle.field.opacity"),
 					control: (ids) => (
 						<ValueSlider
 							ids={ids}
@@ -333,12 +343,12 @@ function useSubtitleStyleGroups() {
 			],
 		},
 		{
-			title: "Edge",
+			title: t("subtitleStyle.field.edge"),
 			fields: [
 				{
 					key: "edge",
-					title: "Style",
-					description: "Keeps text readable over bright scenes.",
+					title: t("subtitleStyle.field.style"),
+					description: t("subtitleStyle.field.edgeDescription"),
 					control: (ids) => (
 						<Select
 							value={style.edgeStyle}
@@ -356,7 +366,7 @@ function useSubtitleStyleGroups() {
 								<SelectGroup>
 									{EDGE_OPTIONS.map((o) => (
 										<SelectItem key={o.value} value={o.value}>
-											{o.label}
+											{t(o.labelKey)}
 										</SelectItem>
 									))}
 								</SelectGroup>
@@ -366,7 +376,7 @@ function useSubtitleStyleGroups() {
 				},
 				{
 					key: "edgeColor",
-					title: "Color",
+					title: t("subtitleStyle.field.color"),
 					hidden: style.edgeStyle === "none",
 					control: (ids) => (
 						<ColorSwatches
@@ -380,12 +390,12 @@ function useSubtitleStyleGroups() {
 			],
 		},
 		{
-			title: "Background",
+			title: t("subtitleStyle.field.background"),
 			fields: [
 				{
 					key: "bgOpacity",
-					title: "Opacity",
-					description: "A box behind each line. 0% turns it off.",
+					title: t("subtitleStyle.field.opacity"),
+					description: t("subtitleStyle.field.backgroundDescription"),
 					control: (ids) => (
 						<ValueSlider
 							ids={ids}
@@ -399,7 +409,7 @@ function useSubtitleStyleGroups() {
 				},
 				{
 					key: "bgColor",
-					title: "Color",
+					title: t("subtitleStyle.field.color"),
 					hidden: style.backgroundOpacity === 0,
 					control: (ids) => (
 						<ColorSwatches
@@ -413,13 +423,12 @@ function useSubtitleStyleGroups() {
 			],
 		},
 		{
-			title: "Position",
+			title: t("subtitleStyle.field.position"),
 			fields: [
 				{
 					key: "placement",
-					title: "Placement",
-					description:
-						"For widescreen films that show black bars above and below.",
+					title: t("subtitleStyle.field.placement"),
+					description: t("subtitleStyle.field.placementDescription"),
 					control: (ids) => (
 						<ToggleGroup
 							type="single"
@@ -432,16 +441,19 @@ function useSubtitleStyleGroups() {
 							}
 							className="w-full sm:min-w-60 *:flex-1"
 						>
-							<ToggleGroupItem value="screen">In the bars</ToggleGroupItem>
-							<ToggleGroupItem value="picture">On the picture</ToggleGroupItem>
+							<ToggleGroupItem value="screen">
+								{t("subtitleStyle.placement.screen")}
+							</ToggleGroupItem>
+							<ToggleGroupItem value="picture">
+								{t("subtitleStyle.placement.picture")}
+							</ToggleGroupItem>
 						</ToggleGroup>
 					),
 				},
 				{
 					key: "offset",
-					title: "Distance from bottom",
-					description:
-						"As a share of the screen height, or the picture height when placed on the picture.",
+					title: t("subtitleStyle.field.distanceFromBottom"),
+					description: t("subtitleStyle.field.distanceFromBottomDescription"),
 					control: (ids) => (
 						<ValueSlider
 							ids={ids}
@@ -455,8 +467,8 @@ function useSubtitleStyleGroups() {
 				},
 				{
 					key: "lift",
-					title: "Move above player controls",
-					description: "Lifts subtitles while the controls are on screen.",
+					title: t("subtitleStyle.field.moveAboveControls"),
+					description: t("subtitleStyle.field.moveAboveControlsDescription"),
 					inline: true,
 					control: (ids) => (
 						<Switch

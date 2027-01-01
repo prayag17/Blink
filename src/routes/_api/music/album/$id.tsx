@@ -20,6 +20,7 @@ import ShowMoreText from "@/components/showMoreText";
 import TagChip from "@/components/tagChip";
 import { Badge } from "@/components/ui/badge";
 import { Spinner } from "@/components/ui/spinner";
+import { useTranslation } from "@/i18n";
 import getPosterUrl from "@/utils/methods/getPosterUrl";
 import { useApiInContext } from "@/utils/store/api";
 import { useCentralStore } from "@/utils/store/central";
@@ -30,6 +31,7 @@ export const Route = createFileRoute("/_api/music/album/$id")({
 });
 
 function MusicAlbumTitlePage() {
+	const { t } = useTranslation();
 	const { id } = Route.useParams();
 	const api = useApiInContext((s) => s.api);
 
@@ -193,8 +195,8 @@ function MusicAlbumTitlePage() {
 									</div>
 									<div className="item-info-track header">
 										<span className="material-symbols-rounded index">tag</span>
-										<span className="text-base">Title</span>
-										<span className="text-base">Duration</span>
+										<span className="text-base">{t("common.title")}</span>
+										<span className="text-base">{t("common.duration")}</span>
 									</div>
 									{musicTracks.data?.Items?.map(
 										(track, index) =>
@@ -213,8 +215,8 @@ function MusicAlbumTitlePage() {
 							<div>
 								<div className="item-info-track header">
 									<span className="material-symbols-rounded index">tag</span>
-									<span className="text-base">Title</span>
-									<span className="text-base">Duration</span>
+									<span className="text-base">{t("common.title")}</span>
+									<span className="text-base">{t("common.duration")}</span>
 								</div>
 								{musicTracks.data?.Items?.map((track, index) => (
 									<AlbumMusicTrack
@@ -275,7 +277,7 @@ function MusicAlbumTitlePage() {
 				)}
 				{(similarItems.data?.TotalRecordCount ?? 0) > 0 && (
 					<CardScroller
-						title="You might also like"
+						title={t("item.youMightAlsoLike")}
 						displayCards={5}
 						disableDecoration
 					>

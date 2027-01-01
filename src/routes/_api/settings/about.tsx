@@ -2,8 +2,8 @@ import { useMutation, useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { relaunch } from "@tauri-apps/plugin-process";
 import { open } from "@tauri-apps/plugin-shell";
-import { toast } from "sonner";
 import React, { type ReactNode } from "react";
+import { toast } from "sonner";
 import blinkIcon from "@/assets/icon.svg";
 import {
 	SettingsGroup,
@@ -13,6 +13,8 @@ import {
 } from "@/components/settings";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
+import type { TranslationKey } from "@/i18n";
+import { useTranslation } from "@/i18n";
 import {
 	getSystemInfoQueryOptions,
 	getUpdateQueryOptions,
@@ -29,32 +31,39 @@ export const Route = createFileRoute("/_api/settings/about")({
 	},
 });
 
-const LINKS = [
+const LINKS: Array<{
+	icon: string;
+	titleKey: TranslationKey;
+	/** Translated description, when the text is not a plain address. */
+	descriptionKey?: TranslationKey;
+	description?: string;
+	url: string;
+}> = [
 	{
 		icon: "code",
-		title: "Source code",
+		titleKey: "about.links.sourceCode",
 		description: "github.com/prayag17/Blink",
 		url: "https://github.com/prayag17/Blink",
 	},
 	{
 		icon: "bug_report",
-		title: "Report a problem",
-		description: "Open an issue on GitHub",
+		titleKey: "about.links.reportProblem",
+		descriptionKey: "about.links.reportProblemDescription",
 		url: "https://github.com/prayag17/Blink/issues",
 	},
 	{
 		icon: "volunteer_activism",
-		title: "Sponsor Blink",
-		description: "Support development on GitHub Sponsors",
+		titleKey: "about.links.sponsor",
+		descriptionKey: "about.links.sponsorDescription",
 		url: "https://github.com/sponsors/prayag17",
 	},
 	{
 		icon: "public",
-		title: "Jellyfin",
+		titleKey: "about.links.jellyfin",
 		description: "jellyfin.org",
 		url: "https://jellyfin.org",
 	},
-] as const;
+];
 
 function Value({ children }: { children: ReactNode }) {
 	return (
@@ -65,6 +74,7 @@ function Value({ children }: { children: ReactNode }) {
 }
 
 function UpdateRow() {
+	const { t } = useTranslation();
 	const update = useQuery({ ...getUpdateQueryOptions, retry: false });
 	const install = useMutation({
 		mutationFn: async () => {
@@ -72,14 +82,14 @@ function UpdateRow() {
 			await relaunch();
 		},
 		onError: (error) =>
-			toast.error(`The update couldn't be installed. ${error}`),
+			toast.error(t("about.update.installFailed", { error: String(error) })),
 	});
 
 	if (update.isPending || update.isFetching) {
 		return (
 			<SettingsRow
 				icon="update"
-				title="Checking for updates…"
+				title={t("about.update.checking")}
 				control={<Spinner className="size-5 text-primary" />}
 			/>
 		);
@@ -89,11 +99,11 @@ function UpdateRow() {
 		return (
 			<SettingsRow
 				icon="sync_problem"
-				title="Couldn't check for updates"
-				description="Check your internet connection, then try again."
+				title={t("about.update.checkFailed")}
+				description={t("about.update.checkFailedDescription")}
 				control={
 					<Button variant="outline" onClick={() => update.refetch()}>
-						Try again
+						{t("about.update.tryAgain")}
 					</Button>
 				}
 			/>
@@ -104,15 +114,14 @@ function UpdateRow() {
 		return (
 			<SettingsRow
 				icon="new_releases"
-				title={`Version ${update.data.version} is available`}
-				description="Blink restarts to finish installing."
+				title={t("about.update.available", {
+					version: update.data.version,
+				})}
+				description={t("about.update.restartNote")}
 				control={
-					<Button
-						disabled={install.isPending}
-						onClick={() => install.mutate()}
-					>
+					<Button disabled={install.isPending} onClick={() => install.mutate()}>
 						{install.isPending && <Spinner data-icon="inline-start" />}
-						Install and restart
+						{t("about.update.installAndRestart")}
 					</Button>
 				}
 			/>
@@ -122,10 +131,10 @@ function UpdateRow() {
 	return (
 		<SettingsRow
 			icon="verified"
-			title="Blink is up to date"
+			title={t("about.update.upToDate")}
 			control={
 				<Button variant="outline" onClick={() => update.refetch()}>
-					Check again
+					{t("about.update.checkAgain")}
 				</Button>
 			}
 		/>
@@ -133,6 +142,7 @@ function UpdateRow() {
 }
 
 function RouteComponent() {
+	const { t } = useTranslation();
 	const api = useApiInContext((s) => s.api);
 	const systemInfo = useSuspenseQuery(getSystemInfoQueryOptions(api));
 
@@ -140,9 +150,7 @@ function RouteComponent() {
 		<SettingsPage
 			title="Blink"
 			description={`Version ${version}`}
-			media={
-				<img src={blinkIcon} alt="" className="size-14 shrink-0" />
-			}
+			media={<img src={blinkIcon} alt="" className="size-14 shrink-0" />}
 		>
 			<SettingsSection title="Updates">
 				<SettingsGroup>
@@ -170,14 +178,16 @@ function RouteComponent() {
 				</SettingsGroup>
 			</SettingsSection>
 
-			<SettingsSection title="Links">
+			<SettingsSection title={t("common.links")}>
 				<SettingsGroup>
 					{LINKS.map((link) => (
 						<SettingsRow
 							key={link.url}
 							icon={link.icon}
-							title={link.title}
-							description={link.description}
+							title={t(link.titleKey)}
+							description={
+								link.descriptionKey ? t(link.descriptionKey) : link.description
+							}
 							trailingIcon="open_in_new"
 							onClick={() => open(link.url)}
 						/>

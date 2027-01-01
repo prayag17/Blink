@@ -7,6 +7,11 @@ import {
 } from "@tanstack/react-router";
 import React, { type FormEvent, useState } from "react";
 import LoginShell from "@/components/loginShell";
+import {
+	getPublicUsersQueryOptions,
+	isPasswordProtected,
+	ProfileAvatar,
+} from "@/components/loginShell/profileAvatar";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
@@ -17,11 +22,7 @@ import {
 	InputGroupInput,
 } from "@/components/ui/input-group";
 import { Spinner } from "@/components/ui/spinner";
-import {
-	getPublicUsersQueryOptions,
-	isPasswordProtected,
-	ProfileAvatar,
-} from "@/components/loginShell/profileAvatar";
+import { useTranslation } from "@/i18n";
 import { saveUser } from "@/utils/storage/user";
 import { useApiInContext } from "@/utils/store/api";
 
@@ -30,6 +31,7 @@ export const Route = createFileRoute("/_api/login/$userId/$userName")({
 });
 
 function LoginUser() {
+	const { t } = useTranslation();
 	const { userName, userId } = Route.useParams();
 	const router = useRouter();
 	const navigate = useNavigate({ from: "/login/$userId/$userName" });
@@ -72,9 +74,7 @@ function LoginUser() {
 		onError: (err) => {
 			console.error(err);
 			setError(
-				needsPassword
-					? "Incorrect password. Please try again."
-					: "Couldn't sign in. Please try again.",
+				needsPassword ? t("login.incorrectPassword") : t("login.couldntSignIn"),
 			);
 			setPassword("");
 		},
@@ -88,16 +88,14 @@ function LoginUser() {
 
 	return (
 		<LoginShell
-			title={`Welcome back, ${userName}`}
+			title={t("login.welcomeBack", { name: userName })}
 			subtitle={
-				needsPassword
-					? "Enter your password to continue"
-					: "This profile doesn't need a password"
+				needsPassword ? t("login.enterPassword") : t("login.noPasswordNeeded")
 			}
 			footer={
 				<Link to="/login/list" className="login-link">
 					<span className="material-symbols-rounded">switch_account</span>
-					Not you? Switch user
+					{t("login.notYouSwitchUser")}
 				</Link>
 			}
 		>
@@ -112,7 +110,9 @@ function LoginUser() {
 
 				{needsPassword && (
 					<Field data-invalid={Boolean(error) || undefined}>
-						<FieldLabel htmlFor="login-password">Password</FieldLabel>
+						<FieldLabel htmlFor="login-password">
+							{t("login.password")}
+						</FieldLabel>
 						<InputGroup className="h-12">
 							<InputGroupInput
 								id="login-password"
@@ -130,7 +130,11 @@ function LoginUser() {
 								<InputGroupButton
 									size="icon-sm"
 									onClick={() => setShowPassword((show) => !show)}
-									aria-label={showPassword ? "Hide password" : "Show password"}
+									aria-label={
+										showPassword
+											? t("login.hidePassword")
+											: t("login.showPassword")
+									}
 								>
 									<span className="material-symbols-rounded text-xl">
 										{showPassword ? "visibility_off" : "visibility"}
@@ -153,7 +157,9 @@ function LoginUser() {
 						checked={rememberMe}
 						onCheckedChange={(checked) => setRememberMe(checked === true)}
 					/>
-					<FieldLabel htmlFor="login-remember">Keep me signed in</FieldLabel>
+					<FieldLabel htmlFor="login-remember">
+						{t("login.keepSignedIn")}
+					</FieldLabel>
 				</Field>
 
 				<Button
@@ -165,7 +171,7 @@ function LoginUser() {
 					{(handleLogin.isPending || handleLogin.isSuccess) && (
 						<Spinner data-icon="inline-start" />
 					)}
-					Sign in
+					{t("login.signIn")}
 				</Button>
 			</form>
 		</LoginShell>

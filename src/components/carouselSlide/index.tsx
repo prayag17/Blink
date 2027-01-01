@@ -7,6 +7,7 @@ import { motion, type Variants } from "motion/react";
 import React, { useRef } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { useTranslation } from "@/i18n";
 import { endsAt, getRuntime } from "@/utils/date/time";
 import {
 	getItemBackdropUrl,
@@ -49,6 +50,7 @@ const textVariants: Variants = {
 };
 
 const CarouselSlide = ({ item }: { item: BaseItemDto }) => {
+	const { t } = useTranslation();
 	const api = useApiInContext((s) => s.api);
 	const navigate = useNavigate();
 
@@ -257,7 +259,7 @@ const CarouselSlide = ({ item }: { item: BaseItemDto }) => {
 						className="border-white/70 bg-transparent text-white"
 						onClick={handleMoreInfo}
 					>
-						More info
+						{t("common.moreInfo")}
 						<span
 							className="material-symbols-rounded text-2xl"
 							data-icon="inline-end"

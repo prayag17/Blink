@@ -1,9 +1,11 @@
 import { useLocation, useRouter } from "@tanstack/react-router";
 import React from "react";
 import { Button } from "@/components/ui/button";
+import { useTranslation } from "@/i18n";
 import QuickConnectButton from "../buttons/quickConnectButton";
 
 export default function AppBarBackOnly() {
+	const { t } = useTranslation();
 	const { history } = useRouter();
 	const location = useLocation();
 
@@ -19,7 +21,7 @@ export default function AppBarBackOnly() {
 				variant="ghost"
 				size="icon-round-lg"
 				className="-ml-3 mr-4 text-white"
-				aria-label="Back"
+				aria-label={t("common.back")}
 				disabled={history.length <= 1}
 				onClick={handleBack}
 			>

@@ -11,6 +11,7 @@ import {
 	InputGroupInput,
 } from "@/components/ui/input-group";
 import { Spinner } from "@/components/ui/spinner";
+import { useTranslation } from "@/i18n";
 import { setDefaultServer, setServer } from "@/utils/storage/servers";
 import { jellyfin, useApiInContext } from "@/utils/store/api";
 // SCSS
@@ -22,6 +23,7 @@ export const Route = createFileRoute("/setup/server/add")({
 });
 
 function ServerSetup() {
+	const { t } = useTranslation();
 	const [serverIp, setServerIp] = useState("");
 	const createApi = useApiInContext((s) => s.createApi);
 
@@ -42,7 +44,7 @@ function ServerSetup() {
 				setDefaultServer(bestServer.systemInfo?.Id);
 				setServer(bestServer.systemInfo?.Id, bestServer);
 
-				toast.success("Client added successfully");
+				toast.success(t("server.clientAdded"));
 
 				navigate({ to: "/login", replace: true });
 			}
@@ -50,12 +52,12 @@ function ServerSetup() {
 		onError: (err) => {
 			console.error(err);
 			toast.error(`${JSON.stringify(err)}`);
-			toast.error("Something went wrong");
+			toast.error(t("common.somethingWentWrong"));
 		},
 		onSettled: (bestServer) => {
 			console.log(bestServer);
 			if (!bestServer) {
-				toast.error("Provided server address is not a Jellyfin server.");
+				toast.error(t("server.notJellyfin"));
 			}
 		},
 	});
@@ -64,10 +66,14 @@ function ServerSetup() {
 		<div className="centered serverContainer flex flex-column flex-center">
 			<Card className="glass w-full max-w-[40em] rounded-2xl p-8">
 				<CardContent className="flex w-[30em] max-w-full flex-col items-center gap-4 self-center px-0">
-					<img src={logo} alt="Blink" className="h-auto w-[200px] object-contain" />
+					<img
+						src={logo}
+						alt="Blink"
+						className="h-auto w-[200px] object-contain"
+					/>
 
 					<p className="max-w-[80%] text-center text-base leading-normal text-muted-foreground">
-						Enter your Jellyfin server address to get started
+						{t("server.enterAddressToStart")}
 					</p>
 
 					<form
@@ -109,7 +115,7 @@ function ServerSetup() {
 			</Card>
 			<div className="mt-6 flex flex-row items-center gap-2 opacity-60">
 				<span className="material-symbols-rounded text-[#fbc02d]">info</span>
-				<p className="text-base">Example: https://demo.jellyfin.org/stable</p>
+				<p className="text-base">{t("server.exampleAddress")}</p>
 			</div>
 		</div>
 	);

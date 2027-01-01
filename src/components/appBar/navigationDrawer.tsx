@@ -9,6 +9,7 @@ import {
 	SheetDescription,
 	SheetTitle,
 } from "@/components/ui/sheet";
+import { useTranslation } from "@/i18n";
 import { useApiInContext } from "@/utils/store/api";
 import { useCentralStore } from "@/utils/store/central";
 import ListItemLink from "../listItemLink";
@@ -20,6 +21,7 @@ interface NavigationDrawerProps {
 }
 
 export const NavigationDrawer = ({ open, onClose }: NavigationDrawerProps) => {
+	const { t } = useTranslation();
 	const api = useApiInContext((s) => s.api);
 	const [user] = useCentralStore((s) => [s.currentUser]);
 
@@ -63,7 +65,9 @@ export const NavigationDrawer = ({ open, onClose }: NavigationDrawerProps) => {
 								<span className="material-symbols-rounded">menu_open</span>
 							</ItemMedia>
 							<ItemContent>
-								<ItemTitle className="list-item-link-label">Close</ItemTitle>
+								<ItemTitle className="list-item-link-label">
+									{t("common.close")}
+								</ItemTitle>
 							</ItemContent>
 						</button>
 					</Item>
@@ -74,7 +78,7 @@ export const NavigationDrawer = ({ open, onClose }: NavigationDrawerProps) => {
 						className="library-drawer-item"
 						to="/home"
 						icon="home"
-						primary="Home"
+						primary={t("nav.home")}
 						onClick={onClose}
 					/>
 					{libraries.isSuccess &&
@@ -97,21 +101,21 @@ export const NavigationDrawer = ({ open, onClose }: NavigationDrawerProps) => {
 					<ListItemLink
 						to="/settings/preferences"
 						icon="settings"
-						primary="Settings"
+						primary={t("nav.settings")}
 						className="library-drawer-item"
 						onClick={onClose}
 					/>
 					<ListItemLink
 						to="/settings/changeServer"
 						icon="dns"
-						primary="Change Server"
+						primary={t("nav.changeServer")}
 						className="library-drawer-item"
 						onClick={onClose}
 					/>
 					<ListItemLink
 						to="/settings/about"
 						icon="info"
-						primary="About"
+						primary={t("nav.about")}
 						className="library-drawer-item"
 						onClick={onClose}
 					/>

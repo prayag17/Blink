@@ -8,10 +8,12 @@ import {
 	DropdownMenuItem,
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { useTranslation } from "@/i18n";
 import { ticksToSec } from "@/utils/date/time";
 import { usePlaybackStore } from "@/utils/store/playback";
 
 const ChaptersListButton = () => {
+	const { t } = useTranslation();
 	const { itemChapters, seekTo } = usePlaybackStore(
 		useShallow((state) => ({
 			itemChapters: state.metadata.item?.Chapters,
@@ -26,7 +28,7 @@ const ChaptersListButton = () => {
 					variant="ghost"
 					size="icon-round"
 					disabled={!itemChapters?.length}
-					aria-label="Chapters"
+					aria-label={t("player.chapters")}
 				>
 					<span className="material-symbols-rounded">list</span>
 				</Button>

@@ -5,6 +5,7 @@ import "./appBar.scss";
 
 import { useShallow } from "zustand/shallow";
 import { Button } from "@/components/ui/button";
+import { useTranslation } from "@/i18n";
 import { cn } from "@/lib/utils";
 import useScrollTrigger from "@/utils/hooks/useScrollTrigger";
 // removed search placeholder; library state now managed via zustand
@@ -30,6 +31,7 @@ const HIDDEN_PATHS = [
 ];
 
 export const AppBar = () => {
+	const { t } = useTranslation();
 	const navigate = useNavigate();
 	const location = useLocation();
 
@@ -81,11 +83,21 @@ export const AppBar = () => {
 					)}
 				>
 					<div className="appBar-group flex flex-row gap-[0.6em]">
-						<Button variant="ghost" size="icon-round" onClick={handleDrawerOpen} aria-label="Open navigation">
+						<Button
+							variant="ghost"
+							size="icon-round"
+							onClick={handleDrawerOpen}
+							aria-label={t("nav.openNavigation")}
+						>
 							<span className="material-symbols-rounded">menu</span>
 						</Button>
 						<MemoizeBackButton />
-						<Button variant="ghost" size="icon-round" onClick={handleNavigateToHome} aria-label="Home">
+						<Button
+							variant="ghost"
+							size="icon-round"
+							onClick={handleNavigateToHome}
+							aria-label={t("nav.home")}
+						>
 							<span
 								className={cn(
 									"material-symbols-rounded",
@@ -98,10 +110,20 @@ export const AppBar = () => {
 					</div>
 
 					<div className="appBar-group flex flex-row gap-[0.6em]">
-						<Button variant="ghost" size="icon-round" onClick={toggleSearchDialog} aria-label="Search">
+						<Button
+							variant="ghost"
+							size="icon-round"
+							onClick={toggleSearchDialog}
+							aria-label={t("nav.search")}
+						>
 							<span className="material-symbols-rounded">search</span>
 						</Button>
-						<Button variant="ghost" size="icon-round" onClick={handleNavigateToFavorite} aria-label="Favorites">
+						<Button
+							variant="ghost"
+							size="icon-round"
+							onClick={handleNavigateToFavorite}
+							aria-label={t("nav.favorites")}
+						>
 							<span className="material-symbols-rounded">favorite</span>
 						</Button>
 						<UserAvatarMenu />

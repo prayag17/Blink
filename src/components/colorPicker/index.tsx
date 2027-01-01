@@ -22,6 +22,7 @@ import {
 	TooltipContent,
 	TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { useTranslation } from "@/i18n";
 
 type Hsv = { h: number; s: number; v: number };
 
@@ -69,6 +70,7 @@ function SaturationArea({
 	hsv: Hsv;
 	onChange: (hsv: Hsv) => void;
 }) {
+	const { t } = useTranslation();
 	const ref = useRef<HTMLDivElement>(null);
 
 	const updateFromPointer = (e: PointerEvent<HTMLDivElement>) => {
@@ -100,7 +102,7 @@ function SaturationArea({
 			ref={ref}
 			role="slider"
 			tabIndex={0}
-			aria-label="Saturation and brightness"
+			aria-label={t("colorPicker.saturationBrightness")}
 			aria-valuemin={0}
 			aria-valuemax={100}
 			aria-valuenow={Math.round(hsv.s * 100)}
@@ -148,6 +150,7 @@ export default function ColorPickerPopover({
 	value,
 	onChange,
 }: ColorPickerPopoverProps) {
+	const { t } = useTranslation();
 	const open = Boolean(anchorEl);
 	// Keep HSV locally so the hue survives when saturation or brightness hits 0
 	const [hsv, setHsv] = useState<Hsv>(() => hexToHsv(value));
@@ -190,7 +193,7 @@ export default function ColorPickerPopover({
 						max={359}
 						value={[Math.round(hsv.h)]}
 						onValueChange={([h]) => commit({ ...hsv, h })}
-						aria-label="Hue"
+						aria-label={t("colorPicker.hue")}
 						className="py-2 [&_[data-slot=slider-range]]:hidden [&_[data-slot=slider-thumb]]:size-[18px] [&_[data-slot=slider-thumb]]:border-2 [&_[data-slot=slider-thumb]]:border-white [&_[data-slot=slider-thumb]]:bg-(--hue) [&_[data-slot=slider-thumb]]:shadow-[0_0_0_1px_rgb(0_0_0/0.35),0_2px_6px_rgb(0_0_0/0.5)] [&_[data-slot=slider-track]]:h-2.5! [&_[data-slot=slider-track]]:bg-[linear-gradient(to_right,#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00)]"
 						style={{ "--hue": `hsl(${hsv.h} 100% 50%)` } as React.CSSProperties}
 					/>
@@ -205,7 +208,7 @@ export default function ColorPickerPopover({
 						<InputGroupAddon>#</InputGroupAddon>
 						<InputGroupInput
 							value={hexText}
-							aria-label="Hex color"
+							aria-label={t("colorPicker.hexColor")}
 							spellCheck={false}
 							className="uppercase tabular-nums"
 							onChange={(e) => {
@@ -227,7 +230,7 @@ export default function ColorPickerPopover({
 								<Button
 									variant="ghost"
 									size="icon-round"
-									aria-label="Pick a color from the screen"
+									aria-label={t("colorPicker.pickFromScreenAria")}
 									onClick={async () => {
 										try {
 											const result = await new EyeDropper().open();
@@ -240,7 +243,7 @@ export default function ColorPickerPopover({
 									<span className="material-symbols-rounded">colorize</span>
 								</Button>
 							</TooltipTrigger>
-							<TooltipContent>Pick from screen</TooltipContent>
+							<TooltipContent>{t("colorPicker.pickFromScreen")}</TooltipContent>
 						</Tooltip>
 					)}
 				</div>

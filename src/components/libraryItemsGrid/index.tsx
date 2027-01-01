@@ -12,6 +12,7 @@ import React, {
 	useRef,
 	useState,
 } from "react";
+import { useTranslation } from "@/i18n";
 import "./libraryItemsGrid.scss";
 import { useShallow } from "zustand/shallow";
 import { getLibraryQueryOptions } from "@/utils/queries/library";
@@ -36,6 +37,7 @@ const libraryRoute = getRouteApi("/_api/library/$id");
  *  - Horizontal virtualization for extremely wide displays.
  */
 const LibraryItemsGrid = () => {
+	const { t } = useTranslation();
 	const api = useApiInContext((s) => s.api);
 	const user = useCentralStore((s) => s.currentUser);
 	const { id: currentLibraryId } = libraryRoute.useParams();
@@ -214,9 +216,9 @@ const LibraryItemsGrid = () => {
 						>
 							sentiment_dissatisfied
 						</div>
-						<div style={{ fontSize: 16 }}>No items to show</div>
+						<div style={{ fontSize: 16 }}>{t("library.noItems")}</div>
 						<div style={{ fontSize: 13, marginTop: 6 }}>
-							Try adjusting filters, sort, or the A–Z selector.
+							{t("library.noItemsHint")}
 						</div>
 					</div>
 				</div>

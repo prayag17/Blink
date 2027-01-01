@@ -8,6 +8,7 @@ import {
 	DialogTitle,
 	DialogTrigger,
 } from "@/components/ui/dialog";
+import { useTranslation } from "@/i18n";
 
 type TrailerButtonType = {
 	trailerItem: MediaUrl[];
@@ -15,6 +16,7 @@ type TrailerButtonType = {
 };
 
 const TrailerButton = (props: TrailerButtonType) => {
+	const { t } = useTranslation();
 	const [dialog, setDialog] = useState(false);
 	return (
 		<Dialog open={dialog} onOpenChange={setDialog}>
@@ -23,7 +25,7 @@ const TrailerButton = (props: TrailerButtonType) => {
 					variant="ghost"
 					size="icon-round"
 					disabled={props.disabled ?? false}
-					aria-label="Play trailer"
+					aria-label={t("player.playTrailer")}
 				>
 					<span className="material-symbols-rounded">theaters</span>
 				</Button>

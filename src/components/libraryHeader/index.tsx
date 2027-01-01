@@ -16,9 +16,10 @@ import {
 	SelectTrigger,
 	SelectValue,
 } from "@/components/ui/select";
+import { useTranslation } from "@/i18n";
 import { cn } from "@/lib/utils";
-import useScrollTrigger from "@/utils/hooks/useScrollTrigger";
 import { AVAILABLE_VIEWS, SORT_BY_OPTIONS } from "@/utils/constants/library";
+import useScrollTrigger from "@/utils/hooks/useScrollTrigger";
 import { getLibraryQueryOptions } from "@/utils/queries/library";
 // import removed: header reads name/count from Zustand slice
 import { useLibraryStateStore } from "@/utils/store/libraryState";
@@ -34,6 +35,7 @@ const route = getRouteApi("/_api/library/$id");
 const MemoizeBackButton = React.memo(BackButton);
 
 export const LibraryHeader = () => {
+	const { t } = useTranslation();
 	const { id: currentLibraryId } = route.useParams();
 	const { api, user } = route.useRouteContext();
 	const navigate = useNavigate();
@@ -262,7 +264,7 @@ export const LibraryHeader = () => {
 						variant="ghost"
 						size="icon-round"
 						onClick={handleDrawerOpen}
-						aria-label="Open navigation"
+						aria-label={t("nav.openNavigation")}
 					>
 						<span className="material-symbols-rounded">menu</span>
 					</Button>
@@ -271,7 +273,7 @@ export const LibraryHeader = () => {
 						variant="ghost"
 						size="icon-round"
 						onClick={handleNavigateToHome}
-						aria-label="Home"
+						aria-label={t("nav.home")}
 					>
 						<span
 							className={cn(
@@ -289,7 +291,14 @@ export const LibraryHeader = () => {
 				>
 					<div
 						className="library-title-count flex flex-row flex-align-center"
-						title={`${libraryName}${typeof totalCount === "number" ? ` · ${totalCount.toLocaleString()} items` : ""}`}
+						title={
+							typeof totalCount === "number"
+								? t("library.itemsCount", {
+										name: libraryName ?? "",
+										count: totalCount.toLocaleString(),
+									})
+								: (libraryName ?? undefined)
+						}
 					>
 						<span className="truncate text-center text-base">
 							{libraryName}
@@ -304,15 +313,15 @@ export const LibraryHeader = () => {
 						value={String(normalizedViewType)}
 						onValueChange={handleChangeViewType}
 					>
-						<SelectTrigger aria-label="View">
+						<SelectTrigger aria-label={t("common.view")}>
 							<SelectValue />
 						</SelectTrigger>
 						<SelectContent position="popper">
 							<SelectGroup>
-								<SelectLabel>View</SelectLabel>
+								<SelectLabel>{t("common.view")}</SelectLabel>
 								{compatibleViews.map((v) => (
 									<SelectItem key={String(v.value)} value={String(v.value)}>
-										{v.title}
+										{t(v.titleKey)}
 									</SelectItem>
 								))}
 							</SelectGroup>
@@ -322,7 +331,7 @@ export const LibraryHeader = () => {
 						variant="ghost"
 						size="icon-round"
 						onClick={handleSortAscendingToggle}
-						aria-label="Toggle sort order"
+						aria-label={t("library.sort.toggleOrder")}
 					>
 						<span
 							className="material-symbols-rounded"
@@ -338,12 +347,12 @@ export const LibraryHeader = () => {
 						onValueChange={handleChangeSortBy}
 						disabled={disableSortOption}
 					>
-						<SelectTrigger aria-label="Sort by">
+						<SelectTrigger aria-label={t("library.sort.by")}>
 							<SelectValue />
 						</SelectTrigger>
 						<SelectContent position="popper">
 							<SelectGroup>
-								<SelectLabel>Sort By</SelectLabel>
+								<SelectLabel>{t("common.sortBy")}</SelectLabel>
 								{SORT_BY_OPTIONS.map((option) => {
 									const isCompatible =
 										option.compatibleViewTypes?.includes(
@@ -364,7 +373,7 @@ export const LibraryHeader = () => {
 												prefetchItems(String(valueStr), sortAscending)
 											}
 										>
-											{option.title}
+											{t(option.titleKey)}
 										</SelectItem>
 									);
 								})}
@@ -378,7 +387,7 @@ export const LibraryHeader = () => {
 						variant="ghost"
 						size="icon-round"
 						onClick={toggleSearchDialog}
-						aria-label="Search"
+						aria-label={t("common.search")}
 					>
 						<span className="material-symbols-rounded">search</span>
 					</Button>
@@ -386,7 +395,7 @@ export const LibraryHeader = () => {
 						variant="ghost"
 						size="icon-round"
 						onClick={handleNavigateToFavorite}
-						aria-label="Favorites"
+						aria-label={t("common.favorites")}
 					>
 						<span className="material-symbols-rounded">favorite</span>
 					</Button>

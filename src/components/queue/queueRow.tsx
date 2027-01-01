@@ -9,6 +9,7 @@ import {
 	TooltipContent,
 	TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { t, useTranslation } from "@/i18n";
 import { getRuntimeMusic } from "@/utils/date/time";
 
 export const getQueueItemText = (item: BaseItemDto) => {
@@ -17,14 +18,14 @@ export const getQueueItemText = (item: BaseItemDto) => {
 			? `E${item.IndexNumber}-${item.IndexNumberEnd}`
 			: `E${item.IndexNumber}`;
 		return {
-			title: item.Name ?? "Unknown episode",
+			title: item.Name ?? t("common.unknownEpisode"),
 			subtitle: [item.SeriesName, `S${item.ParentIndexNumber}:${episode}`]
 				.filter(Boolean)
 				.join(" · "),
 		};
 	}
 	return {
-		title: item.Name ?? "Unknown track",
+		title: item.Name ?? t("common.unknownTrack"),
 		subtitle: item.Artists?.join(", ") || item.AlbumArtist || "",
 	};
 };
@@ -54,6 +55,7 @@ export const QueueRow = React.forwardRef<
 	HTMLDivElement,
 	QueueRowProps & { style?: React.CSSProperties }
 >(({ item, variant, onPlay, onRemove, dragHandle, isDragging, style }, ref) => {
+	const { t } = useTranslation();
 	const image = getQueueItemImage(item);
 	const { title, subtitle } = getQueueItemText(item);
 	const isCurrent = variant === "current";
@@ -66,7 +68,7 @@ export const QueueRow = React.forwardRef<
 			{...(onPlay && {
 				role: "button",
 				tabIndex: 0,
-				"aria-label": `Play ${title}`,
+				"aria-label": t("queue.playItem", { title }),
 			})}
 			onClick={onPlay}
 			onKeyDown={(e) => {
@@ -84,7 +86,7 @@ export const QueueRow = React.forwardRef<
 				<button
 					type="button"
 					className="queue-row-handle"
-					aria-label={`Reorder ${title}`}
+					aria-label={t("queue.reorder", { title })}
 					onClick={(e) => e.stopPropagation()}
 					{...dragHandle}
 				>
@@ -133,7 +135,7 @@ export const QueueRow = React.forwardRef<
 							variant="ghost"
 							size="icon-round-sm"
 							className="queue-row-remove"
-							aria-label={`Remove ${title} from queue`}
+							aria-label={t("queue.removeItem", { title })}
 							onClick={(e) => {
 								e.stopPropagation();
 								onRemove();
@@ -142,7 +144,7 @@ export const QueueRow = React.forwardRef<
 							<span className="material-symbols-rounded">close</span>
 						</Button>
 					</TooltipTrigger>
-					<TooltipContent>Remove from queue</TooltipContent>
+					<TooltipContent>{t("queue.remove")}</TooltipContent>
 				</Tooltip>
 			)}
 		</div>

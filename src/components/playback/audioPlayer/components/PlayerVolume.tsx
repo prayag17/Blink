@@ -6,6 +6,7 @@ import {
 	TooltipContent,
 	TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { useTranslation } from "@/i18n";
 
 interface PlayerVolumeProps {
 	volume: number;
@@ -20,6 +21,7 @@ const PlayerVolume = ({
 	onVolumeChange,
 	onMuteToggle,
 }: PlayerVolumeProps) => {
+	const { t } = useTranslation();
 	const [localVolume, setLocalVolume] = React.useState(volume * 100);
 
 	React.useEffect(() => {
@@ -34,7 +36,7 @@ const PlayerVolume = ({
 				variant="ghost"
 				size="icon-round"
 				onClick={onMuteToggle}
-				aria-label={isMuted ? "Unmute" : "Mute"}
+				aria-label={isMuted ? t("player.unmute") : t("player.mute")}
 			>
 				<span className="material-symbols-rounded">
 					{isMuted ? "volume_mute" : "volume_up"}
@@ -52,7 +54,7 @@ const PlayerVolume = ({
 							setLocalVolume(newVolume);
 							onVolumeChange(newVolume / 100);
 						}}
-						aria-label="Volume"
+						aria-label={t("player.stats.volume")}
 					/>
 				</TooltipTrigger>
 				<TooltipContent className="tabular-nums">
