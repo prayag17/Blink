@@ -314,7 +314,11 @@ export const FiltersDialog: React.FC<FiltersDialogProps> = React.memo(
 						<Button
 							variant="ghost"
 							onClick={clearAll}
-							disabled={Object.keys(localFilters).length === 0}
+							disabled={
+								Object.keys(localFilters).length === 0 &&
+								Object.keys(localVideoTypes).length === 0 &&
+								localGenreIds.length === 0
+							}
 						>
 							Clear
 						</Button>
